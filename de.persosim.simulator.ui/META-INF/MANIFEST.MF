@@ -22,7 +22,8 @@ Require-Bundle: org.eclipse.swt,
  org.globaltester.logging,
  de.persosim.driver.connector,
  org.globaltester.simulator,
- org.eclipse.osgi
+ org.eclipse.osgi,
+ org.eclipse.ui.workbench
 Bundle-RequiredExecutionEnvironment: JavaSE-17
 Bundle-ActivationPolicy: lazy
 Bundle-Activator: de.persosim.simulator.ui.Activator
