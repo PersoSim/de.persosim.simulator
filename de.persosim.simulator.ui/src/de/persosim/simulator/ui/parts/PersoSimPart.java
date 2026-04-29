@@ -652,26 +652,33 @@ public class PersoSimPart
 		});
 	}
 
-	private void refreshLogTable()
-	{
-		LinkedListLogListener listener = de.persosim.simulator.ui.Activator.getListLogListener();
-		if (listener != null && !isLocked) {
-			int count = listener.getNumberOfCachedEntries();
-			if (count == 0)
-				return;
-			if (count != lastLogCount) {
-				logTableViewer.setItemCount(count);
-				lastLogCount = count;
-			}
-			logTableViewer.refresh(false); // Only refresh visible rows
+	private void refreshLogTable() {
+		if (table == null || table.isDisposed() || logTableViewer == null || logTableViewer.getControl() == null
+				|| logTableViewer.getControl().isDisposed() || isLocked) {
+			return;
+		}
 
-			boolean isVerticalScrollbarVisible = table.getVerticalBar().isVisible();
-			if (isVerticalScrollbarVisible) {
-				scrollToEnd();
-			}
+		LinkedListLogListener listener = de.persosim.simulator.ui.Activator.getListLogListener();
+		if (listener == null) {
+			return;
+		}
+
+		int count = listener.getNumberOfCachedEntries();
+		if (count == 0) {
+			return;
+		}
+
+		if (count != lastLogCount) {
+			logTableViewer.setItemCount(count);
+			lastLogCount = count;
+		}
+
+		logTableViewer.refresh(false); // Only refresh visible rows
+
+		if (!table.isDisposed() && table.getVerticalBar() != null && table.getVerticalBar().isVisible()) {
+			scrollToEnd();
 		}
 	}
-
 
 	private void scrollToEnd()
 	{
@@ -687,24 +694,32 @@ public class PersoSimPart
 	/**
 	 * Update Thread for refreshing log view
 	 */
-	private void startUpdateThread()
-	{
-		if (updateThread != null)
+	private void startUpdateThread() {
+		if (updateThread != null) {
 			return;
+		}
 		updateThread = new Thread(() -> {
 			while (!Thread.currentThread().isInterrupted()) {
-				sync.syncExec(this::refreshLogTable);
-				try {
-					Thread.sleep(500); // Update interval for log view
+				if (sync != null) {
+					try {
+						sync.syncExec(() -> {
+							if (table != null && !table.isDisposed()) {
+								refreshLogTable();
+							}
+						});
+					} catch (Exception e) {
+						break;
+					}
 				}
-				catch (InterruptedException e) {
-					// System.out.println("ERROR: Logging interrupted: " + e.getMessage()); // NOSONAR
-					BasicLogger.logException(getClass(), "ERROR: Logging interrupted", e);
+
+				try {
+					Thread.sleep(500);
+				} catch (InterruptedException e) {
 					Thread.currentThread().interrupt();
 					break;
 				}
 			}
-		});
+		}, "PersoSimLogRefreshThread");
 		updateThread.setDaemon(true);
 		updateThread.start();
 	}
