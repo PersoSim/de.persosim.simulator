@@ -65,7 +65,8 @@ public class ProcessWizard {
 		stackLayout = new StackLayout();
 		pageContainer.setLayout(stackLayout);
 
-		pages = new Composite[] { new ProfileSelection(pageContainer, SWT.NONE, this),
+		ProfileSelection profileSelection = new ProfileSelection(pageContainer, SWT.NONE, this);
+		pages = new Composite[] { profileSelection,
 				new TechnologySelection(pageContainer, SWT.NONE, this),
 				new Simulation(pageContainer, SWT.NONE, sync, this) };
 
@@ -193,6 +194,8 @@ public class ProcessWizard {
 		});
 
 		parent.layout(true, true);
+
+		profileSelection.init();
 	}
 
 	private void switchPage(int index) {

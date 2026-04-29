@@ -76,6 +76,7 @@ public class ProfileSelection extends Composite {
 	private static final int VALUE_HEIGHT = 22;
 	private static final int VALUE_HEIGHT_MULTI = 60;
 
+	private Combo profileCombo;
 	private Text profileFile;
 
 	private final ProcessWizard wizard;
@@ -104,6 +105,13 @@ public class ProfileSelection extends Composite {
 
 		Composite bottomComposite = new Composite(this, SWT.NONE);
 		bottomComposite.setLayoutData(new GridData(SWT.END, SWT.TOP, true, false));
+	}
+
+	public void init() {
+		String selected = profileCombo.getText().trim();
+		if (!selected.isEmpty()) {
+			onProfileSelected(selected);
+		}
 	}
 
 	private void populateProfileList() {
@@ -160,15 +168,14 @@ public class ProfileSelection extends Composite {
 
 		populateProfileList();
 
-		Combo combo = new Combo(leftComposite, SWT.DROP_DOWN | SWT.READ_ONLY);
-		combo.setItems(profileMetadataList.stream().map(p -> p.getFileName()).toArray(String[]::new));
-		combo.select(0);
+		profileCombo = new Combo(leftComposite, SWT.DROP_DOWN | SWT.READ_ONLY);
+		profileCombo.setItems(profileMetadataList.stream().map(p -> p.getFileName()).toArray(String[]::new));
+		profileCombo.select(1);
 		GridData comboData = new GridData(SWT.BEGINNING, SWT.CENTER, false, false);
 		comboData.widthHint = INPUT_WIDTH;
-		combo.setLayoutData(comboData);
-
-		combo.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
-			String selected = combo.getText().trim();
+		profileCombo.setLayoutData(comboData);
+		profileCombo.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+			String selected = profileCombo.getText().trim();
 			if (!selected.isEmpty()) {
 				onProfileSelected(selected);
 			}
@@ -180,13 +187,19 @@ public class ProfileSelection extends Composite {
 			@Override
 			public void widgetSelected(SelectionEvent e) {
 				if (persoFromFile.getSelection()) {
-					openProfileFile();
+					onProfileFileSelected();
 				}
 			}
 		});
 
 		Button persoEditor = new Button(leftComposite, SWT.RADIO);
-		persoEditor.setText("Perso Editor");
+		persoEditor.setText("PersoSim Editor");
+		persoEditor.addSelectionListener(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent e) {
+				onProfileEditorSelected();
+			}
+		});
 
 		Label lblSelectedFile = new Label(leftComposite, SWT.NONE);
 		lblSelectedFile.setText("Selected File:");
@@ -198,7 +211,7 @@ public class ProfileSelection extends Composite {
 		GridData fileTextData = new GridData(SWT.BEGINNING, SWT.CENTER, false, false);
 		fileTextData.widthHint = INPUT_WIDTH;
 		profileFile.setLayoutData(fileTextData);
-		profileFile.setText("blablub");
+		profileFile.setText("<not set>");
 	}
 
 	private void createRightArea(Composite parent, Color blue, Color lightGray) {
@@ -269,9 +282,14 @@ public class ProfileSelection extends Composite {
 
 	private void onProfileSelected(String profileName) {
 		wizard.setProfileSelection(profileName);
+		if (profileFile != null) {
+			String absolutePath = profileMetadataList.stream().filter(n -> profileName.equals(n.getFileName()))
+					.map(ProfileMetadata::getAbsolutePath).findFirst().orElse("");
+			profileFile.setText(absolutePath);
+		}
 	}
 
-	private void openProfileFile() {
+	private void onProfileFileSelected() {
 		FileDialog fileDialog = new FileDialog(getShell(), SWT.OPEN);
 		fileDialog.setText("Select a profile file");
 		fileDialog.setFilterExtensions(new String[] { "*.perso", "*.*" });
@@ -279,11 +297,17 @@ public class ProfileSelection extends Composite {
 
 		String filePath = fileDialog.open();
 		if (filePath != null && !filePath.trim().isEmpty()) {
+			profileCombo.clearSelection();
+			profileCombo.deselectAll();
+			wizard.setProfileSelection(new ProfileMetadata(filePath.trim().replace("\\", "/"), false).getFileName());
 			profileFile.setText(filePath);
-
-			// Datei öffnen, z.B. per Wizard/Controller:
-			// wizard.openProfileFile(filePath); // Beispiel-Schnittstelle
 		}
-		// Wenn nichts gewählt wurde, wird nur der Dialog geschlossen, also nichts tun
+	}
+
+	private void onProfileEditorSelected() {
+		wizard.setProfileSelection("<PersoSimEditor>");
+		profileCombo.clearSelection();
+		profileCombo.deselectAll();
+		profileFile.setText("<PersoSimEditor>");
 	}
 }
