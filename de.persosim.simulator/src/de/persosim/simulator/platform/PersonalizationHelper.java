@@ -111,16 +111,15 @@ public final class PersonalizationHelper {
 
 
 	/**
-	 * Returns the file with the given file identifier under the chosen parent object of a given personalization.
+	 * Returns the elementary file with the given file identifier under the chosen parent object of a given personalization.
 	 * @param perso The {@link Personalization}} to search in.
 	 * @param fileIdentifier The file identifier of the file to search.
 	 * @param df
 	 *            the parent object to search in or <code>null</code> if the
 	 *            root element should be searched
-	 * @return the bytes of the found file
-	 * @throws AccessDeniedException
+	 * @return the found elementary file
 	 */
-	public static byte[] getFileFromPerso(Personalization perso, int fileIdentifier, CardObjectIdentifier df) throws AccessDeniedException {
+	public static ElementaryFile getElementaryFileFromPerso(Personalization perso, int fileIdentifier, CardObjectIdentifier df) {
 		CardObject parent;
 
 		MasterFile mf = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class).getMasterFile();
@@ -140,6 +139,21 @@ public final class PersonalizationHelper {
 		Collection<CardObject> files = parent.findChildren(new FileIdentifier(fileIdentifier));
 		if (files.isEmpty())
 			return null;
-		return ((ElementaryFile) files.iterator().next()).getContent();
+		return ((ElementaryFile) files.iterator().next());
+	}
+
+	/**
+	 * Returns the file with the given file identifier under the chosen parent object of a given personalization.
+	 * @param perso The {@link Personalization}} to search in.
+	 * @param fileIdentifier The file identifier of the file to search.
+	 * @param df
+	 *            the parent object to search in or <code>null</code> if the
+	 *            root element should be searched
+	 * @return the bytes of the found file
+	 * @throws AccessDeniedException
+	 */
+	public static byte[] getFileFromPerso(Personalization perso, int fileIdentifier, CardObjectIdentifier df) throws AccessDeniedException {
+		ElementaryFile ef = getElementaryFileFromPerso(perso, fileIdentifier, df);
+		return (ef != null) ? ef.getContent() : null;
 	}
 }

@@ -1,13 +1,17 @@
 package de.persosim.simulator.ui.wizard;
 
+import static org.globaltester.logging.BasicLogger.logException;
+
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.StringJoiner;
 import java.util.stream.Stream;
 
 import org.eclipse.core.runtime.FileLocator;
@@ -25,10 +29,28 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Text;
+import org.globaltester.logging.BasicLogger;
+import org.globaltester.logging.tags.LogLevel;
+import org.globaltester.logging.tags.LogTag;
 import org.osgi.framework.Bundle;
 
 import de.persosim.simulator.CommandParser;
+import de.persosim.simulator.cardobjects.CardObjectIdentifier;
+import de.persosim.simulator.cardobjects.DedicatedFileIdentifier;
+import de.persosim.simulator.cardobjects.ElementaryFile;
+import de.persosim.simulator.cardobjects.FileIdentifier;
+import de.persosim.simulator.exception.AccessDeniedException;
+import de.persosim.simulator.log.PersoSimLogTags;
+import de.persosim.simulator.perso.DefaultPersonalization;
 import de.persosim.simulator.perso.Personalization;
+import de.persosim.simulator.perso.export.OrderedFileList;
+import de.persosim.simulator.platform.PersonalizationHelper;
+import de.persosim.simulator.tlv.ConstructedTlvDataObject;
+import de.persosim.simulator.tlv.PrimitiveTlvDataObject;
+import de.persosim.simulator.tlv.TlvConstants;
+import de.persosim.simulator.tlv.TlvDataObject;
+import de.persosim.simulator.tlv.TlvDataObjectFactory;
+import de.persosim.simulator.utils.HexString;
 
 class ProfileMetadata {
 	private final String absolutePath;
@@ -36,7 +58,7 @@ class ProfileMetadata {
 	private final String fileName;
 	private final boolean withOverlayProfile;
 
-	private Personalization perso;
+	private DefaultPersonalization perso;
 
 	public ProfileMetadata(String absolutePath, boolean withOverlayProfile) {
 		this.absolutePath = absolutePath;
@@ -58,9 +80,13 @@ class ProfileMetadata {
 		return fileName;
 	}
 
-	public Personalization loadPerso(boolean haveToReload) {
+	public DefaultPersonalization getPerso() {
+		return loadPerso(false);
+	}
+
+	public DefaultPersonalization loadPerso(boolean haveToReload) {
 		if (haveToReload || perso == null) {
-			perso = CommandParser.getPerso(absolutePath, withOverlayProfile);
+			perso = (DefaultPersonalization) CommandParser.getPerso(absolutePath, withOverlayProfile);
 		}
 		return perso;
 	}
@@ -82,6 +108,20 @@ public class ProfileSelection extends Composite {
 	private final ProcessWizard wizard;
 
 	private List<ProfileMetadata> profileMetadataList = new ArrayList<>();
+
+	private Label lblFamilyNameValue;
+	private Label lblBirthNameValue;
+	private Label lblFirstNamesValue;
+	private Label lblTitleValue;
+	private Label lblBirthDateValue;
+	private Label lblBirthPlaceValue;
+	private Label lblAddressValue;
+	private Label lblDocumentTypeValue;
+	private Label lblNationalityValue;
+	private Label lblArtistNameValue;
+	private Label lblIssuingStateValue;
+	private Label lblValidUntilValue;
+	private Composite rightComposite;
 
 	public ProfileSelection(Composite parent, int style, ProcessWizard wizard) {
 		super(parent, style);
@@ -214,8 +254,54 @@ public class ProfileSelection extends Composite {
 		profileFile.setText("<not set>");
 	}
 
+	private void updateRightArea(DefaultPersonalization perso) {
+		if (perso == null) {
+			return;
+		}
+
+		DedicatedFileIdentifier dfApplEID = new DedicatedFileIdentifier(
+				HexString.toByteArray(DefaultPersonalization.AID_EID));
+
+		String familyName = getDatagroupContent(perso, OrderedFileList.FID_DG5, dfApplEID);
+		String birthName = getDatagroupContent(perso, OrderedFileList.FID_DG13, dfApplEID);
+		String givenNames = getDatagroupContent(perso, OrderedFileList.FID_DG4, dfApplEID);
+		String academicTitle = getDatagroupContent(perso, OrderedFileList.FID_DG7, dfApplEID);
+		String birthDate = getDatagroupContent(perso, OrderedFileList.FID_DG8, dfApplEID);
+		String placeOfBirth = getDatagroupContent(perso, OrderedFileList.FID_DG9, dfApplEID);
+		String address = getDatagroupContent(perso, OrderedFileList.FID_DG22, dfApplEID); // aktuell email ???
+		String documentType = getDatagroupContent(perso, OrderedFileList.FID_DG1, dfApplEID);
+		String nationality = getDatagroupContent(perso, OrderedFileList.FID_DG10, dfApplEID);
+		String nomDePlume = getDatagroupContent(perso, OrderedFileList.FID_DG6, dfApplEID);
+		String issuingEntity = getDatagroupContent(perso, OrderedFileList.FID_DG2, dfApplEID);
+		String validityPeriod = getDatagroupContent(perso, OrderedFileList.FID_DG3, dfApplEID);
+
+		// Example update logic. Adapt the parsing to your actual data structure
+		lblFamilyNameValue.setText(extractValueOrDefault(familyName, "---"));
+		lblBirthNameValue.setText(extractValueOrDefault(birthName, "---"));
+		lblFirstNamesValue.setText(extractValueOrDefault(givenNames, "---"));
+
+		lblTitleValue.setText(extractValueOrDefault(academicTitle, "---"));
+		lblBirthDateValue.setText(extractValueOrDefault(birthDate, "---"));
+		lblBirthPlaceValue.setText(extractValueOrDefault(placeOfBirth, "---"));
+
+		lblAddressValue.setText(extractValueOrDefault(address, "---"));
+		lblDocumentTypeValue.setText(extractValueOrDefault(documentType, "---"));
+		lblNationalityValue.setText(extractValueOrDefault(nationality, "---"));
+
+		lblArtistNameValue.setText(extractValueOrDefault(nomDePlume, "---"));
+		lblIssuingStateValue.setText(extractValueOrDefault(issuingEntity, "---"));
+		lblValidUntilValue.setText(extractValueOrDefault(validityPeriod, "---"));
+
+		rightComposite.layout(true, true);
+		redraw();
+	}
+
+	private String extractValueOrDefault(String value, String defaultValue) {
+		return value == null || value.isBlank() ? defaultValue : value;
+	}
+
 	private void createRightArea(Composite parent, Color blue, Color lightGray) {
-		Composite rightComposite = new Composite(parent, SWT.BORDER);
+		rightComposite = new Composite(parent, SWT.BORDER);
 		rightComposite.setLayoutData(new GridData(SWT.FILL, SWT.TOP, false, false));
 		rightComposite.setData("org.eclipse.e4.ui.css.CssClassName", "rightPanel");
 
@@ -234,26 +320,24 @@ public class ProfileSelection extends Composite {
 		headerData.horizontalSpan = 3;
 		headerTable.setLayoutData(headerData);
 
-		createFieldBlock(rightComposite, "Familienname", "MUSTERMANN");
-		createFieldBlock(rightComposite, "Geburtsname", "GABLER");
-		createFieldBlock(rightComposite, "Vorname(n)", "ERIKA");
+		lblFamilyNameValue = createFieldBlock(rightComposite, "Familienname", "MUSTERMANN");
+		lblBirthNameValue = createFieldBlock(rightComposite, "Geburtsname", "GABLER");
+		lblFirstNamesValue = createFieldBlock(rightComposite, "Vorname(n)", "ERIKA");
 
-		createFieldBlock(rightComposite, "Doktorgrad", "---");
-		createFieldBlock(rightComposite, "Geburtsdatum", "12.08.1984");
-		createFieldBlock(rightComposite, "Geburtsort", "BERLIN");
+		lblTitleValue = createFieldBlock(rightComposite, "Doktorgrad", "---");
+		lblBirthDateValue = createFieldBlock(rightComposite, "Geburtsdatum", "12.08.1984");
+		lblBirthPlaceValue = createFieldBlock(rightComposite, "Geburtsort", "BERLIN");
 
-		createFieldBlock(rightComposite, "Adresse", "HEIDESTRAßE 17\n51147 KÖLN\nD");
-		createFieldBlock(rightComposite, "Dokumentenart", "ID");
-		createFieldBlock(rightComposite, "Staatsangehörigkeit", "D");
+		lblAddressValue = createFieldBlock(rightComposite, "Adresse", "HEIDESTRAßE 17\n51147 KÖLN\nD");
+		lblDocumentTypeValue = createFieldBlock(rightComposite, "Dokumentenart", "ID");
+		lblNationalityValue = createFieldBlock(rightComposite, "Staatsangehörigkeit", "D");
 
-		createFieldBlock(rightComposite, "Ordens-/\nKünstlername", "---");
-		createFieldBlock(rightComposite, "Ausstellender Staat", "D");
-		createFieldBlock(rightComposite, "Gültig bis", "30.06.2035");
-		new Label(rightComposite, SWT.NONE);
-		new Label(rightComposite, SWT.NONE);
+		lblArtistNameValue = createFieldBlock(rightComposite, "Ordens-/\nKünstlername", "---");
+		lblIssuingStateValue = createFieldBlock(rightComposite, "Ausstellender Staat", "D");
+		lblValidUntilValue = createFieldBlock(rightComposite, "Gültig bis", "30.06.2035");
 	}
 
-	private void createFieldBlock(Composite parent, String labelText, String valueText) {
+	private Label createFieldBlock(Composite parent, String labelText, String valueText) {
 		Composite fieldComposite = new Composite(parent, SWT.NONE);
 		GridData fieldData = new GridData(SWT.BEGINNING, SWT.TOP, false, false);
 		fieldData.widthHint = 150;
@@ -278,6 +362,8 @@ public class ProfileSelection extends Composite {
 		valueData.widthHint = 100;
 		valueData.heightHint = valueText.contains("\n") ? VALUE_HEIGHT_MULTI : VALUE_HEIGHT;
 		value.setLayoutData(valueData);
+
+		return value;
 	}
 
 	private void onProfileSelected(String profileName) {
@@ -287,6 +373,56 @@ public class ProfileSelection extends Composite {
 					.map(ProfileMetadata::getAbsolutePath).findFirst().orElse("");
 			profileFile.setText(absolutePath);
 		}
+
+		ProfileMetadata metadata = profileMetadataList.stream().filter(n -> profileName.equals(n.getFileName()))
+				.findFirst().orElse(null);
+		if (metadata == null) {
+			return;
+		}
+
+		DefaultPersonalization perso = metadata.getPerso();
+
+		updateRightArea(perso);
+	}
+
+	public String getDatagroupContent(Personalization perso, String fidAsString, CardObjectIdentifier dfParent) {
+		String dgContent = null;
+		try {
+			ElementaryFile ef = PersonalizationHelper.getElementaryFileFromPerso(perso,
+					new FileIdentifier(HexString.toByteArray(fidAsString)).getFileIdentifier(), dfParent);
+			if (ef == null) {
+				return null;
+			}
+			TlvDataObject obj = TlvDataObjectFactory.createTLVDataObject(ef.getContent());
+			StringJoiner joiner = new StringJoiner(", ");
+			extractPrimitiveStrings(joiner, obj);
+			dgContent = joiner.toString();
+		} catch (AccessDeniedException e) {
+			logException(e.getMessage(), e, LogLevel.ERROR,
+					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+		}
+		return dgContent;
+	}
+
+	private void extractPrimitiveStrings(StringJoiner joiner, TlvDataObject data) {
+		if (data instanceof PrimitiveTlvDataObject primitiveData) {
+			joiner.add(getStringFromTlv(primitiveData));
+		} else if (data instanceof ConstructedTlvDataObject constructedData) {
+			for (TlvDataObject current : constructedData.getTlvDataObjectContainer().getTlvObjects()) {
+				extractPrimitiveStrings(joiner, current);
+			}
+		}
+	}
+
+	private String getStringFromTlv(PrimitiveTlvDataObject tlv) {
+		if (tlv.getTlvTag().equals(TlvConstants.TAG_IA5_STRING)
+				|| tlv.getTlvTag().equals(TlvConstants.TAG_PRINTABLE_STRING)
+				|| tlv.getTlvTag().equals(TlvConstants.TAG_NUMERIC_STRING)) {
+			return new String(tlv.getValueField(), StandardCharsets.US_ASCII);
+		} else if (tlv.getTlvTag().equals(TlvConstants.TAG_UTF8_STRING)) {
+			return new String(tlv.getValueField(), StandardCharsets.UTF_8);
+		}
+		return new String(tlv.getValueField());
 	}
 
 	private void onProfileFileSelected() {
