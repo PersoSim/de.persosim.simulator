@@ -9,6 +9,10 @@ import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Canvas;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.graphics.Color;
+
+//import de.persosim.rcp.dialogs.AboutDialog;
+
 
 public class ProcessWizard {
 
@@ -33,6 +37,8 @@ public class ProcessWizard {
 	private final Button btnLogging;
 	private final Button btnStartSimulation;
 	private final Button btnNext;
+	
+	private final Color activeBlue;
 
 	private Canvas flowCanvas;
 
@@ -46,6 +52,15 @@ public class ProcessWizard {
 		this.parent = parent;
 		this.sync = sync;
 		parent.setLayout(new GridLayout(1, false));
+		
+		activeBlue = new Color(parent.getDisplay(), 25, 91, 172);
+
+		parent.addDisposeListener(e -> {
+		    if (!activeBlue.isDisposed()) {
+		        activeBlue.dispose();
+		    }
+		    
+		});
 
 		Composite headerComposite = new Composite(parent, SWT.NONE);
 		headerComposite.setLayoutData(new GridData(SWT.FILL, SWT.TOP, true, false));
@@ -59,6 +74,16 @@ public class ProcessWizard {
 		selectionLabel.setText(selectionTitles[currentIndex]);
 		selectionLabel.setLayoutData(new GridData(SWT.LEFT, SWT.TOP, true, false));
 		selectionLabel.setData("org.eclipse.e4.ui.css.CssClassName", "headerSite");
+		
+
+		Button btnInfo = new Button(headerComposite, SWT.PUSH);
+		btnInfo.setText("Info");
+		btnInfo.setLayoutData(new GridData(SWT.END, SWT.CENTER, false, false));
+
+		//btnInfo.addListener(SWT.Selection, e -> {
+		//	AboutDialog aboutDialog = new AboutDialog(parent.getShell());
+		//    aboutDialog.open();
+		//});
 
 		pageContainer = new Composite(parent, SWT.NONE);
 		pageContainer.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
@@ -160,22 +185,38 @@ public class ProcessWizard {
 		}
 
 		flowCanvas.addPaintListener(e -> {
-			int width = flowCanvas.getClientArea().width;
-			int x1 = width / 8;
-			int x2 = width / 2;
-			int x3 = width * 7 / 8;
-			int[] xs = { x1, x2, x3 };
+		    int width = flowCanvas.getClientArea().width;
+		    int x1 = width / 8;
+		    int x2 = width / 2;
+		    int x3 = width * 7 / 8;
+		    int[] xs = { x1, x2, x3 };
 
-			e.gc.setAntialias(SWT.ON);
-			e.gc.setBackground(flowCanvas.getDisplay().getSystemColor(SWT.COLOR_BLACK));
-			e.gc.setForeground(flowCanvas.getDisplay().getSystemColor(SWT.COLOR_BLACK));
-			e.gc.setLineWidth(2);
-			e.gc.drawLine(x1, LINE_Y, x3, LINE_Y);
+		    var display = flowCanvas.getDisplay();
+		    var black = display.getSystemColor(SWT.COLOR_BLACK);
 
-			for (int i = 0; i < 3; i++) {
-				int r = (i == currentIndex) ? RADIUS_ACTIVE : RADIUS_NORMAL;
-				e.gc.fillOval(xs[i] - r, LINE_Y - r, 2 * r, 2 * r);
-			}
+		    e.gc.setAntialias(SWT.ON);
+		    e.gc.setLineWidth(2);
+
+		    for (int i = 0; i < xs.length - 1; i++) {
+		        if (i < currentIndex) {
+		            e.gc.setForeground(activeBlue);
+		        } else {
+		            e.gc.setForeground(black);
+		        }
+		        e.gc.drawLine(xs[i], LINE_Y, xs[i + 1], LINE_Y);
+		    }
+
+		    for (int i = 0; i < 3; i++) {
+		        int r = (i == currentIndex) ? RADIUS_ACTIVE : RADIUS_NORMAL;
+
+		        if (i <= currentIndex) {
+		            e.gc.setBackground(activeBlue);
+		        } else {
+		            e.gc.setBackground(black);
+		        }
+
+		        e.gc.fillOval(xs[i] - r, LINE_Y - r, 2 * r, 2 * r);
+		    }
 		});
 
 		btnBack.addListener(SWT.Selection, e -> back());
@@ -196,6 +237,7 @@ public class ProcessWizard {
 		parent.layout(true, true);
 
 		profileSelection.init();
+		
 	}
 
 	private void switchPage(int index) {

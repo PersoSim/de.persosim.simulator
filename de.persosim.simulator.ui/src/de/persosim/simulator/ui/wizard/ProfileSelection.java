@@ -313,28 +313,28 @@ public class ProfileSelection extends Composite {
 		rightComposite.setLayout(rightLayout);
 
 		Label headerTable = new Label(rightComposite, SWT.NONE);
-		headerTable.setText("Ausgelesene Daten");
+		headerTable.setText("Retreived Data");
 		headerTable.setData("org.eclipse.e4.ui.css.CssClassName", "headerTable");
 
 		GridData headerData = new GridData(SWT.FILL, SWT.CENTER, true, false);
 		headerData.horizontalSpan = 3;
 		headerTable.setLayoutData(headerData);
 
-		lblFamilyNameValue = createFieldBlock(rightComposite, "Familienname", "MUSTERMANN");
-		lblBirthNameValue = createFieldBlock(rightComposite, "Geburtsname", "GABLER");
-		lblFirstNamesValue = createFieldBlock(rightComposite, "Vorname(n)", "ERIKA");
+		lblFamilyNameValue = createFieldBlock(rightComposite, "Family name", "MUSTERMANN");
+		lblBirthNameValue = createFieldBlock(rightComposite, "Brith name", "GABLER");
+		lblFirstNamesValue = createFieldBlock(rightComposite, "Given name(s)", "ERIKA");
 
-		lblTitleValue = createFieldBlock(rightComposite, "Doktorgrad", "---");
-		lblBirthDateValue = createFieldBlock(rightComposite, "Geburtsdatum", "12.08.1984");
-		lblBirthPlaceValue = createFieldBlock(rightComposite, "Geburtsort", "BERLIN");
+		lblTitleValue = createFieldBlock(rightComposite, "Doctoral degree", "---");
+		lblBirthDateValue = createFieldBlock(rightComposite, "Date of birth", "12.08.1984");
+		lblBirthPlaceValue = createFieldBlock(rightComposite, "Place of birth", "BERLIN");
 
-		lblAddressValue = createFieldBlock(rightComposite, "Adresse", "HEIDESTRAßE 17\n51147 KÖLN\nD");
-		lblDocumentTypeValue = createFieldBlock(rightComposite, "Dokumentenart", "ID");
-		lblNationalityValue = createFieldBlock(rightComposite, "Staatsangehörigkeit", "D");
+		lblAddressValue = createFieldBlock(rightComposite, "Address", "HEIDESTRAßE 17\n51147 KÖLN\nD");
+		lblDocumentTypeValue = createFieldBlock(rightComposite, "Document type", "ID");
+		lblNationalityValue = createFieldBlock(rightComposite, "Nationality", "D");
 
-		lblArtistNameValue = createFieldBlock(rightComposite, "Ordens-/\nKünstlername", "---");
-		lblIssuingStateValue = createFieldBlock(rightComposite, "Ausstellender Staat", "D");
-		lblValidUntilValue = createFieldBlock(rightComposite, "Gültig bis", "30.06.2035");
+		lblArtistNameValue = createFieldBlock(rightComposite, "Religious/\nartistic name", "---");
+		lblIssuingStateValue = createFieldBlock(rightComposite, "Issuing country", "D");
+		lblValidUntilValue = createFieldBlock(rightComposite, "Valid until", "30.06.2035");
 	}
 
 	private Label createFieldBlock(Composite parent, String labelText, String valueText) {

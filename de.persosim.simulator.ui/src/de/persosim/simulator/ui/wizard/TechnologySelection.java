@@ -21,7 +21,6 @@ public class TechnologySelection extends Composite {
 	private Button remoteIFD;
 	private Button vSmartcard;
 	private Button clVerifyA;
-	private Button chameleonMini;
 
 	private final ProcessWizard wizard;
 
@@ -43,18 +42,30 @@ public class TechnologySelection extends Composite {
 		createRightPanel(topComposite);
 
 		SelectionAdapter mainSelectionListener = new SelectionAdapter() {
-			@Override
-			public void widgetSelected(SelectionEvent e) {
-				updateSubOptions();
-				updateRightPanel();
-			}
+		    @Override
+		    public void widgetSelected(SelectionEvent e) {
+		        updateSubOptions();
+		        updateRightPanel();
+		        updateWizardTechnology();
+		    }
 		};
-
+		
 		virtualPCSCDriver.addSelectionListener(mainSelectionListener);
 		remoteIFD.addSelectionListener(mainSelectionListener);
 		vSmartcard.addSelectionListener(mainSelectionListener);
 		clVerifyA.addSelectionListener(mainSelectionListener);
-		chameleonMini.addSelectionListener(mainSelectionListener);
+		
+		for (Control c : virtualOptionsComposite.getChildren()) {
+		    if (c instanceof Button b) {
+		        b.addSelectionListener(mainSelectionListener);
+		    }
+		}
+
+		for (Control c : remoteOptionsComposite.getChildren()) {
+		    if (c instanceof Button b) {
+		        b.addSelectionListener(mainSelectionListener);
+		    }
+		}
 
 		updateSubOptions();
 		updateRightPanel();
@@ -120,9 +131,6 @@ public class TechnologySelection extends Composite {
 
 		clVerifyA = new Button(leftComposite, SWT.RADIO);
 		clVerifyA.setText("CL Verify A");
-
-		chameleonMini = new Button(leftComposite, SWT.RADIO);
-		chameleonMini.setText("Chameleon Mini");
 	}
 
 	private void createRightPanel(Composite parent) {
@@ -172,13 +180,37 @@ public class TechnologySelection extends Composite {
 			Label title = new Label(rightPanel, SWT.NONE);
 			title.setText("Configure CL Verify A");
 
-		} else if (chameleonMini.getSelection()) {
-			Label title = new Label(rightPanel, SWT.NONE);
-			title.setText("Configure Chameleon Mini");
-
-		}
+		} 
 
 		rightPanel.layout(true, true);
 		this.layout(true, true);
+	}
+	
+	private void updateWizardTechnology() {
+	    String tech = "";
+	    if (virtualPCSCDriver.getSelection()) {
+
+	        for (Control c : virtualOptionsComposite.getChildren()) {
+	            if (c instanceof Button b && b.getSelection()) {
+	                tech = b.getText();
+	                break;
+	            }
+	        }
+	        tech = "Virtual PCSC Driver - " + tech;
+	    } else if (remoteIFD.getSelection()) {
+	        for (Control c : remoteOptionsComposite.getChildren()) {
+	            if (c instanceof Button b && b.getSelection()) {
+	                tech = b.getText();
+	                break;
+	            }
+	        }
+	        tech = "Remote IFD - " + tech;
+	    } else if (vSmartcard.getSelection()) {
+	        tech = "VSmartcard";
+	    } else if (clVerifyA.getSelection()) {
+	        tech = "CL Verify A";
+	    }
+
+	    wizard.setTechnologySelection(tech);
 	}
 }
