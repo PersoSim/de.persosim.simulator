@@ -1,8 +1,5 @@
 package de.persosim.simulator.adapter.socket.ui;
 
-import java.util.Arrays;
-
-import org.globaltester.chameleonmini.serial.SerialHandler;
 import org.globaltester.clverify.SimulatorClVerifyConnector;
 import org.globaltester.logging.BasicLogger;
 import org.globaltester.logging.tags.LogLevel;
@@ -14,18 +11,14 @@ import org.osgi.framework.ServiceReference;
 import org.osgi.util.tracker.ServiceTracker;
 import org.osgi.util.tracker.ServiceTrackerCustomizer;
 
-import com.fazecast.jSerialComm.SerialPort;
-
 import de.persosim.driver.connector.CommManager;
 import de.persosim.driver.connector.CommProvider;
 import de.persosim.driver.connector.IfdComm;
 import de.persosim.simulator.adapter.socket.SimulatorProvider;
 import de.persosim.simulator.adapter.socket.SocketAdapter;
 import de.persosim.simulator.adapter.socket.protocol.VSmartCardProtocol;
-import de.persosim.simulator.adapter.socket.ui.chameleonmini.ChameleonMiniComm;
 import de.persosim.simulator.adapter.socket.ui.clverifya.CLVerifyAComm;
 import de.persosim.simulator.adapter.socket.ui.handlers.CLVerifyAHandler;
-import de.persosim.simulator.adapter.socket.ui.handlers.ChameleonMiniHandler;
 import de.persosim.simulator.adapter.socket.ui.handlers.VSmartcardHandler;
 import de.persosim.simulator.adapter.socket.ui.vsmartcard.VSmartcardComm;
 import de.persosim.simulator.log.PersoSimLogTags;
@@ -41,7 +34,6 @@ public class Activator implements BundleActivator, SimulatorProvider, CommProvid
 
 	private IfdComm commVSmartcard = new VSmartcardComm();
 	private IfdComm commCLVerifyA = new CLVerifyAComm();
-	private IfdComm commChameleonMini = new ChameleonMiniComm();
 
 	static BundleContext getContext()
 	{
@@ -49,7 +41,6 @@ public class Activator implements BundleActivator, SimulatorProvider, CommProvid
 	}
 
 	private static SocketAdapter vSmartCardSimulatorSocket;
-	private static SerialHandler chameleonMiniSerialHandler;
 
 	private ServiceTracker<Simulator, Simulator> serviceTracker;
 
@@ -84,7 +75,6 @@ public class Activator implements BundleActivator, SimulatorProvider, CommProvid
 					vSmartCardSimulatorSocket = null;
 				}
 				stopCLVerifyA();
-				stopChameleonMini();
 			}
 		});
 		serviceTracker.open();
@@ -185,45 +175,6 @@ public class Activator implements BundleActivator, SimulatorProvider, CommProvid
 		return simulatorClVerifyConnector.isAvailable();
 	}
 
-	public static void startChameleonMini()
-	{
-		String serialPort = PersoSimPreferenceManager.getPreference(org.globaltester.chameleonmini.PreferenceConstants.CHAMELEON_MINI_SERIAL_PORT, null, true);
-		var foundSerialPort = serialPort;
-		if (serialPort == null
-				|| !Arrays.asList(SerialPort.getCommPorts()).stream().anyMatch(c -> c.getSystemPortName().equals(foundSerialPort))
-				|| serialPort.equals(org.globaltester.chameleonmini.PreferenceConstants.CHAMELEON_MINI_AUTODETECT)) {
-			BasicLogger.log("Serial port not found in preferences or not valid. Trying to autodetect", LogLevel.INFO,
-					PersoSimLogTags.CHAMELEON_MINI);
-			for (var currentPort : SerialPort.getCommPorts()) {
-				if (currentPort.getDescriptivePortName().contains("Chameleon")) {
-					serialPort = currentPort.getSystemPortName();
-					break;
-				}
-			}
-			if (serialPort == null || serialPort.equals(org.globaltester.chameleonmini.PreferenceConstants.CHAMELEON_MINI_AUTODETECT)) {
-				BasicLogger.log("No port could be detected", LogLevel.WARN, PersoSimLogTags.CHAMELEON_MINI);
-				return;
-			} else {
-				BasicLogger.log("Using port " + serialPort, LogLevel.INFO, PersoSimLogTags.CHAMELEON_MINI);
-			}
-		}
-		chameleonMiniSerialHandler = new SerialHandler(serialPort, Activator.plugin.getSimulator());
-		chameleonMiniSerialHandler.open();
-	}
-
-	public static void stopChameleonMini()
-	{
-		if (chameleonMiniSerialHandler != null && chameleonMiniSerialHandler.isOpen()) {
-			chameleonMiniSerialHandler.close();
-			chameleonMiniSerialHandler = null;
-		}
-	}
-
-	public static boolean isChameleonMiniRunning()
-	{
-		return chameleonMiniSerialHandler != null && chameleonMiniSerialHandler.isOpen();
-	}
-
 	@Override
 	public IfdComm get(String type)
 	{
@@ -232,9 +183,6 @@ public class Activator implements BundleActivator, SimulatorProvider, CommProvid
 		}
 		else if (type.equals(CLVerifyAHandler.NAME)) {
 			return commCLVerifyA;
-		}
-		else if (type.equals(ChameleonMiniHandler.NAME)) {
-			return commChameleonMini;
 		}
 		return null;
 	}

@@ -2,7 +2,7 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: PersoSim Simulator Socket Adapter
 Bundle-SymbolicName: de.persosim.simulator.adapter.socket
-Bundle-Version: 1.5.6.qualifier
+Bundle-Version: 1.6.2.qualifier
 Bundle-Activator: de.persosim.simulator.adapter.socket.Activator
 Bundle-Vendor: secunet Security Networks AG
 Bundle-RequiredExecutionEnvironment: JavaSE-17
@@ -12,8 +12,7 @@ Require-Bundle:
  de.persosim.simulator.basics,
  org.globaltester.simulator,
  org.globaltester.logging,
- de.persosim.driver.connector,
- org.globaltester.chameleonmini
+ de.persosim.driver.connector
 Bundle-ActivationPolicy: lazy
 Export-Package: 
  de.persosim.simulator.adapter.socket,

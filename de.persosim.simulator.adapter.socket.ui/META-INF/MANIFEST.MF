@@ -2,7 +2,7 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: PersoSim Simulator Socket Adapter UI
 Bundle-SymbolicName: de.persosim.simulator.adapter.socket.ui;singleton:=true
-Bundle-Version: 1.5.6.qualifier
+Bundle-Version: 1.6.2.qualifier
 Require-Bundle: org.eclipse.osgi,
  org.globaltester.logging,
  de.persosim.simulator,
@@ -19,9 +19,7 @@ Require-Bundle: org.eclipse.osgi,
  org.eclipse.jface,
  de.persosim.lib.qrcodegen,
  org.globaltester.clverify,
- org.eclipse.ui,
- com.fazecast.jSerialComm,
- org.globaltester.chameleonmini
+ org.eclipse.ui
 Bundle-Vendor: secunet Security Networks AG
 Bundle-RequiredExecutionEnvironment: JavaSE-17
 Bundle-ActivationPolicy: lazy

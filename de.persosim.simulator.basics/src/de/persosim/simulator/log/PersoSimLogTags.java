@@ -4,9 +4,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import org.globaltester.logging.BasicLogger;
-import org.globaltester.logging.tags.LogTag;
-
 public final class PersoSimLogTags
 {
 	public static final String SYSTEM_TAG_ID = "System";
@@ -16,12 +13,9 @@ public final class PersoSimLogTags
 	public static final String VSMARTCARD_TAG_ID = "VSmartcard";
 	public static final String REMOTE_IFD_TAG_ID = "Remote IFD";
 	public static final String CLVERIFYA_TAG_ID = "CLVerifyA";
-	public static final String CHAMELEON_MINI_TAG_ID = "Chameleon Mini";
 	public static final String COMMAND_PROCESSOR_TAG_ID = "Cmd Processor";
 	public static final String PROTOCOL_TAG_ID = "Protocol";
 	
-	public static final LogTag CHAMELEON_MINI = new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.CHAMELEON_MINI_TAG_ID);
-
 	private static final List<String> TAGS;
 
 	static {
@@ -33,7 +27,6 @@ public final class PersoSimLogTags
 		tags.add(VSMARTCARD_TAG_ID);
 		tags.add(REMOTE_IFD_TAG_ID);
 		tags.add(CLVERIFYA_TAG_ID);
-		tags.add(CHAMELEON_MINI_TAG_ID);
 		tags.add(COMMAND_PROCESSOR_TAG_ID);
 		tags.add(PROTOCOL_TAG_ID);
 		TAGS = Collections.unmodifiableList(tags);

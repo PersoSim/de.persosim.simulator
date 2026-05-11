@@ -5,16 +5,12 @@
     <elements xsi:type="commands:Command" xmi:id="__adycBkhEfCui9APGEThDQ" elementId="de.persosim.simulator.adapter.socket.ui.command.ConfigureVSmartcardCommand" commandName="Configure VSmartcard"/>
     <elements xsi:type="commands:Command" xmi:id="_YXyCAKKSEfCgjvBtQSxwAw" elementId="de.persosim.simulator.adapter.socket.ui.command.useCLVerifyA" commandName="Use CL Verify A"/>
     <elements xsi:type="commands:Command" xmi:id="_08upMKKSEfCgjvBtQSxwAw" elementId="de.persosim.simulator.adapter.socket.ui.command.ConfigureCLVerifyACommand" commandName="Configure CL Verify A"/>
-    <elements xsi:type="commands:Command" xmi:id="_1TlVwKjvEfCoFJTKVuUexw" elementId="de.persosim.simulator.adapter.socket.ui.command.useChameleonMini" commandName="Use Chameleon Mini"/>
-    <elements xsi:type="commands:Command" xmi:id="_8CgE0KjvEfCoFJTKVuUexw" elementId="de.persosim.simulator.adapter.socket.ui.command.ConfigureChameleonMiniCommand" commandName="Configure Chameleon Mini"/>
   </fragments>
   <fragments xsi:type="fragment:StringModelFragment" xmi:id="_Q1Z24OZYEee50pt6teHFRg" featurename="handlers" parentElementId="de.persosim.rcp.application">
     <elements xsi:type="commands:Handler" xmi:id="_MIURUBBfEfCwROqMkWPjEA" elementId="de.persosim.simulator.adapter.socket.ui.handler.useVSmartcard" contributionURI="bundleclass://de.persosim.simulator.adapter.socket.ui/de.persosim.simulator.adapter.socket.ui.handlers.VSmartcardHandler" command="_GeSGsBBfEfCwROqMkWPjEA"/>
     <elements xsi:type="commands:Handler" xmi:id="_Hr9HgBkiEfCui9APGEThDQ" elementId="de.persosim.simulator.adapter.socket.ui..handler.configureVSmartcard" contributionURI="bundleclass://de.persosim.simulator.adapter.socket.ui/de.persosim.simulator.adapter.socket.ui.handlers.ConfigureVSmartcardHandler" command="__adycBkhEfCui9APGEThDQ"/>
     <elements xsi:type="commands:Handler" xmi:id="_PzQmwKKTEfCgjvBtQSxwAw" elementId="de.persosim.simulator.adapter.socket.ui.handler.useCLVerifyA" contributionURI="bundleclass://de.persosim.simulator.adapter.socket.ui/de.persosim.simulator.adapter.socket.ui.handlers.CLVerifyAHandler" command="_YXyCAKKSEfCgjvBtQSxwAw"/>
     <elements xsi:type="commands:Handler" xmi:id="_QeNBMKKTEfCgjvBtQSxwAw" elementId="de.persosim.simulator.adapter.socket.ui..handler.configureCLVerifyA" contributionURI="bundleclass://de.persosim.simulator.adapter.socket.ui/de.persosim.simulator.adapter.socket.ui.handlers.ConfigureCLVerifyAHandler" command="_08upMKKSEfCgjvBtQSxwAw"/>
-    <elements xsi:type="commands:Handler" xmi:id="_MT1lUKjwEfCoFJTKVuUexw" elementId="de.persosim.simulator.adapter.socket.ui.handler.useChameleonMini" contributionURI="bundleclass://de.persosim.simulator.adapter.socket.ui/de.persosim.simulator.adapter.socket.ui.handlers.ChameleonMiniHandler" command="_1TlVwKjvEfCoFJTKVuUexw"/>
-    <elements xsi:type="commands:Handler" xmi:id="_Mv7EYKjwEfCoFJTKVuUexw" elementId="de.persosim.simulator.adapter.socket.ui..handler.configureChameleonMini" contributionURI="bundleclass://de.persosim.simulator.adapter.socket.ui/de.persosim.simulator.adapter.socket.ui.handlers.ConfigureChameleonMiniHandler" command="_8CgE0KjvEfCoFJTKVuUexw"/>
   </fragments>
   <fragments xsi:type="fragment:StringModelFragment" xmi:id="_3hMMMOZNEee50pt6teHFRg" featurename="children" parentElementId="de.persosim.driver.connector.ui.menu.readerType" positionInList="after:de.persosim.driver.connector.ui.handledmenuitem.virtualDriver">
     <elements xsi:type="menu:HandledMenuItem" xmi:id="_dZpPMBBfEfCwROqMkWPjEA" elementId="de.persosim.simulator.adapter.socket.ui.VSmartcard" label="Use VSmartcard" type="Radio" command="_GeSGsBBfEfCwROqMkWPjEA"/>
@@ -27,11 +23,5 @@
   </fragments>
   <fragments xsi:type="fragment:StringModelFragment" xmi:id="_WV82wBkiEfCui9APGEThER" featurename="children" parentElementId="de.persosim.driver.connector.ui.menu.readerType" positionInList="after:de.persosim.remoteifd.ui.handledmenuitem.ConfigureRemoteIfd">
     <elements xsi:type="menu:HandledMenuItem" xmi:id="_Z6pskBkiEfCui9APGEThER" elementId="de.persosim.simulator.adapter.socket.ui.handledmenuitem.ConfigureCLVerifyA" label="Configure CL Verify A" command="_08upMKKSEfCgjvBtQSxwAw"/>
-  </fragments>
-  <fragments xsi:type="fragment:StringModelFragment" xmi:id="_g2YcUKjwEfCoFJTKVuUexw" featurename="children" parentElementId="de.persosim.driver.connector.ui.menu.readerType" positionInList="after:de.persosim.simulator.adapter.socket.ui.CLVerifyA">
-    <elements xsi:type="menu:HandledMenuItem" xmi:id="_6J2rsKjwEfCoFJTKVuUexw" elementId="de.persosim.simulator.adapter.socket.ui.ChameleonMini" label="Use Chameleon Mini" type="Radio" command="_1TlVwKjvEfCoFJTKVuUexw"/>
-  </fragments>
-  <fragments xsi:type="fragment:StringModelFragment" xmi:id="_heWbQKjwEfCoFJTKVuUexw" featurename="children" parentElementId="de.persosim.driver.connector.ui.menu.readerType" positionInList="after:de.persosim.simulator.adapter.socket.ui.handledmenuitem.ConfigureCLVerifyA">
-    <elements xsi:type="menu:HandledMenuItem" xmi:id="_YyIckKjxEfCoFJTKVuUexw" elementId="de.persosim.simulator.adapter.socket.ui.handledmenuitem.ConfigureChameleonMini" label="Configure Chameleon Mini" command="_8CgE0KjvEfCoFJTKVuUexw"/>
   </fragments>
 </fragment:ModelFragments>
