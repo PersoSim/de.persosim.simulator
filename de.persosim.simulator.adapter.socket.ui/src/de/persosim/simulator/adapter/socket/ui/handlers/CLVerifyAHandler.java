@@ -12,13 +12,14 @@ import org.globaltester.logging.tags.LogTag;
 
 import de.persosim.driver.connector.CommManager;
 import de.persosim.driver.connector.ui.parts.ReaderPart;
-import de.persosim.driver.connector.ui.parts.ReaderPart.ReaderType;
 import de.persosim.simulator.log.PersoSimLogTags;
+import de.persosim.simulator.preferences.PreferenceConstants;
 import jakarta.inject.Inject;
+
 
 public class CLVerifyAHandler
 {
-	public static final String NAME = "CLVERIFYA";
+	public static final String NAME = PreferenceConstants.PREF_COMM_TYPE_CLVERIFYA;
 	private EPartService partService;
 
 	@Inject
@@ -46,7 +47,7 @@ public class CLVerifyAHandler
 		// ID of part as defined in fragment.e4xmi application model
 		MPart readerPart = partService.findPart("de.persosim.driver.connector.ui.parts.reader");
 		if (readerPart.getObject() instanceof ReaderPart mPart) {
-			mPart.switchReaderType(ReaderType.EXTERNAL, CommManager.getCommForType(NAME), isSelected);
+			mPart.switchReaderType(PreferenceConstants.ReaderType.EXTERNAL, CommManager.getCommForType(NAME), isSelected);
 		}
 	}
 

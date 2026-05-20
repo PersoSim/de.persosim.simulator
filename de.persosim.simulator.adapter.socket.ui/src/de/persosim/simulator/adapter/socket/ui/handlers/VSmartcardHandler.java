@@ -12,13 +12,14 @@ import org.globaltester.logging.tags.LogTag;
 
 import de.persosim.driver.connector.CommManager;
 import de.persosim.driver.connector.ui.parts.ReaderPart;
-import de.persosim.driver.connector.ui.parts.ReaderPart.ReaderType;
 import de.persosim.simulator.log.PersoSimLogTags;
+import de.persosim.simulator.preferences.PreferenceConstants;
+import de.persosim.simulator.preferences.PreferenceConstants.ReaderType;
 import jakarta.inject.Inject;
 
 public class VSmartcardHandler
 {
-	public static final String NAME = "VSMARTCARD";
+	public static final String NAME = PreferenceConstants.PREF_COMM_TYPE_VSMARTCARD;
 	private EPartService partService;
 
 	@Inject
