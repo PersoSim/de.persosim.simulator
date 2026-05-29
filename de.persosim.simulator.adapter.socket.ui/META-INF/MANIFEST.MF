@@ -25,4 +25,5 @@ Bundle-RequiredExecutionEnvironment: JavaSE-17
 Bundle-ActivationPolicy: lazy
 Bundle-Activator: de.persosim.simulator.adapter.socket.ui.Activator
 Automatic-Module-Name: de.persosim.remoteifd.ui
-Export-Package: de.persosim.simulator.adapter.socket.ui.vsmartcard
+Export-Package: de.persosim.simulator.adapter.socket.ui.parts,
+ de.persosim.simulator.adapter.socket.ui.vsmartcard
