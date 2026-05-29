@@ -35,7 +35,7 @@ public class ConfigCLVerifyAComposite extends Composite {
 	private String selectedModulationType;
 	private String selectedSpeed;
 
-	private boolean doUpdateAlways = false; // has room for improvements
+	private boolean doUpdateAlways = false;
 
 	public ConfigCLVerifyAComposite(Composite parent, int style, boolean doUpdateAlways) {
 		super(parent, style);
