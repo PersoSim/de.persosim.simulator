@@ -34,6 +34,8 @@ public class ConfigCLVerifyAComposite extends Composite {
 	private boolean traceOpenSocket;
 	private String selectedModulationType;
 	private String selectedSpeed;
+	
+	private String sfeAddressTooltip = "Enter the IP address of CL Verify.";
 
 	private boolean doUpdateAlways = false;
 
@@ -47,6 +49,7 @@ public class ConfigCLVerifyAComposite extends Composite {
 	private void createContents(Composite container) {
 		Group connectionGroup = new Group(container, SWT.NONE);
 		connectionGroup.setText("Cl Verify connection");
+		connectionGroup.setToolTipText("Configuration of the connection parameters for CL Verify service.");
 		GridData gdConnectionGroup = new GridData(GridData.FILL, GridData.FILL, true, false);
 		gdConnectionGroup.horizontalSpan = 2;
 		connectionGroup.setLayoutData(gdConnectionGroup);
@@ -61,8 +64,12 @@ public class ConfigCLVerifyAComposite extends Composite {
 			address = org.globaltester.clverify.preferences.PreferenceConstants.CL_VERIFY_ADDRESS_DEFAULT;
 		}
 		sfeAddress.setStringValue(address);
-
+		
 		addressText = sfeAddress.getTextControl(connectionGroup);
+		addressText.setToolTipText(sfeAddressTooltip);
+
+		sfeAddress.getLabelControl(connectionGroup).setToolTipText(sfeAddressTooltip);
+
 		addressText.addModifyListener(e -> {
 			address = addressText.getText();
 			if (doUpdateAlways)
@@ -71,6 +78,7 @@ public class ConfigCLVerifyAComposite extends Composite {
 
 		checkboxTraceSocket = new Button(connectionGroup, SWT.CHECK);
 		checkboxTraceSocket.setText("Open tracing socket");
+		checkboxTraceSocket.setToolTipText("Enables a socket for real-time trace output from CL Verify.");
 
 		String traceOpenSocketAsString = PersoSimPreferenceManager
 				.getPreference(org.globaltester.clverify.preferences.PreferenceConstants.CL_VERIFY_TRACE_OPEN_SOCKET);
@@ -88,15 +96,18 @@ public class ConfigCLVerifyAComposite extends Composite {
 
 		Group radioGroupModulationType = new Group(container, SWT.NONE);
 		radioGroupModulationType.setText("Modulation type");
+		radioGroupModulationType.setToolTipText("Select the NFC modulation type used for communication.");
 		radioGroupModulationType.setLayout(new GridLayout(1, false));
 		radioGroupModulationType.setLayoutData(new GridData(SWT.FILL, SWT.TOP, true, false));
 
 		radioModulationTypeA = new Button(radioGroupModulationType, SWT.RADIO);
 		radioModulationTypeA.setText("Type A");
+		radioModulationTypeA.setToolTipText("NFC Type A modulation (ISO 14443A).");
 		radioModulationTypeA.setData("key", "a");
 
 		radioModulationTypeB = new Button(radioGroupModulationType, SWT.RADIO);
 		radioModulationTypeB.setText("Type B");
+		radioModulationTypeB.setToolTipText("NFC Type B modulation (ISO 14443A).");
 		radioModulationTypeB.setData("key", "b");
 
 		String modulationType = PersoSimPreferenceManager
@@ -126,23 +137,28 @@ public class ConfigCLVerifyAComposite extends Composite {
 
 		Group radioGroupSpeed = new Group(container, SWT.NONE);
 		radioGroupSpeed.setText("Maximum bit rate PICC -> PCD");
+		radioGroupSpeed.setToolTipText("Defines the data transfer rate from card (PICC) to reader (PCD).");
 		radioGroupSpeed.setLayout(new GridLayout(1, false));
 		radioGroupSpeed.setLayoutData(new GridData(SWT.FILL, SWT.TOP, true, false));
 
 		radioSpeed0 = new Button(radioGroupSpeed, SWT.RADIO);
 		radioSpeed0.setText("106 kbps");
+		radioSpeed0.setToolTipText("Transmission speed 106 kbps from PICC to PCD.");
 		radioSpeed0.setData("key", "0");
 
 		radioSpeed1 = new Button(radioGroupSpeed, SWT.RADIO);
 		radioSpeed1.setText("212 kbps");
+		radioSpeed1.setToolTipText("Transmission speed 212 kbps from PICC to PCD.");
 		radioSpeed1.setData("key", "1");
 
 		radioSpeed2 = new Button(radioGroupSpeed, SWT.RADIO);
 		radioSpeed2.setText("424 kbps");
+		radioSpeed2.setToolTipText("Transmission speed 424 kbps from PICC to PCD.");
 		radioSpeed2.setData("key", "2");
 
 		radioSpeed3 = new Button(radioGroupSpeed, SWT.RADIO);
 		radioSpeed3.setText("848 kbps");
+		radioSpeed3.setToolTipText("Transmission speed 848 kbps from PICC to PCD.");
 		radioSpeed3.setData("key", "3");
 
 		String speed = PersoSimPreferenceManager

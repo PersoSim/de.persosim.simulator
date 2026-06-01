@@ -37,6 +37,9 @@ public class ConfigVSmartcardComposite extends Composite {
 	private Text port;
 	private ComboViewer viewer;
 	private QrViewer qrViewer;
+	
+	private String portTooltip = "Specify the TCP port on which the vSmartcard reader will listen for incoming connections.";
+	private String interfaceTooltip = "Choose the network interface through which the vSmartcard reader communicates.";
 
 	public ConfigVSmartcardComposite(Composite parent, int style) {
 		super(parent, style);
@@ -52,10 +55,12 @@ public class ConfigVSmartcardComposite extends Composite {
 		layoutDataQrViewer.minimumHeight = 200;
 		layoutDataQrViewer.horizontalSpan = 2;
 		qrViewer.setLayoutData(layoutDataQrViewer);
+		qrViewer.setToolTipText("Scan this QR code to configure the vSmartcard connection parameters.");
 
 		Label portLabel = new Label(container, SWT.NONE);
 		portLabel.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false));
 		portLabel.setText("Port:");
+		portLabel.setToolTipText(portTooltip);
 
 		port = new Text(container, SWT.BORDER);
 		final String portFromPrefs = PersoSimPreferenceManager.getPreference(PreferenceConstants.VSMARTCARD_PORT,
@@ -66,6 +71,7 @@ public class ConfigVSmartcardComposite extends Composite {
 		port.setText(portFromPrefs);
 		port.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, true));
 		port.setEnabled(true);
+		port.setToolTipText(portTooltip);
 
 		List<NetworkInterface> interfaces = Collections.emptyList();
 		try {
@@ -85,8 +91,10 @@ public class ConfigVSmartcardComposite extends Composite {
 		Label interfaceLabel = new Label(container, SWT.NONE);
 		interfaceLabel.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false));
 		interfaceLabel.setText("Interface:");
+		interfaceLabel.setToolTipText(interfaceTooltip);
 
 		viewer = new ComboViewer(container, SWT.READ_ONLY);
+		viewer.getControl().setToolTipText(interfaceTooltip);
 		viewer.setContentProvider(ArrayContentProvider.getInstance());
 		viewer.setLabelProvider(new LabelProvider() {
 			@Override
