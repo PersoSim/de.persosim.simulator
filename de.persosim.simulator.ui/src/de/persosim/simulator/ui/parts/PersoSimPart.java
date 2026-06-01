@@ -173,6 +173,9 @@ public class PersoSimPart
 				// nothing to do
 			}
 		});
+	    LinkedListLogListener listener = de.persosim.simulator.ui.Activator.getListLogListener();
+	    logTableViewer.setInput(listener);
+	    logTableViewer.setItemCount(listener != null ? listener.getNumberOfCachedEntries() : 0);
 	}
 
 	private void addFonts()
