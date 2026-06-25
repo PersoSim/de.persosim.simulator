@@ -24,6 +24,7 @@ import java.security.spec.ECFieldFp;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 
@@ -34,10 +35,14 @@ import org.globaltester.logging.tags.LogLevel;
 import org.globaltester.logging.tags.LogTag;
 
 import de.persosim.simulator.CommandParser;
+import de.persosim.simulator.cardobjects.AuthObjectIdentifier;
 import de.persosim.simulator.cardobjects.CardObject;
+import de.persosim.simulator.cardobjects.ChangeablePasswordAuthObject;
 import de.persosim.simulator.cardobjects.KeyPairObject;
 import de.persosim.simulator.cardobjects.MasterFile;
 import de.persosim.simulator.cardobjects.OidIdentifier;
+import de.persosim.simulator.cardobjects.PasswordAuthObject;
+import de.persosim.simulator.cardobjects.PasswordAuthObjectWithRetryCounter;
 import de.persosim.simulator.crypto.CryptoUtil;
 import de.persosim.simulator.crypto.StandardizedDomainParameters;
 import de.persosim.simulator.exception.AccessDeniedException;
@@ -47,6 +52,7 @@ import de.persosim.simulator.perso.PersonalizationFactory;
 import de.persosim.simulator.platform.CommandProcessor;
 import de.persosim.simulator.platform.PersonalizationHelper;
 import de.persosim.simulator.preferences.IniPreferenceStoreAccessor;
+import de.persosim.simulator.protocols.Tr03110;
 import de.persosim.simulator.protocols.ri.Ri;
 import de.persosim.simulator.protocols.ri.RiOid;
 import de.persosim.simulator.utils.HexString;
@@ -498,4 +504,53 @@ public abstract class ProfileHelper
 		}
 	}
 
+	@Nullable
+	public static String getPasswordFromMasterFile(MasterFile masterFile, byte passwordID) {
+		String password = null;
+		AuthObjectIdentifier passwordOID = new AuthObjectIdentifier(passwordID);
+		Collection<CardObject> cardObjects = masterFile.findChildren(passwordOID);
+		for (CardObject cardObject : cardObjects) {
+			if (cardObject instanceof PasswordAuthObject passwordObject) {
+				password = new String(passwordObject.getPassword());
+				break;
+			}
+		}
+		return password;
+	}
+
+	@Nullable
+	public static Integer getPinRetryCounterFromMasterFile(MasterFile masterFile, Personalization perso) {
+		Integer counter = null;
+		AuthObjectIdentifier oid = new AuthObjectIdentifier(Tr03110.ID_PIN);
+		Collection<CardObject> cardObjects = masterFile.findChildren(oid);
+		for (CardObject cardObject : cardObjects) {
+			if (cardObject instanceof PasswordAuthObjectWithRetryCounter pinObject) {
+				counter = pinObject.getRetryCounterCurrentValue();
+				break;
+			}
+		}
+		return counter;
+	}
+
+	/**
+	 *
+	 * @param masterFile
+	 * @param perso
+	 * @param passwordID Tr03110.ID_CAN or Tr03110.ID_PUK
+	 * @return
+	 */
+	@Nullable
+	public static Integer getResetRetryCounterFromMasterFile(MasterFile masterFile, Personalization perso, byte passwordID) {
+		Integer counter = null;
+		AuthObjectIdentifier oid = new AuthObjectIdentifier(passwordID);
+		Collection<CardObject> cardObjects = masterFile.findChildren(oid);
+		for (CardObject cardObject : cardObjects) {
+			if (cardObject instanceof ChangeablePasswordAuthObject passwordObject) {
+				if (passwordObject.isResetRetryCounterAvailable())
+					counter = passwordObject.getResetRetryCounterCurrentValue();
+				break;
+			}
+		}
+		return counter;
+	}
 }

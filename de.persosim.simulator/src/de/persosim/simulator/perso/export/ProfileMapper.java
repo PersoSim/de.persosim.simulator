@@ -2,13 +2,10 @@ package de.persosim.simulator.perso.export;
 
 import static org.globaltester.logging.BasicLogger.logException;
 
-import java.util.Collection;
-
 import org.globaltester.logging.BasicLogger;
 import org.globaltester.logging.tags.LogLevel;
 import org.globaltester.logging.tags.LogTag;
 
-import de.persosim.simulator.cardobjects.AuthObjectIdentifier;
 import de.persosim.simulator.cardobjects.CardObject;
 import de.persosim.simulator.cardobjects.CardObjectIdentifier;
 import de.persosim.simulator.cardobjects.DedicatedFileIdentifier;
@@ -16,8 +13,6 @@ import de.persosim.simulator.cardobjects.FileIdentifier;
 import de.persosim.simulator.cardobjects.KeyPairObject;
 import de.persosim.simulator.cardobjects.MasterFile;
 import de.persosim.simulator.cardobjects.OidIdentifier;
-import de.persosim.simulator.cardobjects.PasswordAuthObject;
-import de.persosim.simulator.cardobjects.PasswordAuthObjectWithRetryCounter;
 import de.persosim.simulator.cardobjects.TrustPointCardObject;
 import de.persosim.simulator.cardobjects.TrustPointIdentifier;
 import de.persosim.simulator.exception.AccessDeniedException;
@@ -79,13 +74,13 @@ public class ProfileMapper
 		encodeCAKey45(masterFile, orderedKeyList);
 
 		String trustpoint = encodeTrustPoint(masterFile);
-		String pin = encodePassword(masterFile, Tr03110.ID_PIN);
-		String can = encodePassword(masterFile, Tr03110.ID_CAN);
-		String puk = encodePassword(masterFile, Tr03110.ID_PUK);
+		String pin = ProfileHelper.getPasswordFromMasterFile(masterFile, Tr03110.ID_PIN);
+		String can = ProfileHelper.getPasswordFromMasterFile(masterFile, Tr03110.ID_CAN);
+		String puk = ProfileHelper.getPasswordFromMasterFile(masterFile, Tr03110.ID_PUK);
 		boolean pinEnabled = true;
 		if (perso instanceof DefaultPersonalization defaultPerso)
 			pinEnabled = defaultPerso.isPinEnabled();
-		Integer pinRetryCounter = encodePinRetryCounter(masterFile, perso);
+		Integer pinRetryCounter = ProfileHelper.getPinRetryCounterFromMasterFile(masterFile, perso);
 
 		return new Profile(orderedFileList.getOrderedFiles(), orderedKeyList.getOrderedKeys(), trustpoint, pin, can, puk, pinEnabled, pinRetryCounter);
 	}
@@ -107,7 +102,7 @@ public class ProfileMapper
 	{
 		String efContent = null;
 		try {
-			byte[] content = PersonalizationHelper.getFileFromPerso(perso, new FileIdentifier(HexString.toByteArray(fidAsString)).getFileIdentifier(), dfParent);
+			byte[] content = PersonalizationHelper.getElementaryFileContentFromPerso(perso, new FileIdentifier(HexString.toByteArray(fidAsString)).getFileIdentifier(), dfParent);
 			if (content == null) {
 				// BasicLogger.log(fidAsString + ": NO_CONTENT", LogLevel.TRACE);
 				return null;
@@ -171,36 +166,5 @@ public class ProfileMapper
 			}
 		}
 		return trustpoint;
-	}
-
-	@Nullable
-	private String encodePassword(MasterFile masterFile, byte passwordID)
-	{
-		String password = null;
-		AuthObjectIdentifier passwordOID = new AuthObjectIdentifier(passwordID);
-		Collection<CardObject> cardObjects = masterFile.findChildren(passwordOID);
-		for (CardObject cardObject : cardObjects) {
-			if (cardObject instanceof PasswordAuthObject passwordObject) {
-				password = new String(passwordObject.getPassword());
-				break;
-			}
-		}
-		return password;
-	}
-
-	@Nullable
-	private Integer encodePinRetryCounter(MasterFile masterFile, Personalization perso)
-	{
-		Integer counter = null;
-		AuthObjectIdentifier pinOID = new AuthObjectIdentifier(Tr03110.ID_PIN);
-
-		Collection<CardObject> cardObjects = masterFile.findChildren(pinOID);
-		for (CardObject cardObject : cardObjects) {
-			if (cardObject instanceof PasswordAuthObjectWithRetryCounter pinObject) {
-				counter = pinObject.getRetryCounterCurrentValue();
-				break;
-			}
-		}
-		return counter;
 	}
 }

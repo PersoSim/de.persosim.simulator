@@ -31,12 +31,12 @@ public class PersonalizationHelperTest extends PersoSimTestCase {
 	FileIdentifier fid2;
 	ShortFileIdentifier sfid2;
 	byte[] content2;
-	
+
 	DedicatedFileIdentifier df;
 
 	/**
 	 * Create the test environment containing the elementary files and content.
-	 * 
+	 *
 	 * @throws AccessDeniedException
 	 */
 	@Before
@@ -55,7 +55,7 @@ public class PersonalizationHelperTest extends PersoSimTestCase {
 		content2 = new byte[] { 4, 5, 6 };
 		ElementaryFile file = new ElementaryFile(fid1, sfid1, content1);
 		mf.addChild(file);
-		
+
 		ElementaryFile file2 = new ElementaryFile(fid2, sfid2, content2);
 		df = new DedicatedFileIdentifier(HexString.toByteArray("A0 00 00 02 47 10 01"));
 		Collection<CardObject> parentCandidates = mf.findChildren(df);
@@ -64,34 +64,34 @@ public class PersonalizationHelperTest extends PersoSimTestCase {
 
 	/**
 	 * Test if getFileFromPerso returns the correct file content.
-	 * 
+	 *
 	 * @throws AccessDeniedException
 	 */
 	@Test
 	public void testGetFileFromPerso() throws AccessDeniedException {
-		byte[] foundFile = PersonalizationHelper.getFileFromPerso(perso, 272, null);
+		byte[] foundFile = PersonalizationHelper.getElementaryFileContentFromPerso(perso, 272, null);
 		assertArrayEquals("Content of found file does not match expected value", foundFile, content1);
 	}
-	
+
 	/**
 	 * Test if getFileFromPerso returns the correct file content from ePass application.
-	 * 
+	 *
 	 * @throws AccessDeniedException
 	 */
 	@Test
 	public void testGetFileFromPersoFromEpass() throws AccessDeniedException {
-		byte[] foundFile = PersonalizationHelper.getFileFromPerso(perso, 271, df);
+		byte[] foundFile = PersonalizationHelper.getElementaryFileContentFromPerso(perso, 271, df);
 		assertArrayEquals("Content of found file does not match expected value", foundFile, content2);
 	}
 
 	/**
 	 * Use getFileFromPerso with file identifier not existing in given perso.
-	 * 
+	 *
 	 * @throws AccessDeniedException
 	 */
 	@Test
 	public void testGetFileFromPersoWrongFid() throws AccessDeniedException {
-		byte[] foundFile = PersonalizationHelper.getFileFromPerso(perso, 273, null);
+		byte[] foundFile = PersonalizationHelper.getElementaryFileContentFromPerso(perso, 273, null);
 		assertEquals(null, foundFile);
 	}
 

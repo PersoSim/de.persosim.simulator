@@ -17,7 +17,10 @@ import de.persosim.simulator.cardobjects.Iso7816LifeCycleState;
 import de.persosim.simulator.cardobjects.MasterFile;
 import de.persosim.simulator.exception.AccessDeniedException;
 import de.persosim.simulator.log.PersoSimLogTags;
+import de.persosim.simulator.perso.DefaultPersonalization;
 import de.persosim.simulator.perso.Personalization;
+import de.persosim.simulator.perso.export.ProfileHelper;
+import de.persosim.simulator.protocols.Tr03110;
 
 /**
  * This class provides various helper methods which may be useful when operating
@@ -121,9 +124,7 @@ public final class PersonalizationHelper {
 	 */
 	public static ElementaryFile getElementaryFileFromPerso(Personalization perso, int fileIdentifier, CardObjectIdentifier df) {
 		CardObject parent;
-
 		MasterFile mf = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class).getMasterFile();
-
 		if (df != null) {
 			Collection<CardObject> parentCandidates = mf.findChildren(df);
 
@@ -143,7 +144,7 @@ public final class PersonalizationHelper {
 	}
 
 	/**
-	 * Returns the file with the given file identifier under the chosen parent object of a given personalization.
+	 * Returns the elementary file content  with the given file identifier under the chosen parent object of a given personalization.
 	 * @param perso The {@link Personalization}} to search in.
 	 * @param fileIdentifier The file identifier of the file to search.
 	 * @param df
@@ -152,8 +153,42 @@ public final class PersonalizationHelper {
 	 * @return the bytes of the found file
 	 * @throws AccessDeniedException
 	 */
-	public static byte[] getFileFromPerso(Personalization perso, int fileIdentifier, CardObjectIdentifier df) throws AccessDeniedException {
+	public static byte[] getElementaryFileContentFromPerso(Personalization perso, int fileIdentifier, CardObjectIdentifier df) throws AccessDeniedException {
 		ElementaryFile ef = getElementaryFileFromPerso(perso, fileIdentifier, df);
 		return (ef != null) ? ef.getContent() : null;
+	}
+
+	/**
+	 * Get PIN, CAN or PUK from MasterFile
+	 *
+	 * @param perso      The {@link Personalization}} to search in.
+	 * @param passwordID Identifier (e.g. Tr03110.ID_PIN)
+	 * @return Password or null if not available
+	 */
+	public static String getPasswordFromMasterFile(Personalization perso, byte passwordID) {
+		MasterFile mf = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class)
+				.getMasterFile();
+		return ProfileHelper.getPasswordFromMasterFile(mf, passwordID);
+	}
+
+	/**
+	 * Get (reset) retry counter of PIN, CAN or PUK from MasterFile
+	 *
+	 * @param perso      The {@link Personalization}} to search in.
+	 * @param passwordID Identifier (e.g. Tr03110.ID_PIN)
+	 * @return Password retry counter or null if not available
+	 */
+	public static Integer getRetryCounterFromMasterFile(Personalization perso, byte passwordID) {
+		MasterFile mf = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class)
+				.getMasterFile();
+		switch (passwordID) {
+		case Tr03110.ID_PIN:
+			return ProfileHelper.getPinRetryCounterFromMasterFile(mf, perso);
+		case Tr03110.ID_CAN:
+		case Tr03110.ID_PUK:
+			return ProfileHelper.getResetRetryCounterFromMasterFile(mf, perso, passwordID);
+		default:
+			return null;
+		}
 	}
 }
