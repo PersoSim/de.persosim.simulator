@@ -61,11 +61,11 @@ public class PasswordAuthObjectWithRetryCounter extends ChangeablePasswordAuthOb
 	public void resetRetryCounterToDefault() throws AccessDeniedException {
 		if (securityStatus == null
 				|| securityStatus.checkAccessConditions(getLifeCycleState(),
-						new OrSecCondition(unblockPinCondition, getPinManagementCondition()))
+						new OrSecCondition(unblockPinCondition, getPasswordManagementCondition()))
 				|| (securityStatus.checkAccessConditions(getLifeCycleState(), resetPinCondition)
 						&& retryCounterCurrentValue > 0)
 				|| (securityStatus.checkAccessConditions(getLifeCycleState(),
-						new OrSecCondition(changePinCondition, getPinManagementCondition()))
+						new OrSecCondition(changePasswordCondition, getPasswordManagementCondition()))
 						&& retryCounterCurrentValue > 0)) {
 			retryCounterCurrentValue = retryCounterDefaultValue;
 		} else {

@@ -185,17 +185,10 @@ public abstract class AbstractProfile extends DefaultPersoTestPki {
 			mf.addChild(mrz);
 		}
 
-		ChangeablePasswordAuthObject can = new ChangeablePasswordAuthObject(new AuthObjectIdentifier(ID_CAN),
-				"500540".getBytes(StandardCharsets.UTF_8), "CAN", 6, 6, SecCondition.DENIED, SecCondition.DENIED);
+		ChangeablePasswordAuthObject can = getCanAuthObject();
 		mf.addChild(can);
 
-		PasswordAuthObjectWithRetryCounter pin = new PasswordAuthObjectWithRetryCounter(new AuthObjectIdentifier(3),
-				getPin().getBytes(StandardCharsets.UTF_8), "PIN", 6, 6, 3,
-				new TaSecurityCondition(TerminalType.AT,
-						new RelativeAuthorization(CertificateRole.TERMINAL, new BitField(38).flipBit(5))),
-				new OrSecCondition(new PaceWithPasswordSecurityCondition("PIN"), new PaceWithPasswordSecurityCondition("PUK")),
-				new PaceWithPasswordSecurityCondition("PUK"),
-				new PaceWithPasswordRunningSecurityCondition("PIN"));
+		PasswordAuthObjectWithRetryCounter pin = getPinAuthObject();
 		mf.addChild(pin);
 
 		if (!isPinEnabled()) {
@@ -206,6 +199,21 @@ public abstract class AbstractProfile extends DefaultPersoTestPki {
 				new AuthObjectIdentifier(ID_PUK), "9876543210".getBytes(StandardCharsets.UTF_8),
 				"PUK", 10, 10, SecCondition.DENIED, SecCondition.DENIED);
 		mf.addChild(puk);
+	}
+
+	protected PasswordAuthObjectWithRetryCounter getPinAuthObject() {
+		return new PasswordAuthObjectWithRetryCounter(new AuthObjectIdentifier(3),
+				getPin().getBytes(StandardCharsets.UTF_8), "PIN", 6, 6, 3,
+				new TaSecurityCondition(TerminalType.AT,
+						new RelativeAuthorization(CertificateRole.TERMINAL, new BitField(38).flipBit(5))),
+				new OrSecCondition(new PaceWithPasswordSecurityCondition("PIN"), new PaceWithPasswordSecurityCondition("PUK")),
+				new PaceWithPasswordSecurityCondition("PUK"),
+				new PaceWithPasswordRunningSecurityCondition("PIN"));
+	}
+
+	protected ChangeablePasswordAuthObject getCanAuthObject() {
+		return new ChangeablePasswordAuthObject(new AuthObjectIdentifier(ID_CAN),
+				"500540".getBytes(StandardCharsets.UTF_8), "CAN", 6, 6, SecCondition.DENIED, SecCondition.DENIED);
 	}
 
 	@Override
