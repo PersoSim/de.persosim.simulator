@@ -12,6 +12,7 @@ import org.globaltester.logging.tags.LogTag;
 import org.globaltester.simulator.Simulator;
 import org.globaltester.simulator.SimulatorEventListener;
 
+import de.persosim.simulator.cardobjects.MasterFile;
 import de.persosim.simulator.exception.AccessDeniedException;
 import de.persosim.simulator.log.PersoSimLogTags;
 import de.persosim.simulator.perso.Personalization;
@@ -120,6 +121,12 @@ public class PersoSim implements Simulator
 		}
 		kernel.init(personalization);
 
+		// A new kernel starts without listeners. Re-register the ones added to this PersoSim so event
+		// listeners (e.g. UI status views) survive a personalization reload.
+		if (!simEventListeners.isEmpty()) {
+			kernel.addEventListener(simEventListeners.toArray(new SimulatorEventListener[0]));
+		}
+
 		return true;
 	}
 
@@ -138,6 +145,16 @@ public class PersoSim implements Simulator
 	public boolean isRunning()
 	{
 		return kernel != null;
+	}
+
+	/**
+	 * @return the {@link MasterFile} of the currently running personalization (reflecting the live
+	 *         card state, e.g. decremented retry counters), or {@code null} if the simulator is not
+	 *         running.
+	 */
+	public MasterFile getMasterFile()
+	{
+		return kernel == null ? null : kernel.getMasterFile();
 	}
 
 	@Override

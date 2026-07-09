@@ -20,6 +20,7 @@ import org.globaltester.simulator.event.SimulatorEvent;
 
 import de.persosim.simulator.exception.AccessDeniedException;
 import de.persosim.simulator.log.PersoSimLogTags;
+import de.persosim.simulator.cardobjects.MasterFile;
 import de.persosim.simulator.perso.Personalization;
 import de.persosim.simulator.processing.ProcessingData;
 import de.persosim.simulator.processing.UpdatePropagation;
@@ -101,6 +102,22 @@ public class PersoSimKernel implements InfoSource
 	public String getIDString()
 	{
 		return "PersoSimKernel";
+	}
+
+	/**
+	 * @return the {@link MasterFile} of the currently loaded personalization (reflecting the live card
+	 *         state, e.g. decremented retry counters), or {@code null} if none is loaded.
+	 */
+	public MasterFile getMasterFile()
+	{
+		if (layers == null) {
+			return null;
+		}
+		try {
+			return PersonalizationHelper.getUniqueCompatibleLayer(layers, CommandProcessor.class).getMasterFile();
+		} catch (RuntimeException e) {
+			return null;
+		}
 	}
 
 	/**
