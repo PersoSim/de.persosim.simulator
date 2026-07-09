@@ -287,12 +287,62 @@ public abstract class ProfileHelper
 		BasicLogger.log("Private Key " + keyPairSuffixToLog + ":\n" + getDumpPrivateKey(keyPairObject), LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 	}
 
-	private static KeyPair generateNewECKeyPair() throws NoSuchAlgorithmException, InvalidAlgorithmParameterException
+	public static KeyPair generateNewECKeyPair() throws NoSuchAlgorithmException, InvalidAlgorithmParameterException
 	{
 		KeyPairGenerator kpg = KeyPairGenerator.getInstance("ECDH");
 		AlgorithmParameterSpec params = StandardizedDomainParameters.getDomainParameterSetById(13).getAlgorithmParameterSpec();
 		kpg.initialize(params);
 		return kpg.generateKeyPair();
+	}
+
+	/**
+	 * Finds one of the two Restricted Identification key pairs in the MasterFile.
+	 *
+	 * @param masterFile the MasterFile to search
+	 * @param riKeyId    {@link OrderedKeyList#ID_RI_1_SPERRMERKMAL} or {@link OrderedKeyList#ID_RI_2_PSEUDONYM}
+	 * @return the matching {@link KeyPairObject}, or {@code null} if not found
+	 */
+	public static KeyPairObject findRiKeyPairObject(MasterFile masterFile, int riKeyId)
+	{
+		OidIdentifier riOid = new OidIdentifier(new RiOid(Ri.id_RI_ECDH_SHA_256));
+		Boolean privilegedOnly = riKeyId == OrderedKeyList.ID_RI_2_PSEUDONYM ? Boolean.TRUE : Boolean.FALSE;
+		return findKeyPairObjectExt(masterFile, riOid, privilegedOnly, riKeyId);
+	}
+
+	/**
+	 * Persists the current key pairs of the given personalization into its JSON overlay profile
+	 * (creating the overlay file at the overlays root if none exists yet).
+	 *
+	 * @return the absolute path of the written overlay file, or {@code null} if writing failed
+	 */
+	public static String persistOverlayProfileForPerso(Personalization perso)
+	{
+		String overlayFilePath = getOverlayProfileFilePathForPerso(perso);
+		if (overlayFilePath == null) {
+			String overlayFileName = perso.getClass().getSimpleName() + OVERLAY_PROFILE_FILE_SUFFIX;
+			if ("DefaultPerso.json".equals(overlayFileName))
+				overlayFileName = "DefaultPersoGt.json"; // special editor case
+			overlayFilePath = getRootPathProfileOverlays().toAbsolutePath().toString() + java.io.File.separator + overlayFileName;
+		}
+
+		OverlayProfile overlayProfile = new ProfileMapper().mapPersoToOverlayProfile(perso);
+		String prettyPrintCfg = getPreferenceStoreAccessorInstance().get(OVERLAY_PROFILES_PREF_PRETTY_PRINT);
+		boolean prettyPrint = prettyPrintCfg != null
+				&& ("true".equalsIgnoreCase(prettyPrintCfg.trim()) || "yes".equalsIgnoreCase(prettyPrintCfg.trim()));
+		String jsonSerialized = overlayProfile.serialize(prettyPrint);
+
+		try {
+			Path path = Path.of(overlayFilePath);
+			if (path.getParent() != null) {
+				Files.createDirectories(path.getParent());
+			}
+			Files.write(path, jsonSerialized.getBytes(StandardCharsets.UTF_8));
+			return path.toAbsolutePath().toString();
+		}
+		catch (IOException e) {
+			BasicLogger.logException(e.getMessage(), e, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			return null;
+		}
 	}
 
 

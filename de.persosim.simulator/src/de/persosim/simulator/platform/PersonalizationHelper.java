@@ -122,6 +122,13 @@ public final class PersonalizationHelper {
 	 *            root element should be searched
 	 * @return the found elementary file
 	 */
+	/**
+	 * @return the {@link MasterFile} of the given personalization.
+	 */
+	public static MasterFile getMasterFile(Personalization perso) {
+		return PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class).getMasterFile();
+	}
+
 	public static ElementaryFile getElementaryFileFromPerso(Personalization perso, int fileIdentifier, CardObjectIdentifier df) {
 		CardObject parent;
 		MasterFile mf = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class).getMasterFile();
