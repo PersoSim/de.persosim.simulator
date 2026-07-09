@@ -518,6 +518,28 @@ public abstract class ProfileHelper
 		return password;
 	}
 
+	/**
+	 * Sets PIN, CAN or PUK on the MasterFile, if the matching auth object is changeable.
+	 *
+	 * @param masterFile  the MasterFile to modify
+	 * @param passwordID  {@code Tr03110.ID_PIN} / {@code ID_CAN} / {@code ID_PUK}
+	 * @param newPassword the new password bytes
+	 * @return {@code true} if written; {@code false} if no changeable password object with that id exists
+	 * @throws AccessDeniedException if the auth object rejects the change (e.g. access conditions)
+	 */
+	public static boolean setPasswordInMasterFile(MasterFile masterFile, byte passwordID, byte[] newPassword)
+			throws AccessDeniedException {
+		AuthObjectIdentifier passwordOID = new AuthObjectIdentifier(passwordID);
+		Collection<CardObject> cardObjects = masterFile.findChildren(passwordOID);
+		for (CardObject cardObject : cardObjects) {
+			if (cardObject instanceof ChangeablePasswordAuthObject passwordObject) {
+				passwordObject.setPassword(newPassword);
+				return true;
+			}
+		}
+		return false;
+	}
+
 	@Nullable
 	public static Integer getPinRetryCounterFromMasterFile(MasterFile masterFile, Personalization perso) {
 		Integer counter = null;
@@ -552,5 +574,55 @@ public abstract class ProfileHelper
 			}
 		}
 		return counter;
+	}
+
+	/**
+	 * Gets the default (initial) PIN retry counter value from the MasterFile.
+	 *
+	 * @return the default retry counter, or {@code null} if no PIN retry-counter object exists
+	 */
+	@Nullable
+	public static Integer getPinRetryCounterDefaultFromMasterFile(MasterFile masterFile) {
+		AuthObjectIdentifier oid = new AuthObjectIdentifier(Tr03110.ID_PIN);
+		for (CardObject cardObject : masterFile.findChildren(oid)) {
+			if (cardObject instanceof PasswordAuthObjectWithRetryCounter pinObject) {
+				return pinObject.getRetryCounterDefaultValue();
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Sets the default (initial) PIN retry counter value on the MasterFile.
+	 *
+	 * @return {@code true} if written; {@code false} if no PIN retry-counter object exists
+	 */
+	public static boolean setPinRetryCounterDefaultInMasterFile(MasterFile masterFile, int newDefaultValue) {
+		AuthObjectIdentifier oid = new AuthObjectIdentifier(Tr03110.ID_PIN);
+		for (CardObject cardObject : masterFile.findChildren(oid)) {
+			if (cardObject instanceof PasswordAuthObjectWithRetryCounter pinObject) {
+				pinObject.setRetryCounterDefaultValue(newDefaultValue);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Sets the reset retry counter value of PIN, CAN or PUK on the MasterFile (its pristine/default
+	 * value for profile authoring). If the auth object had no reset retry counter yet, setting a value
+	 * makes one available.
+	 *
+	 * @return {@code true} if written; {@code false} if no changeable password object with that id exists
+	 */
+	public static boolean setResetRetryCounterInMasterFile(MasterFile masterFile, byte passwordID, int value) {
+		AuthObjectIdentifier oid = new AuthObjectIdentifier(passwordID);
+		for (CardObject cardObject : masterFile.findChildren(oid)) {
+			if (cardObject instanceof ChangeablePasswordAuthObject passwordObject) {
+				passwordObject.setResetRetryCounterCurrentValue(value);
+				return true;
+			}
+		}
+		return false;
 	}
 }

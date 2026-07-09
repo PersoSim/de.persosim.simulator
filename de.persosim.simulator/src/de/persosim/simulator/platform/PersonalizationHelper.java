@@ -172,6 +172,22 @@ public final class PersonalizationHelper {
 	}
 
 	/**
+	 * Set PIN, CAN or PUK on the MasterFile, if the matching auth object is changeable.
+	 *
+	 * @param perso       The {@link Personalization} to modify.
+	 * @param passwordID  Identifier (e.g. Tr03110.ID_PIN)
+	 * @param newPassword The new password bytes.
+	 * @return {@code true} if written; {@code false} if no changeable password object with that id exists.
+	 * @throws AccessDeniedException if the auth object rejects the change.
+	 */
+	public static boolean setPasswordInMasterFile(Personalization perso, byte passwordID, byte[] newPassword)
+			throws AccessDeniedException {
+		MasterFile mf = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class)
+				.getMasterFile();
+		return ProfileHelper.setPasswordInMasterFile(mf, passwordID, newPassword);
+	}
+
+	/**
 	 * Get (reset) retry counter of PIN, CAN or PUK from MasterFile
 	 *
 	 * @param perso      The {@link Personalization}} to search in.
@@ -189,6 +205,50 @@ public final class PersonalizationHelper {
 			return ProfileHelper.getResetRetryCounterFromMasterFile(mf, perso, passwordID);
 		default:
 			return null;
+		}
+	}
+
+	/**
+	 * Get the default (initial) retry/reset counter of PIN, CAN or PUK from the MasterFile: the PIN
+	 * retry counter's default value, or the reset retry counter's (pristine) value for CAN/PUK.
+	 *
+	 * @param perso      The {@link Personalization} to search in.
+	 * @param passwordID Identifier (e.g. Tr03110.ID_PIN)
+	 * @return the default counter value, or {@code null} if not available
+	 */
+	public static Integer getDefaultRetryCounterFromMasterFile(Personalization perso, byte passwordID) {
+		MasterFile mf = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class)
+				.getMasterFile();
+		switch (passwordID) {
+		case Tr03110.ID_PIN:
+			return ProfileHelper.getPinRetryCounterDefaultFromMasterFile(mf);
+		case Tr03110.ID_CAN:
+		case Tr03110.ID_PUK:
+			return ProfileHelper.getResetRetryCounterFromMasterFile(mf, perso, passwordID);
+		default:
+			return null;
+		}
+	}
+
+	/**
+	 * Set the default (initial) retry/reset counter of PIN, CAN or PUK on the MasterFile.
+	 *
+	 * @param perso      The {@link Personalization} to modify.
+	 * @param passwordID Identifier (e.g. Tr03110.ID_PIN)
+	 * @param value      the new default counter value
+	 * @return {@code true} if written; {@code false} if no matching counter object exists
+	 */
+	public static boolean setDefaultRetryCounterInMasterFile(Personalization perso, byte passwordID, int value) {
+		MasterFile mf = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class)
+				.getMasterFile();
+		switch (passwordID) {
+		case Tr03110.ID_PIN:
+			return ProfileHelper.setPinRetryCounterDefaultInMasterFile(mf, value);
+		case Tr03110.ID_CAN:
+		case Tr03110.ID_PUK:
+			return ProfileHelper.setResetRetryCounterInMasterFile(mf, passwordID, value);
+		default:
+			return false;
 		}
 	}
 }

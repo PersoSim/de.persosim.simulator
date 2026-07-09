@@ -133,4 +133,19 @@ public class ChangeablePasswordAuthObject extends PasswordAuthObject {
 		return resetRetryCounterCurrentValue;
 	}
 
+	/**
+	 * Sets the reset retry counter value and makes the reset retry counter available. For profile authoring this is
+	 * the initial (default) value a pristine card starts with. Setting it enables the reset retry counter if it was
+	 * not present.
+	 *
+	 * @param value the new reset retry counter value (must be &gt;= 0)
+	 */
+	public void setResetRetryCounterCurrentValue(int value) {
+		if (value < 0) {
+			throw new IllegalArgumentException("reset retry counter must be >= 0");
+		}
+		resetRetryCounterAvailable = true;
+		resetRetryCounterCurrentValue = value;
+	}
+
 }

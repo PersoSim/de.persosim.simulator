@@ -77,6 +77,20 @@ public class PasswordAuthObjectWithRetryCounter extends ChangeablePasswordAuthOb
 		return retryCounterDefaultValue;
 	}
 
+	/**
+	 * Sets the default (initial) retry counter value and resets the current value to it. Intended for
+	 * profile authoring.
+	 *
+	 * @param newDefaultValue the new default retry counter value (must be &gt; 0)
+	 */
+	public void setRetryCounterDefaultValue(int newDefaultValue) {
+		if (newDefaultValue < 0) {
+			throw new IllegalArgumentException("value of retry counter must be >= 0");
+		}
+		retryCounterDefaultValue = newDefaultValue;
+		retryCounterCurrentValue = newDefaultValue;
+	}
+
 	public int getRetryCounterCurrentValue() {
 		return retryCounterCurrentValue;
 	}
