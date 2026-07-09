@@ -540,6 +540,24 @@ public abstract class ProfileHelper
 		return false;
 	}
 
+	/**
+	 * Sets the allowed password length range of PIN, CAN or PUK on the MasterFile.
+	 *
+	 * @return {@code true} if set; {@code false} if no changeable password object with that id exists
+	 */
+	public static boolean setPasswordLengthInMasterFile(MasterFile masterFile, byte passwordID, int minLength,
+			int maxLength) {
+		AuthObjectIdentifier passwordOID = new AuthObjectIdentifier(passwordID);
+		Collection<CardObject> cardObjects = masterFile.findChildren(passwordOID);
+		for (CardObject cardObject : cardObjects) {
+			if (cardObject instanceof ChangeablePasswordAuthObject passwordObject) {
+				passwordObject.setPasswordLength(minLength, maxLength);
+				return true;
+			}
+		}
+		return false;
+	}
+
 	@Nullable
 	public static Integer getPinRetryCounterFromMasterFile(MasterFile masterFile, Personalization perso) {
 		Integer counter = null;

@@ -116,6 +116,24 @@ public class ChangeablePasswordAuthObject extends PasswordAuthObject {
 		return minLengthOfPasswordInBytes;
 	}
 
+	/**
+	 * Sets the allowed password length range (in bytes). Intended for profile authoring, e.g. to
+	 * allow both a 5-digit transport PIN and a 6-digit PIN.
+	 *
+	 * @param minLength the minimum length (&gt;= 0)
+	 * @param maxLength the maximum length (&gt;= minLength)
+	 */
+	public void setPasswordLength(int minLength, int maxLength) {
+		if (minLength < 0) {
+			throw new IllegalArgumentException("minimum password length must be >= 0");
+		}
+		if (maxLength < minLength) {
+			throw new IllegalArgumentException("maximum password length must be >= minimum length");
+		}
+		this.minLengthOfPasswordInBytes = minLength;
+		this.maxLengthOfPasswordInBytes = maxLength;
+	}
+
 	public void decrementResetRetryCounter() {
 		if (resetRetryCounterCurrentValue == 0) {
 			throw new IllegalStateException(

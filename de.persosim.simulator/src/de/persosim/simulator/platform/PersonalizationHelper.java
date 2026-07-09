@@ -188,6 +188,22 @@ public final class PersonalizationHelper {
 	}
 
 	/**
+	 * Set the allowed password length range of PIN, CAN or PUK on the MasterFile.
+	 *
+	 * @param perso      The {@link Personalization} to modify.
+	 * @param passwordID Identifier (e.g. Tr03110.ID_PIN)
+	 * @param minLength  the minimum password length
+	 * @param maxLength  the maximum password length
+	 * @return {@code true} if set; {@code false} if no changeable password object with that id exists
+	 */
+	public static boolean setPasswordLengthInMasterFile(Personalization perso, byte passwordID, int minLength,
+			int maxLength) {
+		MasterFile mf = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class)
+				.getMasterFile();
+		return ProfileHelper.setPasswordLengthInMasterFile(mf, passwordID, minLength, maxLength);
+	}
+
+	/**
 	 * Get (reset) retry counter of PIN, CAN or PUK from MasterFile
 	 *
 	 * @param perso      The {@link Personalization}} to search in.
