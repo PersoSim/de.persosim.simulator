@@ -15,12 +15,18 @@ import de.persosim.simulator.cardobjects.ElementaryFile;
 import de.persosim.simulator.cardobjects.FileIdentifier;
 import de.persosim.simulator.cardobjects.Iso7816LifeCycleState;
 import de.persosim.simulator.cardobjects.MasterFile;
+import de.persosim.simulator.cardobjects.TrustPointCardObject;
+import de.persosim.simulator.cardobjects.TrustPointIdentifier;
+import de.persosim.simulator.crypto.certificates.CardVerifiableCertificate;
 import de.persosim.simulator.exception.AccessDeniedException;
+import de.persosim.simulator.exception.CertificateNotParseableException;
 import de.persosim.simulator.log.PersoSimLogTags;
 import de.persosim.simulator.perso.DefaultPersonalization;
 import de.persosim.simulator.perso.Personalization;
 import de.persosim.simulator.perso.export.ProfileHelper;
 import de.persosim.simulator.protocols.Tr03110;
+import de.persosim.simulator.protocols.ta.TerminalType;
+import de.persosim.simulator.tlv.ConstructedTlvDataObject;
 
 /**
  * This class provides various helper methods which may be useful when operating
@@ -271,6 +277,83 @@ public final class PersonalizationHelper {
 		case Tr03110.ID_PUK:
 			return ProfileHelper.setResetRetryCounterInMasterFile(mf, passwordID, value);
 		default:
+			return false;
+		}
+	}
+
+	/**
+	 * Parses a binary CVCA certificate (the raw {@code *.cvcert} content).
+	 *
+	 * @param cvcData the binary certificate bytes
+	 * @return the parsed certificate, or {@code null} if it cannot be parsed
+	 */
+	public static CardVerifiableCertificate parseCvca(byte[] cvcData) {
+		try {
+			return new CardVerifiableCertificate(new ConstructedTlvDataObject(cvcData));
+		} catch (CertificateNotParseableException | RuntimeException e) {
+			logException(e.getMessage(), e, LogLevel.WARN,
+					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			return null;
+		}
+	}
+
+	/**
+	 * @return the {@link TrustPointCardObject} of the given terminal type in the personalization's
+	 *         MasterFile, or {@code null} if none exists
+	 */
+	public static TrustPointCardObject getTrustPoint(Personalization perso, TerminalType terminalType) {
+		MasterFile mf = getMasterFile(perso);
+		if (mf == null) {
+			return null;
+		}
+		for (CardObject curCardObject : mf.findChildren(new TrustPointIdentifier(terminalType))) {
+			if (curCardObject instanceof TrustPointCardObject trustPoint) {
+				return trustPoint;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * @return the certificate holder reference (CHR) of the current trust-anchor certificate of the
+	 *         given terminal type, or {@code null} if there is no trust point / certificate
+	 */
+	public static String getTrustPointHolderReference(Personalization perso, TerminalType terminalType) {
+		TrustPointCardObject trustPoint = getTrustPoint(perso, terminalType);
+		if (trustPoint == null || trustPoint.getCurrentCertificate() == null) {
+			return null;
+		}
+		return trustPoint.getCurrentCertificate().getCertificateHolderReference().toString();
+	}
+
+	/**
+	 * Assigns a new CVCA trust anchor of the given terminal type to the personalization: the parsed
+	 * certificate replaces the current one (any previous certificate is discarded). Creates the trust
+	 * point if the MasterFile has none yet.
+	 *
+	 * @param cvcData the binary CVCA certificate ({@code *.cvcert} content)
+	 * @return {@code true} on success; {@code false} if the certificate cannot be parsed/applied
+	 */
+	public static boolean setTrustPointCertificate(Personalization perso, TerminalType terminalType, byte[] cvcData) {
+		CardVerifiableCertificate cvc = parseCvca(cvcData);
+		if (cvc == null) {
+			return false;
+		}
+		MasterFile mf = getMasterFile(perso);
+		if (mf == null) {
+			return false;
+		}
+		try {
+			TrustPointCardObject existing = getTrustPoint(perso, terminalType);
+			if (existing != null) {
+				existing.setCurrentCertificate(cvc);
+			} else {
+				mf.addChild(new TrustPointCardObject(new TrustPointIdentifier(terminalType), cvc));
+			}
+			return true;
+		} catch (AccessDeniedException | RuntimeException e) {
+			logException(e.getMessage(), e, LogLevel.WARN,
+					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 			return false;
 		}
 	}

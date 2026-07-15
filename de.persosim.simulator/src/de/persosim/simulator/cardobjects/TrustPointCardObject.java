@@ -59,6 +59,18 @@ public class TrustPointCardObject extends AbstractCardObject {
 	 * @param newCertificate
 	 * @throws CertificateUpdateException
 	 */
+	/**
+	 * Replaces the trust anchor: sets the given certificate as the sole current certificate and
+	 * discards any previous certificate. Used to assign a different CVCA trust anchor to a profile
+	 * (as opposed to {@link #updateTrustpoint} which keeps the old one for roll-over).
+	 *
+	 * @param newCertificate the new current certificate (may be {@code null} to clear)
+	 */
+	public void setCurrentCertificate(CardVerifiableCertificate newCertificate) {
+		currentCertificate = newCertificate;
+		previousCertificate = null;
+	}
+
 	public void updateTrustpoint(CardVerifiableCertificate newCertificate) throws CertificateUpdateException {
 		// IMPL check access rights
 

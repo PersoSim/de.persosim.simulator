@@ -67,6 +67,13 @@ public abstract class ProfileHelper
 	public static final String OVERLAY_PROFILE_FILE_SUFFIX = ".json";
 	public static final String OVERLAY_PROFILES_PREFS_FILE = OVERLAY_PROFILES_FILES_PARENT_DIR + ".preferences";
 
+	/** Directory (sibling of {@code profiles}) holding imported CVCA trust-anchor {@code *.cvcert} files. */
+	public static final String TRUSTANCHORS_FILES_PARENT_DIR = "trustanchors";
+	/** Preference key to override the trust-anchors directory (defaults to {@code <persoRoot>/../trustanchors}). */
+	public static final String TRUSTANCHORS_FILES_ROOT_PATH = "trustanchors_root_path";
+	/** File-name suffix of a binary CVCA trust-anchor certificate. */
+	public static final String TRUSTANCHOR_FILE_SUFFIX = ".cvcert";
+
 	public static final String OVERLAY_PROFILES_PREF_CREATE_MISSING_PROFILES_OVERLAYS = "create_missing_profiles_overlays"; // default: true
 	public static final String OVERLAY_PROFILES_PREF_OVERLAY_ALL = "overlay_all"; // default: true
 	public static final String OVERLAY_PROFILES_PREF_PRETTY_PRINT = "pretty_print"; // default: false
@@ -141,6 +148,48 @@ public abstract class ProfileHelper
 	public static synchronized Path getRootPathProfileOverlays()
 	{
 		return rootPathProfileOverlays;
+	}
+
+	/**
+	 * Returns the directory holding imported CVCA trust-anchor {@code *.cvcert} files, creating it if
+	 * necessary. Uses the {@link #TRUSTANCHORS_FILES_ROOT_PATH} preference if set (with {@code $HOME}
+	 * expansion), otherwise defaults to a {@code trustanchors} directory next to the {@code profiles}
+	 * directory (i.e. {@code personalization/trustanchors}).
+	 *
+	 * @return the trust-anchors directory, or {@code null} if the personalization root path is unset
+	 */
+	@Nullable
+	public static synchronized Path getRootPathTrustAnchors()
+	{
+		Path base = null;
+		IniPreferenceStoreAccessor prefs = getPreferenceStoreAccessorInstance();
+		String cfg = prefs == null ? null : prefs.get(TRUSTANCHORS_FILES_ROOT_PATH);
+		if (cfg != null && !cfg.isBlank()) {
+			cfg = cfg.trim();
+			if (cfg.contains("$HOME")) {
+				String userHome = System.getProperty("user.home");
+				if (userHome == null)
+					BasicLogger.log("$HOME configured, but not set (user.home = null)", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+				else
+					cfg = cfg.replace("$HOME", userHome);
+			}
+			base = Path.of(cfg);
+		}
+		else if (getRootPathPersoFiles() != null) {
+			base = getRootPathPersoFiles().getParent().resolve(TRUSTANCHORS_FILES_PARENT_DIR);
+		}
+		if (base == null) {
+			BasicLogger.log("Trust-anchors root path could not be resolved (personalization root path not set)", LogLevel.WARN,
+					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			return null;
+		}
+		try {
+			Files.createDirectories(base);
+		}
+		catch (IOException e) {
+			BasicLogger.logException(e.getMessage(), e, LogLevel.WARN, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+		}
+		return base;
 	}
 
 	@Nullable
