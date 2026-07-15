@@ -1,0 +1,2062 @@
+{
+  "standard": "ISO 3166-1",
+  "source": "https://github.com/lukes/ISO-3166-Countries-with-Regional-Codes",
+  "note": "dg18CountryCode = leading '0' + 3-digit ISO 3166-1 numeric, per BSI TR-03127 DG18 (Wohnort-ID). icaoCode = ICAO Doc 9303 state/nationality code (= ISO 3166-1 alpha-3, with the documented exception DEU -> 'D').",
+  "count": 249,
+  "countries": [
+    {
+      "name": "Afghanistan",
+      "alpha2": "AF",
+      "alpha3": "AFG",
+      "icaoCode": "AFG",
+      "numeric": "004",
+      "dg18CountryCode": "0004"
+    },
+    {
+      "name": "Albania",
+      "alpha2": "AL",
+      "alpha3": "ALB",
+      "icaoCode": "ALB",
+      "numeric": "008",
+      "dg18CountryCode": "0008"
+    },
+    {
+      "name": "Antarctica",
+      "alpha2": "AQ",
+      "alpha3": "ATA",
+      "icaoCode": "ATA",
+      "numeric": "010",
+      "dg18CountryCode": "0010"
+    },
+    {
+      "name": "Algeria",
+      "alpha2": "DZ",
+      "alpha3": "DZA",
+      "icaoCode": "DZA",
+      "numeric": "012",
+      "dg18CountryCode": "0012"
+    },
+    {
+      "name": "American Samoa",
+      "alpha2": "AS",
+      "alpha3": "ASM",
+      "icaoCode": "ASM",
+      "numeric": "016",
+      "dg18CountryCode": "0016"
+    },
+    {
+      "name": "Andorra",
+      "alpha2": "AD",
+      "alpha3": "AND",
+      "icaoCode": "AND",
+      "numeric": "020",
+      "dg18CountryCode": "0020"
+    },
+    {
+      "name": "Angola",
+      "alpha2": "AO",
+      "alpha3": "AGO",
+      "icaoCode": "AGO",
+      "numeric": "024",
+      "dg18CountryCode": "0024"
+    },
+    {
+      "name": "Antigua and Barbuda",
+      "alpha2": "AG",
+      "alpha3": "ATG",
+      "icaoCode": "ATG",
+      "numeric": "028",
+      "dg18CountryCode": "0028"
+    },
+    {
+      "name": "Azerbaijan",
+      "alpha2": "AZ",
+      "alpha3": "AZE",
+      "icaoCode": "AZE",
+      "numeric": "031",
+      "dg18CountryCode": "0031"
+    },
+    {
+      "name": "Argentina",
+      "alpha2": "AR",
+      "alpha3": "ARG",
+      "icaoCode": "ARG",
+      "numeric": "032",
+      "dg18CountryCode": "0032"
+    },
+    {
+      "name": "Australia",
+      "alpha2": "AU",
+      "alpha3": "AUS",
+      "icaoCode": "AUS",
+      "numeric": "036",
+      "dg18CountryCode": "0036"
+    },
+    {
+      "name": "Austria",
+      "alpha2": "AT",
+      "alpha3": "AUT",
+      "icaoCode": "AUT",
+      "numeric": "040",
+      "dg18CountryCode": "0040"
+    },
+    {
+      "name": "Bahamas",
+      "alpha2": "BS",
+      "alpha3": "BHS",
+      "icaoCode": "BHS",
+      "numeric": "044",
+      "dg18CountryCode": "0044"
+    },
+    {
+      "name": "Bahrain",
+      "alpha2": "BH",
+      "alpha3": "BHR",
+      "icaoCode": "BHR",
+      "numeric": "048",
+      "dg18CountryCode": "0048"
+    },
+    {
+      "name": "Bangladesh",
+      "alpha2": "BD",
+      "alpha3": "BGD",
+      "icaoCode": "BGD",
+      "numeric": "050",
+      "dg18CountryCode": "0050"
+    },
+    {
+      "name": "Armenia",
+      "alpha2": "AM",
+      "alpha3": "ARM",
+      "icaoCode": "ARM",
+      "numeric": "051",
+      "dg18CountryCode": "0051"
+    },
+    {
+      "name": "Barbados",
+      "alpha2": "BB",
+      "alpha3": "BRB",
+      "icaoCode": "BRB",
+      "numeric": "052",
+      "dg18CountryCode": "0052"
+    },
+    {
+      "name": "Belgium",
+      "alpha2": "BE",
+      "alpha3": "BEL",
+      "icaoCode": "BEL",
+      "numeric": "056",
+      "dg18CountryCode": "0056"
+    },
+    {
+      "name": "Bermuda",
+      "alpha2": "BM",
+      "alpha3": "BMU",
+      "icaoCode": "BMU",
+      "numeric": "060",
+      "dg18CountryCode": "0060"
+    },
+    {
+      "name": "Bhutan",
+      "alpha2": "BT",
+      "alpha3": "BTN",
+      "icaoCode": "BTN",
+      "numeric": "064",
+      "dg18CountryCode": "0064"
+    },
+    {
+      "name": "Bolivia, Plurinational State of",
+      "alpha2": "BO",
+      "alpha3": "BOL",
+      "icaoCode": "BOL",
+      "numeric": "068",
+      "dg18CountryCode": "0068"
+    },
+    {
+      "name": "Bosnia and Herzegovina",
+      "alpha2": "BA",
+      "alpha3": "BIH",
+      "icaoCode": "BIH",
+      "numeric": "070",
+      "dg18CountryCode": "0070"
+    },
+    {
+      "name": "Botswana",
+      "alpha2": "BW",
+      "alpha3": "BWA",
+      "icaoCode": "BWA",
+      "numeric": "072",
+      "dg18CountryCode": "0072"
+    },
+    {
+      "name": "Bouvet Island",
+      "alpha2": "BV",
+      "alpha3": "BVT",
+      "icaoCode": "BVT",
+      "numeric": "074",
+      "dg18CountryCode": "0074"
+    },
+    {
+      "name": "Brazil",
+      "alpha2": "BR",
+      "alpha3": "BRA",
+      "icaoCode": "BRA",
+      "numeric": "076",
+      "dg18CountryCode": "0076"
+    },
+    {
+      "name": "Belize",
+      "alpha2": "BZ",
+      "alpha3": "BLZ",
+      "icaoCode": "BLZ",
+      "numeric": "084",
+      "dg18CountryCode": "0084"
+    },
+    {
+      "name": "British Indian Ocean Territory",
+      "alpha2": "IO",
+      "alpha3": "IOT",
+      "icaoCode": "IOT",
+      "numeric": "086",
+      "dg18CountryCode": "0086"
+    },
+    {
+      "name": "Solomon Islands",
+      "alpha2": "SB",
+      "alpha3": "SLB",
+      "icaoCode": "SLB",
+      "numeric": "090",
+      "dg18CountryCode": "0090"
+    },
+    {
+      "name": "Virgin Islands (British)",
+      "alpha2": "VG",
+      "alpha3": "VGB",
+      "icaoCode": "VGB",
+      "numeric": "092",
+      "dg18CountryCode": "0092"
+    },
+    {
+      "name": "Brunei Darussalam",
+      "alpha2": "BN",
+      "alpha3": "BRN",
+      "icaoCode": "BRN",
+      "numeric": "096",
+      "dg18CountryCode": "0096"
+    },
+    {
+      "name": "Bulgaria",
+      "alpha2": "BG",
+      "alpha3": "BGR",
+      "icaoCode": "BGR",
+      "numeric": "100",
+      "dg18CountryCode": "0100"
+    },
+    {
+      "name": "Myanmar",
+      "alpha2": "MM",
+      "alpha3": "MMR",
+      "icaoCode": "MMR",
+      "numeric": "104",
+      "dg18CountryCode": "0104"
+    },
+    {
+      "name": "Burundi",
+      "alpha2": "BI",
+      "alpha3": "BDI",
+      "icaoCode": "BDI",
+      "numeric": "108",
+      "dg18CountryCode": "0108"
+    },
+    {
+      "name": "Belarus",
+      "alpha2": "BY",
+      "alpha3": "BLR",
+      "icaoCode": "BLR",
+      "numeric": "112",
+      "dg18CountryCode": "0112"
+    },
+    {
+      "name": "Cambodia",
+      "alpha2": "KH",
+      "alpha3": "KHM",
+      "icaoCode": "KHM",
+      "numeric": "116",
+      "dg18CountryCode": "0116"
+    },
+    {
+      "name": "Cameroon",
+      "alpha2": "CM",
+      "alpha3": "CMR",
+      "icaoCode": "CMR",
+      "numeric": "120",
+      "dg18CountryCode": "0120"
+    },
+    {
+      "name": "Canada",
+      "alpha2": "CA",
+      "alpha3": "CAN",
+      "icaoCode": "CAN",
+      "numeric": "124",
+      "dg18CountryCode": "0124"
+    },
+    {
+      "name": "Cabo Verde",
+      "alpha2": "CV",
+      "alpha3": "CPV",
+      "icaoCode": "CPV",
+      "numeric": "132",
+      "dg18CountryCode": "0132"
+    },
+    {
+      "name": "Cayman Islands",
+      "alpha2": "KY",
+      "alpha3": "CYM",
+      "icaoCode": "CYM",
+      "numeric": "136",
+      "dg18CountryCode": "0136"
+    },
+    {
+      "name": "Central African Republic",
+      "alpha2": "CF",
+      "alpha3": "CAF",
+      "icaoCode": "CAF",
+      "numeric": "140",
+      "dg18CountryCode": "0140"
+    },
+    {
+      "name": "Sri Lanka",
+      "alpha2": "LK",
+      "alpha3": "LKA",
+      "icaoCode": "LKA",
+      "numeric": "144",
+      "dg18CountryCode": "0144"
+    },
+    {
+      "name": "Chad",
+      "alpha2": "TD",
+      "alpha3": "TCD",
+      "icaoCode": "TCD",
+      "numeric": "148",
+      "dg18CountryCode": "0148"
+    },
+    {
+      "name": "Chile",
+      "alpha2": "CL",
+      "alpha3": "CHL",
+      "icaoCode": "CHL",
+      "numeric": "152",
+      "dg18CountryCode": "0152"
+    },
+    {
+      "name": "China",
+      "alpha2": "CN",
+      "alpha3": "CHN",
+      "icaoCode": "CHN",
+      "numeric": "156",
+      "dg18CountryCode": "0156"
+    },
+    {
+      "name": "Taiwan, Province of China",
+      "alpha2": "TW",
+      "alpha3": "TWN",
+      "icaoCode": "TWN",
+      "numeric": "158",
+      "dg18CountryCode": "0158"
+    },
+    {
+      "name": "Christmas Island",
+      "alpha2": "CX",
+      "alpha3": "CXR",
+      "icaoCode": "CXR",
+      "numeric": "162",
+      "dg18CountryCode": "0162"
+    },
+    {
+      "name": "Cocos (Keeling) Islands",
+      "alpha2": "CC",
+      "alpha3": "CCK",
+      "icaoCode": "CCK",
+      "numeric": "166",
+      "dg18CountryCode": "0166"
+    },
+    {
+      "name": "Colombia",
+      "alpha2": "CO",
+      "alpha3": "COL",
+      "icaoCode": "COL",
+      "numeric": "170",
+      "dg18CountryCode": "0170"
+    },
+    {
+      "name": "Comoros",
+      "alpha2": "KM",
+      "alpha3": "COM",
+      "icaoCode": "COM",
+      "numeric": "174",
+      "dg18CountryCode": "0174"
+    },
+    {
+      "name": "Mayotte",
+      "alpha2": "YT",
+      "alpha3": "MYT",
+      "icaoCode": "MYT",
+      "numeric": "175",
+      "dg18CountryCode": "0175"
+    },
+    {
+      "name": "Congo",
+      "alpha2": "CG",
+      "alpha3": "COG",
+      "icaoCode": "COG",
+      "numeric": "178",
+      "dg18CountryCode": "0178"
+    },
+    {
+      "name": "Congo, Democratic Republic of the",
+      "alpha2": "CD",
+      "alpha3": "COD",
+      "icaoCode": "COD",
+      "numeric": "180",
+      "dg18CountryCode": "0180"
+    },
+    {
+      "name": "Cook Islands",
+      "alpha2": "CK",
+      "alpha3": "COK",
+      "icaoCode": "COK",
+      "numeric": "184",
+      "dg18CountryCode": "0184"
+    },
+    {
+      "name": "Costa Rica",
+      "alpha2": "CR",
+      "alpha3": "CRI",
+      "icaoCode": "CRI",
+      "numeric": "188",
+      "dg18CountryCode": "0188"
+    },
+    {
+      "name": "Croatia",
+      "alpha2": "HR",
+      "alpha3": "HRV",
+      "icaoCode": "HRV",
+      "numeric": "191",
+      "dg18CountryCode": "0191"
+    },
+    {
+      "name": "Cuba",
+      "alpha2": "CU",
+      "alpha3": "CUB",
+      "icaoCode": "CUB",
+      "numeric": "192",
+      "dg18CountryCode": "0192"
+    },
+    {
+      "name": "Cyprus",
+      "alpha2": "CY",
+      "alpha3": "CYP",
+      "icaoCode": "CYP",
+      "numeric": "196",
+      "dg18CountryCode": "0196"
+    },
+    {
+      "name": "Czechia",
+      "alpha2": "CZ",
+      "alpha3": "CZE",
+      "icaoCode": "CZE",
+      "numeric": "203",
+      "dg18CountryCode": "0203"
+    },
+    {
+      "name": "Benin",
+      "alpha2": "BJ",
+      "alpha3": "BEN",
+      "icaoCode": "BEN",
+      "numeric": "204",
+      "dg18CountryCode": "0204"
+    },
+    {
+      "name": "Denmark",
+      "alpha2": "DK",
+      "alpha3": "DNK",
+      "icaoCode": "DNK",
+      "numeric": "208",
+      "dg18CountryCode": "0208"
+    },
+    {
+      "name": "Dominica",
+      "alpha2": "DM",
+      "alpha3": "DMA",
+      "icaoCode": "DMA",
+      "numeric": "212",
+      "dg18CountryCode": "0212"
+    },
+    {
+      "name": "Dominican Republic",
+      "alpha2": "DO",
+      "alpha3": "DOM",
+      "icaoCode": "DOM",
+      "numeric": "214",
+      "dg18CountryCode": "0214"
+    },
+    {
+      "name": "Ecuador",
+      "alpha2": "EC",
+      "alpha3": "ECU",
+      "icaoCode": "ECU",
+      "numeric": "218",
+      "dg18CountryCode": "0218"
+    },
+    {
+      "name": "El Salvador",
+      "alpha2": "SV",
+      "alpha3": "SLV",
+      "icaoCode": "SLV",
+      "numeric": "222",
+      "dg18CountryCode": "0222"
+    },
+    {
+      "name": "Equatorial Guinea",
+      "alpha2": "GQ",
+      "alpha3": "GNQ",
+      "icaoCode": "GNQ",
+      "numeric": "226",
+      "dg18CountryCode": "0226"
+    },
+    {
+      "name": "Ethiopia",
+      "alpha2": "ET",
+      "alpha3": "ETH",
+      "icaoCode": "ETH",
+      "numeric": "231",
+      "dg18CountryCode": "0231"
+    },
+    {
+      "name": "Eritrea",
+      "alpha2": "ER",
+      "alpha3": "ERI",
+      "icaoCode": "ERI",
+      "numeric": "232",
+      "dg18CountryCode": "0232"
+    },
+    {
+      "name": "Estonia",
+      "alpha2": "EE",
+      "alpha3": "EST",
+      "icaoCode": "EST",
+      "numeric": "233",
+      "dg18CountryCode": "0233"
+    },
+    {
+      "name": "Faroe Islands",
+      "alpha2": "FO",
+      "alpha3": "FRO",
+      "icaoCode": "FRO",
+      "numeric": "234",
+      "dg18CountryCode": "0234"
+    },
+    {
+      "name": "Falkland Islands (Malvinas)",
+      "alpha2": "FK",
+      "alpha3": "FLK",
+      "icaoCode": "FLK",
+      "numeric": "238",
+      "dg18CountryCode": "0238"
+    },
+    {
+      "name": "South Georgia and the South Sandwich Islands",
+      "alpha2": "GS",
+      "alpha3": "SGS",
+      "icaoCode": "SGS",
+      "numeric": "239",
+      "dg18CountryCode": "0239"
+    },
+    {
+      "name": "Fiji",
+      "alpha2": "FJ",
+      "alpha3": "FJI",
+      "icaoCode": "FJI",
+      "numeric": "242",
+      "dg18CountryCode": "0242"
+    },
+    {
+      "name": "Finland",
+      "alpha2": "FI",
+      "alpha3": "FIN",
+      "icaoCode": "FIN",
+      "numeric": "246",
+      "dg18CountryCode": "0246"
+    },
+    {
+      "name": "Åland Islands",
+      "alpha2": "AX",
+      "alpha3": "ALA",
+      "icaoCode": "ALA",
+      "numeric": "248",
+      "dg18CountryCode": "0248"
+    },
+    {
+      "name": "France",
+      "alpha2": "FR",
+      "alpha3": "FRA",
+      "icaoCode": "FRA",
+      "numeric": "250",
+      "dg18CountryCode": "0250"
+    },
+    {
+      "name": "French Guiana",
+      "alpha2": "GF",
+      "alpha3": "GUF",
+      "icaoCode": "GUF",
+      "numeric": "254",
+      "dg18CountryCode": "0254"
+    },
+    {
+      "name": "French Polynesia",
+      "alpha2": "PF",
+      "alpha3": "PYF",
+      "icaoCode": "PYF",
+      "numeric": "258",
+      "dg18CountryCode": "0258"
+    },
+    {
+      "name": "French Southern Territories",
+      "alpha2": "TF",
+      "alpha3": "ATF",
+      "icaoCode": "ATF",
+      "numeric": "260",
+      "dg18CountryCode": "0260"
+    },
+    {
+      "name": "Djibouti",
+      "alpha2": "DJ",
+      "alpha3": "DJI",
+      "icaoCode": "DJI",
+      "numeric": "262",
+      "dg18CountryCode": "0262"
+    },
+    {
+      "name": "Gabon",
+      "alpha2": "GA",
+      "alpha3": "GAB",
+      "icaoCode": "GAB",
+      "numeric": "266",
+      "dg18CountryCode": "0266"
+    },
+    {
+      "name": "Georgia",
+      "alpha2": "GE",
+      "alpha3": "GEO",
+      "icaoCode": "GEO",
+      "numeric": "268",
+      "dg18CountryCode": "0268"
+    },
+    {
+      "name": "Gambia",
+      "alpha2": "GM",
+      "alpha3": "GMB",
+      "icaoCode": "GMB",
+      "numeric": "270",
+      "dg18CountryCode": "0270"
+    },
+    {
+      "name": "Palestine, State of",
+      "alpha2": "PS",
+      "alpha3": "PSE",
+      "icaoCode": "PSE",
+      "numeric": "275",
+      "dg18CountryCode": "0275"
+    },
+    {
+      "name": "Germany",
+      "alpha2": "DE",
+      "alpha3": "DEU",
+      "icaoCode": "D",
+      "numeric": "276",
+      "dg18CountryCode": "0276"
+    },
+    {
+      "name": "Ghana",
+      "alpha2": "GH",
+      "alpha3": "GHA",
+      "icaoCode": "GHA",
+      "numeric": "288",
+      "dg18CountryCode": "0288"
+    },
+    {
+      "name": "Gibraltar",
+      "alpha2": "GI",
+      "alpha3": "GIB",
+      "icaoCode": "GIB",
+      "numeric": "292",
+      "dg18CountryCode": "0292"
+    },
+    {
+      "name": "Kiribati",
+      "alpha2": "KI",
+      "alpha3": "KIR",
+      "icaoCode": "KIR",
+      "numeric": "296",
+      "dg18CountryCode": "0296"
+    },
+    {
+      "name": "Greece",
+      "alpha2": "GR",
+      "alpha3": "GRC",
+      "icaoCode": "GRC",
+      "numeric": "300",
+      "dg18CountryCode": "0300"
+    },
+    {
+      "name": "Greenland",
+      "alpha2": "GL",
+      "alpha3": "GRL",
+      "icaoCode": "GRL",
+      "numeric": "304",
+      "dg18CountryCode": "0304"
+    },
+    {
+      "name": "Grenada",
+      "alpha2": "GD",
+      "alpha3": "GRD",
+      "icaoCode": "GRD",
+      "numeric": "308",
+      "dg18CountryCode": "0308"
+    },
+    {
+      "name": "Guadeloupe",
+      "alpha2": "GP",
+      "alpha3": "GLP",
+      "icaoCode": "GLP",
+      "numeric": "312",
+      "dg18CountryCode": "0312"
+    },
+    {
+      "name": "Guam",
+      "alpha2": "GU",
+      "alpha3": "GUM",
+      "icaoCode": "GUM",
+      "numeric": "316",
+      "dg18CountryCode": "0316"
+    },
+    {
+      "name": "Guatemala",
+      "alpha2": "GT",
+      "alpha3": "GTM",
+      "icaoCode": "GTM",
+      "numeric": "320",
+      "dg18CountryCode": "0320"
+    },
+    {
+      "name": "Guinea",
+      "alpha2": "GN",
+      "alpha3": "GIN",
+      "icaoCode": "GIN",
+      "numeric": "324",
+      "dg18CountryCode": "0324"
+    },
+    {
+      "name": "Guyana",
+      "alpha2": "GY",
+      "alpha3": "GUY",
+      "icaoCode": "GUY",
+      "numeric": "328",
+      "dg18CountryCode": "0328"
+    },
+    {
+      "name": "Haiti",
+      "alpha2": "HT",
+      "alpha3": "HTI",
+      "icaoCode": "HTI",
+      "numeric": "332",
+      "dg18CountryCode": "0332"
+    },
+    {
+      "name": "Heard Island and McDonald Islands",
+      "alpha2": "HM",
+      "alpha3": "HMD",
+      "icaoCode": "HMD",
+      "numeric": "334",
+      "dg18CountryCode": "0334"
+    },
+    {
+      "name": "Holy See",
+      "alpha2": "VA",
+      "alpha3": "VAT",
+      "icaoCode": "VAT",
+      "numeric": "336",
+      "dg18CountryCode": "0336"
+    },
+    {
+      "name": "Honduras",
+      "alpha2": "HN",
+      "alpha3": "HND",
+      "icaoCode": "HND",
+      "numeric": "340",
+      "dg18CountryCode": "0340"
+    },
+    {
+      "name": "Hong Kong",
+      "alpha2": "HK",
+      "alpha3": "HKG",
+      "icaoCode": "HKG",
+      "numeric": "344",
+      "dg18CountryCode": "0344"
+    },
+    {
+      "name": "Hungary",
+      "alpha2": "HU",
+      "alpha3": "HUN",
+      "icaoCode": "HUN",
+      "numeric": "348",
+      "dg18CountryCode": "0348"
+    },
+    {
+      "name": "Iceland",
+      "alpha2": "IS",
+      "alpha3": "ISL",
+      "icaoCode": "ISL",
+      "numeric": "352",
+      "dg18CountryCode": "0352"
+    },
+    {
+      "name": "India",
+      "alpha2": "IN",
+      "alpha3": "IND",
+      "icaoCode": "IND",
+      "numeric": "356",
+      "dg18CountryCode": "0356"
+    },
+    {
+      "name": "Indonesia",
+      "alpha2": "ID",
+      "alpha3": "IDN",
+      "icaoCode": "IDN",
+      "numeric": "360",
+      "dg18CountryCode": "0360"
+    },
+    {
+      "name": "Iran, Islamic Republic of",
+      "alpha2": "IR",
+      "alpha3": "IRN",
+      "icaoCode": "IRN",
+      "numeric": "364",
+      "dg18CountryCode": "0364"
+    },
+    {
+      "name": "Iraq",
+      "alpha2": "IQ",
+      "alpha3": "IRQ",
+      "icaoCode": "IRQ",
+      "numeric": "368",
+      "dg18CountryCode": "0368"
+    },
+    {
+      "name": "Ireland",
+      "alpha2": "IE",
+      "alpha3": "IRL",
+      "icaoCode": "IRL",
+      "numeric": "372",
+      "dg18CountryCode": "0372"
+    },
+    {
+      "name": "Israel",
+      "alpha2": "IL",
+      "alpha3": "ISR",
+      "icaoCode": "ISR",
+      "numeric": "376",
+      "dg18CountryCode": "0376"
+    },
+    {
+      "name": "Italy",
+      "alpha2": "IT",
+      "alpha3": "ITA",
+      "icaoCode": "ITA",
+      "numeric": "380",
+      "dg18CountryCode": "0380"
+    },
+    {
+      "name": "Côte d'Ivoire",
+      "alpha2": "CI",
+      "alpha3": "CIV",
+      "icaoCode": "CIV",
+      "numeric": "384",
+      "dg18CountryCode": "0384"
+    },
+    {
+      "name": "Jamaica",
+      "alpha2": "JM",
+      "alpha3": "JAM",
+      "icaoCode": "JAM",
+      "numeric": "388",
+      "dg18CountryCode": "0388"
+    },
+    {
+      "name": "Japan",
+      "alpha2": "JP",
+      "alpha3": "JPN",
+      "icaoCode": "JPN",
+      "numeric": "392",
+      "dg18CountryCode": "0392"
+    },
+    {
+      "name": "Kazakhstan",
+      "alpha2": "KZ",
+      "alpha3": "KAZ",
+      "icaoCode": "KAZ",
+      "numeric": "398",
+      "dg18CountryCode": "0398"
+    },
+    {
+      "name": "Jordan",
+      "alpha2": "JO",
+      "alpha3": "JOR",
+      "icaoCode": "JOR",
+      "numeric": "400",
+      "dg18CountryCode": "0400"
+    },
+    {
+      "name": "Kenya",
+      "alpha2": "KE",
+      "alpha3": "KEN",
+      "icaoCode": "KEN",
+      "numeric": "404",
+      "dg18CountryCode": "0404"
+    },
+    {
+      "name": "Korea, Democratic People's Republic of",
+      "alpha2": "KP",
+      "alpha3": "PRK",
+      "icaoCode": "PRK",
+      "numeric": "408",
+      "dg18CountryCode": "0408"
+    },
+    {
+      "name": "Korea, Republic of",
+      "alpha2": "KR",
+      "alpha3": "KOR",
+      "icaoCode": "KOR",
+      "numeric": "410",
+      "dg18CountryCode": "0410"
+    },
+    {
+      "name": "Kuwait",
+      "alpha2": "KW",
+      "alpha3": "KWT",
+      "icaoCode": "KWT",
+      "numeric": "414",
+      "dg18CountryCode": "0414"
+    },
+    {
+      "name": "Kyrgyzstan",
+      "alpha2": "KG",
+      "alpha3": "KGZ",
+      "icaoCode": "KGZ",
+      "numeric": "417",
+      "dg18CountryCode": "0417"
+    },
+    {
+      "name": "Lao People's Democratic Republic",
+      "alpha2": "LA",
+      "alpha3": "LAO",
+      "icaoCode": "LAO",
+      "numeric": "418",
+      "dg18CountryCode": "0418"
+    },
+    {
+      "name": "Lebanon",
+      "alpha2": "LB",
+      "alpha3": "LBN",
+      "icaoCode": "LBN",
+      "numeric": "422",
+      "dg18CountryCode": "0422"
+    },
+    {
+      "name": "Lesotho",
+      "alpha2": "LS",
+      "alpha3": "LSO",
+      "icaoCode": "LSO",
+      "numeric": "426",
+      "dg18CountryCode": "0426"
+    },
+    {
+      "name": "Latvia",
+      "alpha2": "LV",
+      "alpha3": "LVA",
+      "icaoCode": "LVA",
+      "numeric": "428",
+      "dg18CountryCode": "0428"
+    },
+    {
+      "name": "Liberia",
+      "alpha2": "LR",
+      "alpha3": "LBR",
+      "icaoCode": "LBR",
+      "numeric": "430",
+      "dg18CountryCode": "0430"
+    },
+    {
+      "name": "Libya",
+      "alpha2": "LY",
+      "alpha3": "LBY",
+      "icaoCode": "LBY",
+      "numeric": "434",
+      "dg18CountryCode": "0434"
+    },
+    {
+      "name": "Liechtenstein",
+      "alpha2": "LI",
+      "alpha3": "LIE",
+      "icaoCode": "LIE",
+      "numeric": "438",
+      "dg18CountryCode": "0438"
+    },
+    {
+      "name": "Lithuania",
+      "alpha2": "LT",
+      "alpha3": "LTU",
+      "icaoCode": "LTU",
+      "numeric": "440",
+      "dg18CountryCode": "0440"
+    },
+    {
+      "name": "Luxembourg",
+      "alpha2": "LU",
+      "alpha3": "LUX",
+      "icaoCode": "LUX",
+      "numeric": "442",
+      "dg18CountryCode": "0442"
+    },
+    {
+      "name": "Macao",
+      "alpha2": "MO",
+      "alpha3": "MAC",
+      "icaoCode": "MAC",
+      "numeric": "446",
+      "dg18CountryCode": "0446"
+    },
+    {
+      "name": "Madagascar",
+      "alpha2": "MG",
+      "alpha3": "MDG",
+      "icaoCode": "MDG",
+      "numeric": "450",
+      "dg18CountryCode": "0450"
+    },
+    {
+      "name": "Malawi",
+      "alpha2": "MW",
+      "alpha3": "MWI",
+      "icaoCode": "MWI",
+      "numeric": "454",
+      "dg18CountryCode": "0454"
+    },
+    {
+      "name": "Malaysia",
+      "alpha2": "MY",
+      "alpha3": "MYS",
+      "icaoCode": "MYS",
+      "numeric": "458",
+      "dg18CountryCode": "0458"
+    },
+    {
+      "name": "Maldives",
+      "alpha2": "MV",
+      "alpha3": "MDV",
+      "icaoCode": "MDV",
+      "numeric": "462",
+      "dg18CountryCode": "0462"
+    },
+    {
+      "name": "Mali",
+      "alpha2": "ML",
+      "alpha3": "MLI",
+      "icaoCode": "MLI",
+      "numeric": "466",
+      "dg18CountryCode": "0466"
+    },
+    {
+      "name": "Malta",
+      "alpha2": "MT",
+      "alpha3": "MLT",
+      "icaoCode": "MLT",
+      "numeric": "470",
+      "dg18CountryCode": "0470"
+    },
+    {
+      "name": "Martinique",
+      "alpha2": "MQ",
+      "alpha3": "MTQ",
+      "icaoCode": "MTQ",
+      "numeric": "474",
+      "dg18CountryCode": "0474"
+    },
+    {
+      "name": "Mauritania",
+      "alpha2": "MR",
+      "alpha3": "MRT",
+      "icaoCode": "MRT",
+      "numeric": "478",
+      "dg18CountryCode": "0478"
+    },
+    {
+      "name": "Mauritius",
+      "alpha2": "MU",
+      "alpha3": "MUS",
+      "icaoCode": "MUS",
+      "numeric": "480",
+      "dg18CountryCode": "0480"
+    },
+    {
+      "name": "Mexico",
+      "alpha2": "MX",
+      "alpha3": "MEX",
+      "icaoCode": "MEX",
+      "numeric": "484",
+      "dg18CountryCode": "0484"
+    },
+    {
+      "name": "Monaco",
+      "alpha2": "MC",
+      "alpha3": "MCO",
+      "icaoCode": "MCO",
+      "numeric": "492",
+      "dg18CountryCode": "0492"
+    },
+    {
+      "name": "Mongolia",
+      "alpha2": "MN",
+      "alpha3": "MNG",
+      "icaoCode": "MNG",
+      "numeric": "496",
+      "dg18CountryCode": "0496"
+    },
+    {
+      "name": "Moldova, Republic of",
+      "alpha2": "MD",
+      "alpha3": "MDA",
+      "icaoCode": "MDA",
+      "numeric": "498",
+      "dg18CountryCode": "0498"
+    },
+    {
+      "name": "Montenegro",
+      "alpha2": "ME",
+      "alpha3": "MNE",
+      "icaoCode": "MNE",
+      "numeric": "499",
+      "dg18CountryCode": "0499"
+    },
+    {
+      "name": "Montserrat",
+      "alpha2": "MS",
+      "alpha3": "MSR",
+      "icaoCode": "MSR",
+      "numeric": "500",
+      "dg18CountryCode": "0500"
+    },
+    {
+      "name": "Morocco",
+      "alpha2": "MA",
+      "alpha3": "MAR",
+      "icaoCode": "MAR",
+      "numeric": "504",
+      "dg18CountryCode": "0504"
+    },
+    {
+      "name": "Mozambique",
+      "alpha2": "MZ",
+      "alpha3": "MOZ",
+      "icaoCode": "MOZ",
+      "numeric": "508",
+      "dg18CountryCode": "0508"
+    },
+    {
+      "name": "Oman",
+      "alpha2": "OM",
+      "alpha3": "OMN",
+      "icaoCode": "OMN",
+      "numeric": "512",
+      "dg18CountryCode": "0512"
+    },
+    {
+      "name": "Namibia",
+      "alpha2": "NA",
+      "alpha3": "NAM",
+      "icaoCode": "NAM",
+      "numeric": "516",
+      "dg18CountryCode": "0516"
+    },
+    {
+      "name": "Nauru",
+      "alpha2": "NR",
+      "alpha3": "NRU",
+      "icaoCode": "NRU",
+      "numeric": "520",
+      "dg18CountryCode": "0520"
+    },
+    {
+      "name": "Nepal",
+      "alpha2": "NP",
+      "alpha3": "NPL",
+      "icaoCode": "NPL",
+      "numeric": "524",
+      "dg18CountryCode": "0524"
+    },
+    {
+      "name": "Netherlands, Kingdom of the",
+      "alpha2": "NL",
+      "alpha3": "NLD",
+      "icaoCode": "NLD",
+      "numeric": "528",
+      "dg18CountryCode": "0528"
+    },
+    {
+      "name": "Curaçao",
+      "alpha2": "CW",
+      "alpha3": "CUW",
+      "icaoCode": "CUW",
+      "numeric": "531",
+      "dg18CountryCode": "0531"
+    },
+    {
+      "name": "Aruba",
+      "alpha2": "AW",
+      "alpha3": "ABW",
+      "icaoCode": "ABW",
+      "numeric": "533",
+      "dg18CountryCode": "0533"
+    },
+    {
+      "name": "Sint Maarten (Dutch part)",
+      "alpha2": "SX",
+      "alpha3": "SXM",
+      "icaoCode": "SXM",
+      "numeric": "534",
+      "dg18CountryCode": "0534"
+    },
+    {
+      "name": "Bonaire, Sint Eustatius and Saba",
+      "alpha2": "BQ",
+      "alpha3": "BES",
+      "icaoCode": "BES",
+      "numeric": "535",
+      "dg18CountryCode": "0535"
+    },
+    {
+      "name": "New Caledonia",
+      "alpha2": "NC",
+      "alpha3": "NCL",
+      "icaoCode": "NCL",
+      "numeric": "540",
+      "dg18CountryCode": "0540"
+    },
+    {
+      "name": "Vanuatu",
+      "alpha2": "VU",
+      "alpha3": "VUT",
+      "icaoCode": "VUT",
+      "numeric": "548",
+      "dg18CountryCode": "0548"
+    },
+    {
+      "name": "New Zealand",
+      "alpha2": "NZ",
+      "alpha3": "NZL",
+      "icaoCode": "NZL",
+      "numeric": "554",
+      "dg18CountryCode": "0554"
+    },
+    {
+      "name": "Nicaragua",
+      "alpha2": "NI",
+      "alpha3": "NIC",
+      "icaoCode": "NIC",
+      "numeric": "558",
+      "dg18CountryCode": "0558"
+    },
+    {
+      "name": "Niger",
+      "alpha2": "NE",
+      "alpha3": "NER",
+      "icaoCode": "NER",
+      "numeric": "562",
+      "dg18CountryCode": "0562"
+    },
+    {
+      "name": "Nigeria",
+      "alpha2": "NG",
+      "alpha3": "NGA",
+      "icaoCode": "NGA",
+      "numeric": "566",
+      "dg18CountryCode": "0566"
+    },
+    {
+      "name": "Niue",
+      "alpha2": "NU",
+      "alpha3": "NIU",
+      "icaoCode": "NIU",
+      "numeric": "570",
+      "dg18CountryCode": "0570"
+    },
+    {
+      "name": "Norfolk Island",
+      "alpha2": "NF",
+      "alpha3": "NFK",
+      "icaoCode": "NFK",
+      "numeric": "574",
+      "dg18CountryCode": "0574"
+    },
+    {
+      "name": "Norway",
+      "alpha2": "NO",
+      "alpha3": "NOR",
+      "icaoCode": "NOR",
+      "numeric": "578",
+      "dg18CountryCode": "0578"
+    },
+    {
+      "name": "Northern Mariana Islands",
+      "alpha2": "MP",
+      "alpha3": "MNP",
+      "icaoCode": "MNP",
+      "numeric": "580",
+      "dg18CountryCode": "0580"
+    },
+    {
+      "name": "United States Minor Outlying Islands",
+      "alpha2": "UM",
+      "alpha3": "UMI",
+      "icaoCode": "UMI",
+      "numeric": "581",
+      "dg18CountryCode": "0581"
+    },
+    {
+      "name": "Micronesia, Federated States of",
+      "alpha2": "FM",
+      "alpha3": "FSM",
+      "icaoCode": "FSM",
+      "numeric": "583",
+      "dg18CountryCode": "0583"
+    },
+    {
+      "name": "Marshall Islands",
+      "alpha2": "MH",
+      "alpha3": "MHL",
+      "icaoCode": "MHL",
+      "numeric": "584",
+      "dg18CountryCode": "0584"
+    },
+    {
+      "name": "Palau",
+      "alpha2": "PW",
+      "alpha3": "PLW",
+      "icaoCode": "PLW",
+      "numeric": "585",
+      "dg18CountryCode": "0585"
+    },
+    {
+      "name": "Pakistan",
+      "alpha2": "PK",
+      "alpha3": "PAK",
+      "icaoCode": "PAK",
+      "numeric": "586",
+      "dg18CountryCode": "0586"
+    },
+    {
+      "name": "Panama",
+      "alpha2": "PA",
+      "alpha3": "PAN",
+      "icaoCode": "PAN",
+      "numeric": "591",
+      "dg18CountryCode": "0591"
+    },
+    {
+      "name": "Papua New Guinea",
+      "alpha2": "PG",
+      "alpha3": "PNG",
+      "icaoCode": "PNG",
+      "numeric": "598",
+      "dg18CountryCode": "0598"
+    },
+    {
+      "name": "Paraguay",
+      "alpha2": "PY",
+      "alpha3": "PRY",
+      "icaoCode": "PRY",
+      "numeric": "600",
+      "dg18CountryCode": "0600"
+    },
+    {
+      "name": "Peru",
+      "alpha2": "PE",
+      "alpha3": "PER",
+      "icaoCode": "PER",
+      "numeric": "604",
+      "dg18CountryCode": "0604"
+    },
+    {
+      "name": "Philippines",
+      "alpha2": "PH",
+      "alpha3": "PHL",
+      "icaoCode": "PHL",
+      "numeric": "608",
+      "dg18CountryCode": "0608"
+    },
+    {
+      "name": "Pitcairn",
+      "alpha2": "PN",
+      "alpha3": "PCN",
+      "icaoCode": "PCN",
+      "numeric": "612",
+      "dg18CountryCode": "0612"
+    },
+    {
+      "name": "Poland",
+      "alpha2": "PL",
+      "alpha3": "POL",
+      "icaoCode": "POL",
+      "numeric": "616",
+      "dg18CountryCode": "0616"
+    },
+    {
+      "name": "Portugal",
+      "alpha2": "PT",
+      "alpha3": "PRT",
+      "icaoCode": "PRT",
+      "numeric": "620",
+      "dg18CountryCode": "0620"
+    },
+    {
+      "name": "Guinea-Bissau",
+      "alpha2": "GW",
+      "alpha3": "GNB",
+      "icaoCode": "GNB",
+      "numeric": "624",
+      "dg18CountryCode": "0624"
+    },
+    {
+      "name": "Timor-Leste",
+      "alpha2": "TL",
+      "alpha3": "TLS",
+      "icaoCode": "TLS",
+      "numeric": "626",
+      "dg18CountryCode": "0626"
+    },
+    {
+      "name": "Puerto Rico",
+      "alpha2": "PR",
+      "alpha3": "PRI",
+      "icaoCode": "PRI",
+      "numeric": "630",
+      "dg18CountryCode": "0630"
+    },
+    {
+      "name": "Qatar",
+      "alpha2": "QA",
+      "alpha3": "QAT",
+      "icaoCode": "QAT",
+      "numeric": "634",
+      "dg18CountryCode": "0634"
+    },
+    {
+      "name": "Réunion",
+      "alpha2": "RE",
+      "alpha3": "REU",
+      "icaoCode": "REU",
+      "numeric": "638",
+      "dg18CountryCode": "0638"
+    },
+    {
+      "name": "Romania",
+      "alpha2": "RO",
+      "alpha3": "ROU",
+      "icaoCode": "ROU",
+      "numeric": "642",
+      "dg18CountryCode": "0642"
+    },
+    {
+      "name": "Russian Federation",
+      "alpha2": "RU",
+      "alpha3": "RUS",
+      "icaoCode": "RUS",
+      "numeric": "643",
+      "dg18CountryCode": "0643"
+    },
+    {
+      "name": "Rwanda",
+      "alpha2": "RW",
+      "alpha3": "RWA",
+      "icaoCode": "RWA",
+      "numeric": "646",
+      "dg18CountryCode": "0646"
+    },
+    {
+      "name": "Saint Barthélemy",
+      "alpha2": "BL",
+      "alpha3": "BLM",
+      "icaoCode": "BLM",
+      "numeric": "652",
+      "dg18CountryCode": "0652"
+    },
+    {
+      "name": "Saint Helena, Ascension and Tristan da Cunha",
+      "alpha2": "SH",
+      "alpha3": "SHN",
+      "icaoCode": "SHN",
+      "numeric": "654",
+      "dg18CountryCode": "0654"
+    },
+    {
+      "name": "Saint Kitts and Nevis",
+      "alpha2": "KN",
+      "alpha3": "KNA",
+      "icaoCode": "KNA",
+      "numeric": "659",
+      "dg18CountryCode": "0659"
+    },
+    {
+      "name": "Anguilla",
+      "alpha2": "AI",
+      "alpha3": "AIA",
+      "icaoCode": "AIA",
+      "numeric": "660",
+      "dg18CountryCode": "0660"
+    },
+    {
+      "name": "Saint Lucia",
+      "alpha2": "LC",
+      "alpha3": "LCA",
+      "icaoCode": "LCA",
+      "numeric": "662",
+      "dg18CountryCode": "0662"
+    },
+    {
+      "name": "Saint Martin (French part)",
+      "alpha2": "MF",
+      "alpha3": "MAF",
+      "icaoCode": "MAF",
+      "numeric": "663",
+      "dg18CountryCode": "0663"
+    },
+    {
+      "name": "Saint Pierre and Miquelon",
+      "alpha2": "PM",
+      "alpha3": "SPM",
+      "icaoCode": "SPM",
+      "numeric": "666",
+      "dg18CountryCode": "0666"
+    },
+    {
+      "name": "Saint Vincent and the Grenadines",
+      "alpha2": "VC",
+      "alpha3": "VCT",
+      "icaoCode": "VCT",
+      "numeric": "670",
+      "dg18CountryCode": "0670"
+    },
+    {
+      "name": "San Marino",
+      "alpha2": "SM",
+      "alpha3": "SMR",
+      "icaoCode": "SMR",
+      "numeric": "674",
+      "dg18CountryCode": "0674"
+    },
+    {
+      "name": "Sao Tome and Principe",
+      "alpha2": "ST",
+      "alpha3": "STP",
+      "icaoCode": "STP",
+      "numeric": "678",
+      "dg18CountryCode": "0678"
+    },
+    {
+      "name": "Saudi Arabia",
+      "alpha2": "SA",
+      "alpha3": "SAU",
+      "icaoCode": "SAU",
+      "numeric": "682",
+      "dg18CountryCode": "0682"
+    },
+    {
+      "name": "Senegal",
+      "alpha2": "SN",
+      "alpha3": "SEN",
+      "icaoCode": "SEN",
+      "numeric": "686",
+      "dg18CountryCode": "0686"
+    },
+    {
+      "name": "Serbia",
+      "alpha2": "RS",
+      "alpha3": "SRB",
+      "icaoCode": "SRB",
+      "numeric": "688",
+      "dg18CountryCode": "0688"
+    },
+    {
+      "name": "Seychelles",
+      "alpha2": "SC",
+      "alpha3": "SYC",
+      "icaoCode": "SYC",
+      "numeric": "690",
+      "dg18CountryCode": "0690"
+    },
+    {
+      "name": "Sierra Leone",
+      "alpha2": "SL",
+      "alpha3": "SLE",
+      "icaoCode": "SLE",
+      "numeric": "694",
+      "dg18CountryCode": "0694"
+    },
+    {
+      "name": "Singapore",
+      "alpha2": "SG",
+      "alpha3": "SGP",
+      "icaoCode": "SGP",
+      "numeric": "702",
+      "dg18CountryCode": "0702"
+    },
+    {
+      "name": "Slovakia",
+      "alpha2": "SK",
+      "alpha3": "SVK",
+      "icaoCode": "SVK",
+      "numeric": "703",
+      "dg18CountryCode": "0703"
+    },
+    {
+      "name": "Viet Nam",
+      "alpha2": "VN",
+      "alpha3": "VNM",
+      "icaoCode": "VNM",
+      "numeric": "704",
+      "dg18CountryCode": "0704"
+    },
+    {
+      "name": "Slovenia",
+      "alpha2": "SI",
+      "alpha3": "SVN",
+      "icaoCode": "SVN",
+      "numeric": "705",
+      "dg18CountryCode": "0705"
+    },
+    {
+      "name": "Somalia",
+      "alpha2": "SO",
+      "alpha3": "SOM",
+      "icaoCode": "SOM",
+      "numeric": "706",
+      "dg18CountryCode": "0706"
+    },
+    {
+      "name": "South Africa",
+      "alpha2": "ZA",
+      "alpha3": "ZAF",
+      "icaoCode": "ZAF",
+      "numeric": "710",
+      "dg18CountryCode": "0710"
+    },
+    {
+      "name": "Zimbabwe",
+      "alpha2": "ZW",
+      "alpha3": "ZWE",
+      "icaoCode": "ZWE",
+      "numeric": "716",
+      "dg18CountryCode": "0716"
+    },
+    {
+      "name": "Spain",
+      "alpha2": "ES",
+      "alpha3": "ESP",
+      "icaoCode": "ESP",
+      "numeric": "724",
+      "dg18CountryCode": "0724"
+    },
+    {
+      "name": "South Sudan",
+      "alpha2": "SS",
+      "alpha3": "SSD",
+      "icaoCode": "SSD",
+      "numeric": "728",
+      "dg18CountryCode": "0728"
+    },
+    {
+      "name": "Sudan",
+      "alpha2": "SD",
+      "alpha3": "SDN",
+      "icaoCode": "SDN",
+      "numeric": "729",
+      "dg18CountryCode": "0729"
+    },
+    {
+      "name": "Western Sahara",
+      "alpha2": "EH",
+      "alpha3": "ESH",
+      "icaoCode": "ESH",
+      "numeric": "732",
+      "dg18CountryCode": "0732"
+    },
+    {
+      "name": "Suriname",
+      "alpha2": "SR",
+      "alpha3": "SUR",
+      "icaoCode": "SUR",
+      "numeric": "740",
+      "dg18CountryCode": "0740"
+    },
+    {
+      "name": "Svalbard and Jan Mayen",
+      "alpha2": "SJ",
+      "alpha3": "SJM",
+      "icaoCode": "SJM",
+      "numeric": "744",
+      "dg18CountryCode": "0744"
+    },
+    {
+      "name": "Eswatini",
+      "alpha2": "SZ",
+      "alpha3": "SWZ",
+      "icaoCode": "SWZ",
+      "numeric": "748",
+      "dg18CountryCode": "0748"
+    },
+    {
+      "name": "Sweden",
+      "alpha2": "SE",
+      "alpha3": "SWE",
+      "icaoCode": "SWE",
+      "numeric": "752",
+      "dg18CountryCode": "0752"
+    },
+    {
+      "name": "Switzerland",
+      "alpha2": "CH",
+      "alpha3": "CHE",
+      "icaoCode": "CHE",
+      "numeric": "756",
+      "dg18CountryCode": "0756"
+    },
+    {
+      "name": "Syrian Arab Republic",
+      "alpha2": "SY",
+      "alpha3": "SYR",
+      "icaoCode": "SYR",
+      "numeric": "760",
+      "dg18CountryCode": "0760"
+    },
+    {
+      "name": "Tajikistan",
+      "alpha2": "TJ",
+      "alpha3": "TJK",
+      "icaoCode": "TJK",
+      "numeric": "762",
+      "dg18CountryCode": "0762"
+    },
+    {
+      "name": "Thailand",
+      "alpha2": "TH",
+      "alpha3": "THA",
+      "icaoCode": "THA",
+      "numeric": "764",
+      "dg18CountryCode": "0764"
+    },
+    {
+      "name": "Togo",
+      "alpha2": "TG",
+      "alpha3": "TGO",
+      "icaoCode": "TGO",
+      "numeric": "768",
+      "dg18CountryCode": "0768"
+    },
+    {
+      "name": "Tokelau",
+      "alpha2": "TK",
+      "alpha3": "TKL",
+      "icaoCode": "TKL",
+      "numeric": "772",
+      "dg18CountryCode": "0772"
+    },
+    {
+      "name": "Tonga",
+      "alpha2": "TO",
+      "alpha3": "TON",
+      "icaoCode": "TON",
+      "numeric": "776",
+      "dg18CountryCode": "0776"
+    },
+    {
+      "name": "Trinidad and Tobago",
+      "alpha2": "TT",
+      "alpha3": "TTO",
+      "icaoCode": "TTO",
+      "numeric": "780",
+      "dg18CountryCode": "0780"
+    },
+    {
+      "name": "United Arab Emirates",
+      "alpha2": "AE",
+      "alpha3": "ARE",
+      "icaoCode": "ARE",
+      "numeric": "784",
+      "dg18CountryCode": "0784"
+    },
+    {
+      "name": "Tunisia",
+      "alpha2": "TN",
+      "alpha3": "TUN",
+      "icaoCode": "TUN",
+      "numeric": "788",
+      "dg18CountryCode": "0788"
+    },
+    {
+      "name": "Türkiye",
+      "alpha2": "TR",
+      "alpha3": "TUR",
+      "icaoCode": "TUR",
+      "numeric": "792",
+      "dg18CountryCode": "0792"
+    },
+    {
+      "name": "Turkmenistan",
+      "alpha2": "TM",
+      "alpha3": "TKM",
+      "icaoCode": "TKM",
+      "numeric": "795",
+      "dg18CountryCode": "0795"
+    },
+    {
+      "name": "Turks and Caicos Islands",
+      "alpha2": "TC",
+      "alpha3": "TCA",
+      "icaoCode": "TCA",
+      "numeric": "796",
+      "dg18CountryCode": "0796"
+    },
+    {
+      "name": "Tuvalu",
+      "alpha2": "TV",
+      "alpha3": "TUV",
+      "icaoCode": "TUV",
+      "numeric": "798",
+      "dg18CountryCode": "0798"
+    },
+    {
+      "name": "Uganda",
+      "alpha2": "UG",
+      "alpha3": "UGA",
+      "icaoCode": "UGA",
+      "numeric": "800",
+      "dg18CountryCode": "0800"
+    },
+    {
+      "name": "Ukraine",
+      "alpha2": "UA",
+      "alpha3": "UKR",
+      "icaoCode": "UKR",
+      "numeric": "804",
+      "dg18CountryCode": "0804"
+    },
+    {
+      "name": "North Macedonia",
+      "alpha2": "MK",
+      "alpha3": "MKD",
+      "icaoCode": "MKD",
+      "numeric": "807",
+      "dg18CountryCode": "0807"
+    },
+    {
+      "name": "Egypt",
+      "alpha2": "EG",
+      "alpha3": "EGY",
+      "icaoCode": "EGY",
+      "numeric": "818",
+      "dg18CountryCode": "0818"
+    },
+    {
+      "name": "United Kingdom of Great Britain and Northern Ireland",
+      "alpha2": "GB",
+      "alpha3": "GBR",
+      "icaoCode": "GBR",
+      "numeric": "826",
+      "dg18CountryCode": "0826"
+    },
+    {
+      "name": "Guernsey",
+      "alpha2": "GG",
+      "alpha3": "GGY",
+      "icaoCode": "GGY",
+      "numeric": "831",
+      "dg18CountryCode": "0831"
+    },
+    {
+      "name": "Jersey",
+      "alpha2": "JE",
+      "alpha3": "JEY",
+      "icaoCode": "JEY",
+      "numeric": "832",
+      "dg18CountryCode": "0832"
+    },
+    {
+      "name": "Isle of Man",
+      "alpha2": "IM",
+      "alpha3": "IMN",
+      "icaoCode": "IMN",
+      "numeric": "833",
+      "dg18CountryCode": "0833"
+    },
+    {
+      "name": "Tanzania, United Republic of",
+      "alpha2": "TZ",
+      "alpha3": "TZA",
+      "icaoCode": "TZA",
+      "numeric": "834",
+      "dg18CountryCode": "0834"
+    },
+    {
+      "name": "United States of America",
+      "alpha2": "US",
+      "alpha3": "USA",
+      "icaoCode": "USA",
+      "numeric": "840",
+      "dg18CountryCode": "0840"
+    },
+    {
+      "name": "Virgin Islands (U.S.)",
+      "alpha2": "VI",
+      "alpha3": "VIR",
+      "icaoCode": "VIR",
+      "numeric": "850",
+      "dg18CountryCode": "0850"
+    },
+    {
+      "name": "Burkina Faso",
+      "alpha2": "BF",
+      "alpha3": "BFA",
+      "icaoCode": "BFA",
+      "numeric": "854",
+      "dg18CountryCode": "0854"
+    },
+    {
+      "name": "Uruguay",
+      "alpha2": "UY",
+      "alpha3": "URY",
+      "icaoCode": "URY",
+      "numeric": "858",
+      "dg18CountryCode": "0858"
+    },
+    {
+      "name": "Uzbekistan",
+      "alpha2": "UZ",
+      "alpha3": "UZB",
+      "icaoCode": "UZB",
+      "numeric": "860",
+      "dg18CountryCode": "0860"
+    },
+    {
+      "name": "Venezuela, Bolivarian Republic of",
+      "alpha2": "VE",
+      "alpha3": "VEN",
+      "icaoCode": "VEN",
+      "numeric": "862",
+      "dg18CountryCode": "0862"
+    },
+    {
+      "name": "Wallis and Futuna",
+      "alpha2": "WF",
+      "alpha3": "WLF",
+      "icaoCode": "WLF",
+      "numeric": "876",
+      "dg18CountryCode": "0876"
+    },
+    {
+      "name": "Samoa",
+      "alpha2": "WS",
+      "alpha3": "WSM",
+      "icaoCode": "WSM",
+      "numeric": "882",
+      "dg18CountryCode": "0882"
+    },
+    {
+      "name": "Yemen",
+      "alpha2": "YE",
+      "alpha3": "YEM",
+      "icaoCode": "YEM",
+      "numeric": "887",
+      "dg18CountryCode": "0887"
+    },
+    {
+      "name": "Zambia",
+      "alpha2": "ZM",
+      "alpha3": "ZMB",
+      "icaoCode": "ZMB",
+      "numeric": "894",
+      "dg18CountryCode": "0894"
+    }
+  ],
+  "icaoSpecialCodes": [
+    {
+      "code": "EUE",
+      "meaning": "European Union laissez-passer"
+    },
+    {
+      "code": "XOM",
+      "meaning": "Sovereign Military Order of Malta"
+    },
+    {
+      "code": "XPO",
+      "meaning": "Interpol travel documents"
+    },
+    {
+      "code": "GBD",
+      "meaning": "British Overseas Territories citizen"
+    },
+    {
+      "code": "GBN",
+      "meaning": "British National (Overseas)"
+    },
+    {
+      "code": "GBO",
+      "meaning": "British Overseas citizen"
+    },
+    {
+      "code": "GBP",
+      "meaning": "British protected person"
+    },
+    {
+      "code": "GBS",
+      "meaning": "British subject"
+    },
+    {
+      "code": "XXA",
+      "meaning": "Stateless person (1954 Convention)"
+    },
+    {
+      "code": "XXB",
+      "meaning": "Refugee (1951 Convention, as amended)"
+    },
+    {
+      "code": "XXC",
+      "meaning": "Refugee (other)"
+    },
+    {
+      "code": "XXX",
+      "meaning": "Person of unspecified nationality"
+    },
+    {
+      "code": "UNA",
+      "meaning": "Official of a UN specialized agency"
+    },
+    {
+      "code": "UNO",
+      "meaning": "UN organization official / substitute for nationality"
+    },
+    {
+      "code": "UNK",
+      "meaning": "Kosovo resident (UNMIK travel document)"
+    }
+  ]
+}
