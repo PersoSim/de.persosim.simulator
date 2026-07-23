@@ -6,7 +6,7 @@ import de.persosim.simulator.seccondition.SecCondition;
 
 /**
  * This class extends a {@link PasswordAuthObject} by functionality which makes
- * it possible to change the Password after creation.
+ * it possible to change the PIN after creation.
  *
  * @author slutters
  *
@@ -16,22 +16,22 @@ public class ChangeablePasswordAuthObject extends PasswordAuthObject {
 	protected int minLengthOfPasswordInBytes;
 	protected int maxLengthOfPasswordInBytes;
 
-	private SecCondition passwordManagementCondition;
-	protected SecCondition changePasswordCondition;
+	private SecCondition pinManagementCondition;
+	protected SecCondition changePinCondition;
 
 	protected boolean resetRetryCounterAvailable = true;
 	protected int resetRetryCounterCurrentValue;
 
 	public ChangeablePasswordAuthObject(AuthObjectIdentifier identifier, byte[] password, String passwordName,
-			int minLengthOfPasswordInBytes, int maxLengthOfPasswordInBytes, SecCondition passwordManagementCondition,
-			SecCondition changePasswordCondition) {
+			int minLengthOfPasswordInBytes, int maxLengthOfPasswordInBytes, SecCondition pinManagementCondition,
+			SecCondition changePinCondition) {
 		this(identifier, password, passwordName, minLengthOfPasswordInBytes, maxLengthOfPasswordInBytes,
-				passwordManagementCondition, changePasswordCondition, -1);
+				pinManagementCondition, changePinCondition, -1);
 	}
 
 	public ChangeablePasswordAuthObject(AuthObjectIdentifier identifier, byte[] password, String passwordName,
-			int minLengthOfPasswordInBytes, int maxLengthOfPasswordInBytes, SecCondition passwordManagementCondition,
-			SecCondition changePasswordCondition, int maxResetRetryCounterValue) {
+			int minLengthOfPasswordInBytes, int maxLengthOfPasswordInBytes, SecCondition pinManagementCondition,
+			SecCondition changePinCondition, int maxResetRetryCounterValue) {
 
 		super(identifier, password, passwordName);
 
@@ -56,8 +56,8 @@ public class ChangeablePasswordAuthObject extends PasswordAuthObject {
 		this.minLengthOfPasswordInBytes = minLengthOfPasswordInBytes;
 		this.maxLengthOfPasswordInBytes = maxLengthOfPasswordInBytes;
 
-		this.passwordManagementCondition = passwordManagementCondition;
-		this.changePasswordCondition = changePasswordCondition;
+		this.pinManagementCondition = pinManagementCondition;
+		this.changePinCondition = changePinCondition;
 
 		if (maxResetRetryCounterValue <= -1) {
 			resetRetryCounterAvailable = false;
@@ -87,7 +87,7 @@ public class ChangeablePasswordAuthObject extends PasswordAuthObject {
 		}
 
 		if (securityStatus == null || securityStatus.checkAccessConditions(getLifeCycleState(),
-				new OrSecCondition(changePasswordCondition, getPasswordManagementCondition()))) {
+				new OrSecCondition(changePinCondition, getPinManagementCondition()))) {
 			this.password = newPassword;
 		} else {
 			throw new AccessDeniedException("Access conditions to change " + passwordName + " not met");
@@ -97,15 +97,15 @@ public class ChangeablePasswordAuthObject extends PasswordAuthObject {
 	@Override
 	public void updateLifeCycleState(Iso7816LifeCycleState state) throws AccessDeniedException {
 		if (securityStatus == null || !state.isOperational()
-				|| securityStatus.checkAccessConditions(getLifeCycleState(), getPasswordManagementCondition())) {
+				|| securityStatus.checkAccessConditions(getLifeCycleState(), getPinManagementCondition())) {
 			super.updateLifeCycleState(state);
 		} else {
 			throw new AccessDeniedException("Access conditions to change life cycle state not matched");
 		}
 	}
 
-	public SecCondition getPasswordManagementCondition() {
-		return passwordManagementCondition;
+	public SecCondition getPinManagementCondition() {
+		return pinManagementCondition;
 	}
 
 	public int getMaxLength() {
