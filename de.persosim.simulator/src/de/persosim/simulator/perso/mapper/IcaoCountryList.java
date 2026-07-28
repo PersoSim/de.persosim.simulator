@@ -1,4 +1,4 @@
-package de.persosim.simulator.perso.export;
+package de.persosim.simulator.perso.mapper;
 
 import java.io.IOException;
 import java.io.InputStream;

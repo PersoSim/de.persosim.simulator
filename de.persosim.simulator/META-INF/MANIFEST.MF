@@ -17,6 +17,7 @@ Export-Package:
  de.persosim.simulator.exception,
  de.persosim.simulator.perso,
  de.persosim.simulator.perso.export,
+ de.persosim.simulator.perso.mapper,
  de.persosim.simulator.perso.xstream,
  de.persosim.simulator.platform,
  de.persosim.simulator.processing,
