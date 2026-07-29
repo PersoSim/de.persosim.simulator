@@ -15,7 +15,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  * The country codes of {@code personalization/mappings/iso3166-1.json}, keyed by their ICAO Doc 9303
  * code ({@code icaoCode}, i.e. the ISO 3166-1 alpha-3 code with the documented exception
  * {@code DEU -> "D"}). Used to offer suggestions for the ICAO-coded eID data groups (e.g. Nationality
- * [DG10]) together with the country name as description.
+ * (DG10)) together with the country name as description.
  */
 public class IcaoCountryList {
 
