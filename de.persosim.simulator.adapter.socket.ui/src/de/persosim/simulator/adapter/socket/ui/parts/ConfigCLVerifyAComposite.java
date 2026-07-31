@@ -17,6 +17,7 @@ import org.globaltester.logging.tags.LogTag;
 
 import de.persosim.driver.connector.ui.checkers.ValidatedConfiguration;
 import de.persosim.driver.connector.ui.checkers.ValidatedInput;
+import de.persosim.simulator.checkers.FieldCheckResult.State;
 import de.persosim.simulator.checkers.Ipv4Checker;
 import de.persosim.simulator.log.PersoSimLogTags;
 import de.persosim.simulator.preferences.PersoSimPreferenceManager;
@@ -79,7 +80,8 @@ public class ConfigCLVerifyAComposite extends Composite implements ValidatedConf
 
 		// One empty cell for the label column, so the message starts below the address field. Spacer
 		// and message leave the layout together, otherwise the following cells would shift while hidden.
-		addressValidation = ValidatedInput.bind(addressText, new Ipv4Checker())
+		// A misconfigured technology is an error, not a warning: the simulation cannot be started with it.
+		addressValidation = ValidatedInput.bind(addressText, new Ipv4Checker(State.ERROR))
 				.withMessageLabel(ValidatedInput.createMessageLabel(connectionGroup, 1, 1));
 
 		addressText.addModifyListener(e -> {
@@ -254,8 +256,8 @@ public class ConfigCLVerifyAComposite extends Composite implements ValidatedConf
 	}
 
 	@Override
-	public boolean isConfigurationValid() {
-		return addressValidation == null || addressValidation.isValid();
+	public State getConfigurationState() {
+		return addressValidation == null ? State.OK : addressValidation.getState();
 	}
 
 	@Override

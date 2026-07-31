@@ -32,6 +32,7 @@ import de.persosim.driver.connector.ui.checkers.ValidatedInput;
 import de.persosim.simulator.adapter.socket.ui.PreferenceConstants;
 import de.persosim.simulator.adapter.socket.ui.vsmartcard.QrViewer;
 import de.persosim.simulator.log.PersoSimLogTags;
+import de.persosim.simulator.checkers.FieldCheckResult.State;
 import de.persosim.simulator.checkers.PortChecker;
 import de.persosim.simulator.preferences.PersoSimPreferenceManager;
 
@@ -84,7 +85,8 @@ public class ConfigVSmartcardComposite extends Composite implements ValidatedCon
 
 		// One empty cell for the label column, so the message starts below the port field. Spacer and
 		// message leave the layout together, otherwise the following cells would shift while hidden.
-		portValidation = ValidatedInput.bind(port, new PortChecker())
+		// A misconfigured technology is an error, not a warning: the simulation cannot be started with it.
+		portValidation = ValidatedInput.bind(port, new PortChecker(State.ERROR))
 				.withMessageLabel(ValidatedInput.createMessageLabel(container, 1, 1));
 
 		List<NetworkInterface> interfaces = Collections.emptyList();
@@ -217,8 +219,8 @@ public class ConfigVSmartcardComposite extends Composite implements ValidatedCon
 	}
 
 	@Override
-	public boolean isConfigurationValid() {
-		return portValidation == null || portValidation.isValid();
+	public State getConfigurationState() {
+		return portValidation == null ? State.OK : portValidation.getState();
 	}
 
 	@Override
