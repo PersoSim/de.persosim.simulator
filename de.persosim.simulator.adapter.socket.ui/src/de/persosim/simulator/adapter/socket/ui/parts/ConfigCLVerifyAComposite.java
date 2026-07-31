@@ -15,10 +15,13 @@ import org.globaltester.logging.BasicLogger;
 import org.globaltester.logging.tags.LogLevel;
 import org.globaltester.logging.tags.LogTag;
 
+import de.persosim.driver.connector.ui.checkers.ValidatedConfiguration;
+import de.persosim.driver.connector.ui.checkers.ValidatedInput;
+import de.persosim.simulator.checkers.Ipv4Checker;
 import de.persosim.simulator.log.PersoSimLogTags;
 import de.persosim.simulator.preferences.PersoSimPreferenceManager;
 
-public class ConfigCLVerifyAComposite extends Composite {
+public class ConfigCLVerifyAComposite extends Composite implements ValidatedConfiguration {
 
 	private StringFieldEditor sfeAddress;
 	private Text addressText;
@@ -31,11 +34,15 @@ public class ConfigCLVerifyAComposite extends Composite {
 	private Button radioSpeed3;
 
 	private String address;
+	/** Validation of the address field. An invalid address is not stored in the preferences. */
+	private ValidatedInput addressValidation;
+	/** Notified when the validity of the shown configuration may have changed. */
+	private Runnable validationListener;
 	private boolean traceOpenSocket;
 	private String selectedModulationType;
 	private String selectedSpeed;
-	
-	private String sfeAddressTooltip = "Enter the IP address of CL Verify.";
+
+	private String sfeAddressTooltip = "Enter the IPv4 address of CL Verify.";
 
 	private boolean doUpdateAlways = false;
 
@@ -56,7 +63,7 @@ public class ConfigCLVerifyAComposite extends Composite {
 		connectionGroup.setLayout(new GridLayout(2, false));
 
 		sfeAddress = new StringFieldEditor(org.globaltester.clverify.preferences.PreferenceConstants.CL_VERIFY_ADDRESS,
-				"Address of CL Verify", connectionGroup);
+				"IPv4 address of CL Verify", connectionGroup);
 
 		address = PersoSimPreferenceManager
 				.getPreference(org.globaltester.clverify.preferences.PreferenceConstants.CL_VERIFY_ADDRESS);
@@ -64,11 +71,16 @@ public class ConfigCLVerifyAComposite extends Composite {
 			address = org.globaltester.clverify.preferences.PreferenceConstants.CL_VERIFY_ADDRESS_DEFAULT;
 		}
 		sfeAddress.setStringValue(address);
-		
+
 		addressText = sfeAddress.getTextControl(connectionGroup);
 		addressText.setToolTipText(sfeAddressTooltip);
 
 		sfeAddress.getLabelControl(connectionGroup).setToolTipText(sfeAddressTooltip);
+
+		// One empty cell for the label column, so the message starts below the address field. Spacer
+		// and message leave the layout together, otherwise the following cells would shift while hidden.
+		addressValidation = ValidatedInput.bind(addressText, new Ipv4Checker())
+				.withMessageLabel(ValidatedInput.createMessageLabel(connectionGroup, 1, 1));
 
 		addressText.addModifyListener(e -> {
 			address = addressText.getText();
@@ -196,10 +208,15 @@ public class ConfigCLVerifyAComposite extends Composite {
 	}
 
 	public void savePreferences() {
-		PersoSimPreferenceManager
-				.storePreference(org.globaltester.clverify.preferences.PreferenceConstants.CL_VERIFY_ADDRESS, address);
-		BasicLogger.log("CL Verify A - address stored in preferences: '" + address + "'", LogLevel.DEBUG,
-				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.CLVERIFYA_TAG_ID));
+		if (addressValidation == null || addressValidation.isValid()) {
+			PersoSimPreferenceManager.storePreference(
+					org.globaltester.clverify.preferences.PreferenceConstants.CL_VERIFY_ADDRESS, address);
+			BasicLogger.log("CL Verify A - address stored in preferences: '" + address + "'", LogLevel.DEBUG,
+					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.CLVERIFYA_TAG_ID));
+		} else {
+			BasicLogger.log("CL Verify A - address not stored in preferences, invalid value: '" + address + "'",
+					LogLevel.WARN, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.CLVERIFYA_TAG_ID));
+		}
 
 		PersoSimPreferenceManager.storePreference(
 				org.globaltester.clverify.preferences.PreferenceConstants.CL_VERIFY_TRACE_OPEN_SOCKET,
@@ -234,5 +251,24 @@ public class ConfigCLVerifyAComposite extends Composite {
 
 	public String getSelectedSpeed() {
 		return selectedSpeed;
+	}
+
+	@Override
+	public boolean isConfigurationValid() {
+		return addressValidation == null || addressValidation.isValid();
+	}
+
+	@Override
+	public void setValidationListener(Runnable listener) {
+		this.validationListener = listener;
+		if (addressValidation != null) {
+			addressValidation.setValidationListener(this::notifyValidationListener);
+		}
+	}
+
+	private void notifyValidationListener() {
+		if (validationListener != null) {
+			validationListener.run();
+		}
 	}
 }

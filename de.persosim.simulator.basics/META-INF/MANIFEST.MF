@@ -6,6 +6,7 @@ Bundle-Version: 1.6.5.qualifier
 Bundle-Vendor: secunet Security Networks AG
 Bundle-RequiredExecutionEnvironment: JavaSE-17
 Export-Package: 
+ de.persosim.simulator.checkers,
  de.persosim.simulator.exception,
  de.persosim.simulator.log,
  de.persosim.simulator.preferences,

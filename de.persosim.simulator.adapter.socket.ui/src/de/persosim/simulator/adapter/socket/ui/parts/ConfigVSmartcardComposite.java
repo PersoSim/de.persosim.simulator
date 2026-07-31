@@ -27,14 +27,21 @@ import org.globaltester.logging.BasicLogger;
 import org.globaltester.logging.tags.LogLevel;
 import org.globaltester.logging.tags.LogTag;
 
+import de.persosim.driver.connector.ui.checkers.ValidatedConfiguration;
+import de.persosim.driver.connector.ui.checkers.ValidatedInput;
 import de.persosim.simulator.adapter.socket.ui.PreferenceConstants;
 import de.persosim.simulator.adapter.socket.ui.vsmartcard.QrViewer;
 import de.persosim.simulator.log.PersoSimLogTags;
+import de.persosim.simulator.checkers.PortChecker;
 import de.persosim.simulator.preferences.PersoSimPreferenceManager;
 
-public class ConfigVSmartcardComposite extends Composite {
+public class ConfigVSmartcardComposite extends Composite implements ValidatedConfiguration {
 
 	private Text port;
+	/** Validation of the port field. An invalid port is not stored in the preferences. */
+	private ValidatedInput portValidation;
+	/** Notified when the validity of the shown configuration may have changed. */
+	private Runnable validationListener;
 	private ComboViewer viewer;
 	private QrViewer qrViewer;
 	
@@ -69,9 +76,16 @@ public class ConfigVSmartcardComposite extends Composite {
 				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.VSMARTCARD_TAG_ID));
 
 		port.setText(portFromPrefs);
-		port.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, true));
+		// The row does not grab vertically. Otherwise it absorbs the panel's free height and the validation message
+		// below the field ends up separated from it.
+		port.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
 		port.setEnabled(true);
 		port.setToolTipText(portTooltip);
+
+		// One empty cell for the label column, so the message starts below the port field. Spacer and
+		// message leave the layout together, otherwise the following cells would shift while hidden.
+		portValidation = ValidatedInput.bind(port, new PortChecker())
+				.withMessageLabel(ValidatedInput.createMessageLabel(container, 1, 1));
 
 		List<NetworkInterface> interfaces = Collections.emptyList();
 		try {
@@ -144,7 +158,7 @@ public class ConfigVSmartcardComposite extends Composite {
 		port.addModifyListener(new ModifyListener() {
 			@Override
 			public void modifyText(ModifyEvent e) {
-				if (!port.getText().isEmpty()) {
+				if (portValidation.isValid()) {
 					PersoSimPreferenceManager.storePreference(PreferenceConstants.VSMARTCARD_PORT, port.getText());
 					BasicLogger.log("Port stored in preferences: '" + port.getText() + "'", LogLevel.INFO,
 							new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.VSMARTCARD_TAG_ID));
@@ -152,6 +166,9 @@ public class ConfigVSmartcardComposite extends Composite {
 					if (iface != null) {
 						qrViewer.update(getQrContent(iface, port.getText()));
 					}
+				} else {
+					BasicLogger.log("Port not stored in preferences, invalid value: '" + port.getText() + "'",
+							LogLevel.WARN, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.VSMARTCARD_TAG_ID));
 				}
 			}
 		});
@@ -197,5 +214,24 @@ public class ConfigVSmartcardComposite extends Composite {
 			}
 		}
 		return null;
+	}
+
+	@Override
+	public boolean isConfigurationValid() {
+		return portValidation == null || portValidation.isValid();
+	}
+
+	@Override
+	public void setValidationListener(Runnable listener) {
+		this.validationListener = listener;
+		if (portValidation != null) {
+			portValidation.setValidationListener(this::notifyValidationListener);
+		}
+	}
+
+	private void notifyValidationListener() {
+		if (validationListener != null) {
+			validationListener.run();
+		}
 	}
 }
