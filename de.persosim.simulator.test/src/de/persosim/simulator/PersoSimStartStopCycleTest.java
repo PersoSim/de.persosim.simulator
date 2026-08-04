@@ -3,6 +3,7 @@ package de.persosim.simulator;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -13,10 +14,13 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import de.persosim.simulator.cardobjects.MasterFile;
+import de.persosim.simulator.exception.AccessDeniedException;
 import de.persosim.simulator.exception.ProcessingException;
 import de.persosim.simulator.perso.Personalization;
 import de.persosim.simulator.perso.PersonalizationFactory;
 import de.persosim.simulator.perso.Profile01;
+import de.persosim.simulator.perso.export.ProfileHelper;
 import de.persosim.simulator.platform.PersonalizationHelper;
 import de.persosim.simulator.protocols.Tr03110;
 import de.persosim.simulator.test.PersoSimTestCase;
@@ -34,6 +38,8 @@ public class PersoSimStartStopCycleTest extends PersoSimTestCase {
 	/** SELECT MF: an APDU every profile answers with 9000. */
 	private static final byte[] SELECT_MF = HexString.toByteArray("00A4000C023F00");
 	private static final String SW_NO_ERROR = "9000";
+	/** A PIN as the user would type it into the Credentials section before starting the simulation. */
+	private static final String EDITED_PIN = "654321";
 
 	private PersoSim persoSim;
 
@@ -86,6 +92,52 @@ public class PersoSimStartStopCycleTest extends PersoSimTestCase {
 			assertTrue("stop failed in cycle " + cycle, persoSim.stopSimulator());
 			assertFalse("simulator still running in cycle " + cycle, persoSim.isRunning());
 		}
+	}
+
+	/**
+	 * The wizard hands over the instance it shows, so edits not yet saved to a file have to reach the
+	 * running card, and every further start has to show them again from a fresh card state. The Retrieved
+	 * Data panel produces such edits, since editing needs no explicit "Edit".
+	 */
+	@Test
+	public void testUnsavedEditsAreCarriedIntoEveryRun() throws AccessDeniedException {
+		Personalization shown = new Profile01();
+		Integer defaultRetryCounter = PersonalizationHelper.getRetryCounterFromMasterFile(shown, Tr03110.ID_PIN);
+		assertTrue("the PIN was not changed on the shown profile",
+				PersonalizationHelper.setPasswordInMasterFile(shown, Tr03110.ID_PIN, EDITED_PIN.getBytes()));
+
+		for (int cycle = 1; cycle <= CYCLES; cycle++) {
+			assertTrue("load failed in cycle " + cycle, persoSim.loadPersonalization(copyForSimulator(shown)));
+
+			// Read as the live Credential Status does: through the running card's MasterFile.
+			MasterFile live = persoSim.getMasterFile();
+			assertNotNull("no MasterFile of the running card in cycle " + cycle, live);
+			assertEquals("the edited PIN did not reach the card in cycle " + cycle, EDITED_PIN,
+					ProfileHelper.getPasswordFromMasterFile(live, Tr03110.ID_PIN));
+			assertEquals("the retry counter is not the profile's default in cycle " + cycle, defaultRetryCounter,
+					ProfileHelper.getPinRetryCounterFromMasterFile(live, null));
+
+			assertTrue("SELECT MF failed in cycle " + cycle,
+					HexString.encode(persoSim.processCommand(SELECT_MF)).endsWith(SW_NO_ERROR));
+			assertTrue("stop failed in cycle " + cycle, persoSim.stopSimulator());
+		}
+		// The wizard's own instance keeps the edit, so the next start uses it again.
+		assertEquals(EDITED_PIN, PersonalizationHelper.getPasswordFromMasterFile(shown, Tr03110.ID_PIN));
+	}
+
+	/** After stopping there is no card: no MasterFile for the status view, no answered APDU. */
+	@Test
+	public void testStoppedSimulatorHasNoCard() {
+		assertTrue(persoSim.loadPersonalization(new Profile01()));
+		assertNotNull(persoSim.getMasterFile());
+
+		assertTrue(persoSim.stopSimulator());
+
+		assertFalse("the simulator is still running", persoSim.isRunning());
+		assertNull("the status view would still read a card", persoSim.getMasterFile());
+		String response = HexString.encode(persoSim.processCommand(SELECT_MF));
+		assertFalse("SELECT MF was answered although the simulation is stopped: " + response,
+				response.endsWith(SW_NO_ERROR));
 	}
 
 	/**
