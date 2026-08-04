@@ -4,16 +4,14 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import org.junit.Before;
 import org.junit.Test;
 
 import de.persosim.simulator.checkers.PasswordChecker.PasswordType;
+import de.persosim.simulator.test.InMemoryPreferenceAccessor;
 import de.persosim.simulator.test.PersoSimTestCase;
-import de.persosim.simulator.utils.PreferenceAccessor;
 
 /**
  * Tests the password history behind the Simulation page's PIN/CAN/PUK field: repeated entry, the
@@ -22,28 +20,14 @@ import de.persosim.simulator.utils.PreferenceAccessor;
  */
 public class PasswordHistoryTest extends PersoSimTestCase {
 
-	/** In-memory preferences, so the test does not touch the real ones. */
-	private static final Map<String, String> PREFERENCES = new HashMap<>();
-
-	static {
-		// The manager keeps the first accessor it is given, so this has to happen once for the JVM.
-		PersoSimPreferenceManager.setPreferenceAccessorIfNotAvailable(new PreferenceAccessor() {
-
-			@Override
-			public void set(String key, String value) {
-				PREFERENCES.put(key, value);
-			}
-
-			@Override
-			public String get(String key) {
-				return PREFERENCES.get(key);
-			}
-		});
-	}
-
 	@Before
 	public void setUp() {
-		PREFERENCES.clear();
+		InMemoryPreferenceAccessor.install();
+		// Reset through the API under test: the accessor is shared with the other tests (and may even be
+		// the real one in an OSGi run), so clearing a map of our own would not be enough.
+		for (PasswordType type : new PasswordType[] { PasswordType.PIN, PasswordType.CAN, PasswordType.PUK }) {
+			PasswordHistory.replace(type, List.of());
+		}
 	}
 
 	/** Entering several passwords keeps them most recent first. */
