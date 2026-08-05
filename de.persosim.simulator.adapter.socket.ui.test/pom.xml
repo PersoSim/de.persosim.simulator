@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.globaltester</groupId>
+    <artifactId>org.globaltester.parent.test</artifactId>
+    <version>4.3.1-SNAPSHOT</version>
+    <relativePath>../../org.globaltester.parent/org.globaltester.parent.test/</relativePath>
+  </parent>
+  <groupId>de.persosim</groupId>
+  <artifactId>de.persosim.simulator.adapter.socket.ui.test</artifactId>
+  <version>1.6.5-SNAPSHOT</version>
+  <packaging>eclipse-plugin</packaging>
+</project>

@@ -20,6 +20,8 @@ import org.globaltester.logging.BasicLogger;
 import org.globaltester.logging.tags.LogLevel;
 import org.globaltester.logging.tags.LogTag;
 
+import de.persosim.driver.connector.ui.checkers.CheckableTechnology;
+import de.persosim.driver.connector.ui.checkers.ConnectionChecks;
 import de.persosim.driver.connector.ui.checkers.ValidatedConfiguration;
 import de.persosim.driver.connector.ui.checkers.ValidatedInput;
 import de.persosim.simulator.checkers.FieldCheckResult.State;
@@ -27,14 +29,7 @@ import de.persosim.simulator.checkers.Ipv4Checker;
 import de.persosim.simulator.log.PersoSimLogTags;
 import de.persosim.simulator.preferences.PersoSimPreferenceManager;
 
-public class ConfigCLVerifyAComposite extends Composite implements ValidatedConfiguration {
-
-	/** Timeout of the connection check, the same the connector uses for its availability probe. */
-	private static final int CONNECT_TIMEOUT_MS = 2000;
-	/** How long the result of a connection check stays visible. */
-	private static final int STATUS_TIMEOUT_MS = 5000;
-	/** How long the tracing socket port is held while checking that it is free. */
-	private static final int PORT_HOLD_MS = 1000;
+public class ConfigCLVerifyAComposite extends Composite implements ValidatedConfiguration, CheckableTechnology {
 
 	private StringFieldEditor sfeAddress;
 	private Text addressText;
@@ -258,113 +253,120 @@ public class ConfigCLVerifyAComposite extends Composite implements ValidatedConf
 	 * Verify (address + command port), then the response server socket, and, only while "Open tracing socket" is
 	 * checked, the tracing socket as well (the socket messages name their port). Each result gets its own row in
 	 * its own colour, so the messages appear one below the other in the order they were checked. All rows disappear
-	 * together after {@value #STATUS_TIMEOUT_MS} ms, and pressing the button again removes them before the next
-	 * run. The checks run off the UI thread, so a dead address does not freeze the window.
+	 * together after {@value ConnectionChecks#STATUS_TIMEOUT_MS} ms, and pressing the button again removes them
+	 * before the next run. The checks run off the UI thread, so a dead address does not freeze the window.
 	 */
 	private void performChecks() {
-		// A new run first clears the previous results (and their pending timer).
+		clearResults();
+
+		Probe probe = currentProbe();
+		buttonCheck.setEnabled(false);
+		ConnectionChecks.runInBackground(getDisplay(), "CL Verify check", () -> {
+			Outcome outcome = run(probe);
+			getDisplay().asyncExec(() -> {
+				buttonCheck.setEnabled(true);
+				showResults(probe, outcome, false);
+			});
+		});
+	}
+
+	@Override
+	public boolean checkTechnology(boolean keepMessagesOnFailure) {
+		clearResults();
+		Probe probe = currentProbe();
+		// Synchronous, because the wizard needs the verdict before it starts anything.
+		Outcome outcome = run(probe);
+		showResults(probe, outcome, keepMessagesOnFailure);
+		return outcome.allOk();
+	}
+
+	/** Drops the previous results and the timer that would have removed them. */
+	private void clearResults() {
 		getDisplay().timerExec(-1, hideStatus);
 		hideStatus.run();
+	}
 
-		String host = addressText.getText().trim();
-		int commandPort = getCommandPort();
-		int responsePort = getResponseServerPort();
-		int tracingPort = org.globaltester.clverify.preferences.PreferenceConstants.CL_VERIFY_TRACE_SERVER_PORT;
-		boolean withTracingSocket = checkboxTraceSocket.getSelection();
-		buttonCheck.setEnabled(false);
-		Thread probe = new Thread(() -> {
-			boolean reachable = isReachable(host, commandPort);
-			// The response server is always needed, so its port is always checked, with the reuse-address flag
-			// ResponseServer sets. Otherwise a port still in TIME_WAIT would look occupied.
-			boolean responseAvailable = isPortFree(responsePort, true);
-			// Only checked when the tracing socket is switched on, and null means "not checked".
-			Boolean tracingAvailable = withTracingSocket ? Boolean.valueOf(isPortFree(tracingPort, false)) : null;
-			getDisplay().asyncExec(() -> reportResults(host, commandPort, reachable, responsePort, responseAvailable,
-					tracingPort, tracingAvailable));
-		}, "CL Verify check");
-		probe.setDaemon(true);
-		probe.start();
+	/** @return what has to be checked right now: the endpoint, the ports and whether tracing is on */
+	private Probe currentProbe() {
+		return new Probe(addressText.getText().trim(), getCommandPort(), getResponseServerPort(),
+				org.globaltester.clverify.preferences.PreferenceConstants.CL_VERIFY_TRACE_SERVER_PORT,
+				checkboxTraceSocket.getSelection());
+	}
+
+	/** Runs the probes of the given plan. It blocks, so it never runs on the UI thread from the button. */
+	private static Outcome run(Probe probe) {
+		boolean reachable = ConnectionChecks.canConnect(probe.host, probe.commandPort, logTag());
+		// The response server is always needed, so its port is always checked, with the reuse-address flag
+		// ResponseServer sets. Otherwise a port still in TIME_WAIT would look occupied.
+		boolean responseAvailable = ConnectionChecks.canBind(probe.responsePort, true, logTag());
+		// Only checked when the tracing socket is switched on, and null means "not checked".
+		Boolean tracingAvailable = probe.withTracingSocket
+				? Boolean.valueOf(ConnectionChecks.canBind(probe.tracingPort, false, logTag()))
+				: null;
+		return new Outcome(reachable, responseAvailable, tracingAvailable);
 	}
 
 	/**
-	 * Shows the results of a check run and arms the timer that removes them again.
-	 *
-	 * @param host              the checked address
-	 * @param commandPort       the checked command port
-	 * @param reachable         whether the connection could be opened
-	 * @param responsePort      the response server socket port
-	 * @param responseAvailable whether the response server socket could be opened
-	 * @param tracingPort       the tracing socket port
-	 * @param tracingAvailable  whether the tracing socket could be opened, or {@code null} if it was not
-	 *                          checked because "Open tracing socket" is off
+	 * Shows the results of a check run, each in its own row and colour in the order they were checked, and arms the
+	 * timer that removes them again unless a failure is meant to stay visible.
 	 */
-	private void reportResults(String host, int commandPort, boolean reachable, int responsePort,
-			boolean responseAvailable, int tracingPort, Boolean tracingAvailable) {
+	private void showResults(Probe probe, Outcome outcome, boolean keepMessagesOnFailure) {
 		if (isDisposed() || connectionStatus.isDisposed()) {
 			return;
 		}
-		buttonCheck.setEnabled(true);
-		showStatus(connectionStatus,
-				reachable ? "Connection can be established." : "Cannot connect to " + host + ":" + commandPort + ".",
-				reachable);
-		showStatus(responseServerStatus, "Response server socket " + responsePort
-				+ (responseAvailable ? " can be opened." : " cannot be opened."), responseAvailable);
-		if (tracingAvailable != null) {
-			showStatus(tracingStatus, "Tracing socket " + tracingPort
-					+ (tracingAvailable.booleanValue() ? " can be opened." : " cannot be opened."),
-					tracingAvailable.booleanValue());
+		ConnectionChecks.showResult(connectionStatus, outcome.reachable ? "Connection can be established."
+				: "Cannot connect to " + probe.host + ":" + probe.commandPort + ".", outcome.reachable, logTag());
+		ConnectionChecks.showResult(responseServerStatus, "Response server socket " + probe.responsePort
+				+ (outcome.responseAvailable ? " can be opened." : " cannot be opened."), outcome.responseAvailable,
+				logTag());
+		if (outcome.tracingAvailable != null) {
+			boolean tracingOk = outcome.tracingAvailable.booleanValue();
+			ConnectionChecks.showResult(tracingStatus,
+					"Tracing socket " + probe.tracingPort + (tracingOk ? " can be opened." : " cannot be opened."),
+					tracingOk, logTag());
 		}
-		getDisplay().timerExec(STATUS_TIMEOUT_MS, hideStatus);
-	}
-
-	/** Shows one check result in the given row: green when it worked, red otherwise. */
-	private void showStatus(Label row, String message, boolean success) {
-		ValidatedInput.showMessage(row, message,
-				getDisplay().getSystemColor(success ? SWT.COLOR_DARK_GREEN : SWT.COLOR_RED));
-	}
-
-	/**
-	 * @return {@code true} if a socket to the given endpoint could be opened. It is closed again
-	 *         immediately, so nothing stays connected after the check
-	 */
-	private static boolean isReachable(String host, int port) {
-		try (Socket socket = new Socket()) {
-			socket.connect(new InetSocketAddress(host, port), CONNECT_TIMEOUT_MS);
-			return true;
-		} catch (IOException | RuntimeException e) {
-			// ConnectException, unknown host, timeout: all of them mean "no connection".
-			BasicLogger.logException("CL Verify A - cannot connect to " + host + ":" + port, e, LogLevel.INFO,
-					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.CLVERIFYA_TAG_ID));
-			return false;
+		if (!keepMessagesOnFailure || outcome.allOk()) {
+			getDisplay().timerExec(ConnectionChecks.STATUS_TIMEOUT_MS, hideStatus);
 		}
 	}
 
-	/**
-	 * Checks a port PersoSim opens itself (the response server socket, the tracing socket), the same way
-	 * the corresponding server does.
-	 *
-	 * @param port          the port to bind
-	 * @param reuseAddress  whether {@code SO_REUSEADDR} is set, as {@code ResponseServer} does (the
-	 *                      tracing socket's {@code TraceServer} binds without it)
-	 * @return {@code true} if the port could be bound and held for {@value #PORT_HOLD_MS} ms. The server
-	 *         socket is closed afterwards, so the port is free again after the check
-	 */
-	private static boolean isPortFree(int port, boolean reuseAddress) {
-		try (ServerSocket serverSocket = new ServerSocket()) {
-			serverSocket.setReuseAddress(reuseAddress);
-			serverSocket.bind(new InetSocketAddress(port));
-			// Keep the port reserved briefly, so the check also covers a competitor grabbing it right away.
-			Thread.sleep(PORT_HOLD_MS);
-			return true;
-		} catch (IOException | RuntimeException e) {
-			// Port already in use (BindException) or not permitted: the socket cannot be opened.
-			BasicLogger.logException("CL Verify A - cannot open a server socket on port " + port, e, LogLevel.INFO,
-					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.CLVERIFYA_TAG_ID));
-			return false;
-		} catch (InterruptedException e) {
-			Thread.currentThread().interrupt();
-			return false;
+	/** What a check run has to probe. */
+	private static final class Probe {
+		private final String host;
+		private final int commandPort;
+		private final int responsePort;
+		private final int tracingPort;
+		private final boolean withTracingSocket;
+
+		private Probe(String host, int commandPort, int responsePort, int tracingPort, boolean withTracingSocket) {
+			this.host = host;
+			this.commandPort = commandPort;
+			this.responsePort = responsePort;
+			this.tracingPort = tracingPort;
+			this.withTracingSocket = withTracingSocket;
 		}
+	}
+
+	/** The result of a check run. The three checks are independent of each other. */
+	private static final class Outcome {
+		private final boolean reachable;
+		private final boolean responseAvailable;
+		private final Boolean tracingAvailable;
+
+		private Outcome(boolean reachable, boolean responseAvailable, Boolean tracingAvailable) {
+			this.reachable = reachable;
+			this.responseAvailable = responseAvailable;
+			this.tracingAvailable = tracingAvailable;
+		}
+
+		private boolean allOk() {
+			return reachable && responseAvailable && (tracingAvailable == null || tracingAvailable.booleanValue());
+		}
+	}
+
+	/** @return the log tag of this technology, so a failed probe is filed under CL Verify A. */
+	private static LogTag logTag() {
+		return new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.CLVERIFYA_TAG_ID);
 	}
 
 	/** @return the configured CL Verify command port, or its default when none/an invalid one is stored. */
