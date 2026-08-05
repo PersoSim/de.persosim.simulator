@@ -21,7 +21,6 @@ import de.persosim.simulator.crypto.certificates.CardVerifiableCertificate;
 import de.persosim.simulator.exception.AccessDeniedException;
 import de.persosim.simulator.exception.CertificateNotParseableException;
 import de.persosim.simulator.log.PersoSimLogTags;
-import de.persosim.simulator.perso.DefaultPersonalization;
 import de.persosim.simulator.perso.Personalization;
 import de.persosim.simulator.perso.export.ProfileHelper;
 import de.persosim.simulator.protocols.Tr03110;
@@ -132,10 +131,18 @@ public final class PersonalizationHelper {
 	 * @return the {@link MasterFile} of the given personalization.
 	 */
 	public static MasterFile getMasterFile(Personalization perso) {
+		if (perso == null) {
+			BasicLogger.log("No personalization given", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			return null;
+		}
 		return PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class).getMasterFile();
 	}
 
 	public static ElementaryFile getElementaryFileFromPerso(Personalization perso, int fileIdentifier, CardObjectIdentifier df) {
+		if (perso == null) {
+			BasicLogger.log("No personalization given", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			return null;
+		}
 		CardObject parent;
 		MasterFile mf = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class).getMasterFile();
 		if (df != null) {
@@ -179,6 +186,10 @@ public final class PersonalizationHelper {
 	 * @return Password or null if not available
 	 */
 	public static String getPasswordFromMasterFile(Personalization perso, byte passwordID) {
+		if (perso == null) {
+			BasicLogger.log("No personalization given", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			return null;
+		}
 		MasterFile mf = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class)
 				.getMasterFile();
 		return ProfileHelper.getPasswordFromMasterFile(mf, passwordID);
@@ -195,6 +206,10 @@ public final class PersonalizationHelper {
 	 */
 	public static boolean setPasswordInMasterFile(Personalization perso, byte passwordID, byte[] newPassword)
 			throws AccessDeniedException {
+		if (perso == null) {
+			BasicLogger.log("No personalization given", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			return false;
+		}
 		MasterFile mf = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class)
 				.getMasterFile();
 		return ProfileHelper.setPasswordInMasterFile(mf, passwordID, newPassword);
@@ -211,6 +226,10 @@ public final class PersonalizationHelper {
 	 */
 	public static boolean setPasswordLengthInMasterFile(Personalization perso, byte passwordID, int minLength,
 			int maxLength) {
+		if (perso == null) {
+			BasicLogger.log("No personalization given", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			return false;
+		}
 		MasterFile mf = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class)
 				.getMasterFile();
 		return ProfileHelper.setPasswordLengthInMasterFile(mf, passwordID, minLength, maxLength);
@@ -224,6 +243,10 @@ public final class PersonalizationHelper {
 	 * @return Password retry counter or null if not available
 	 */
 	public static Integer getRetryCounterFromMasterFile(Personalization perso, byte passwordID) {
+		if (perso == null) {
+			BasicLogger.log("No personalization given", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			return null;
+		}
 		MasterFile mf = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class)
 				.getMasterFile();
 		switch (passwordID) {
@@ -246,6 +269,10 @@ public final class PersonalizationHelper {
 	 * @return the default counter value, or {@code null} if not available
 	 */
 	public static Integer getDefaultRetryCounterFromMasterFile(Personalization perso, byte passwordID) {
+		if (perso == null) {
+			BasicLogger.log("No personalization given", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			return null;
+		}
 		MasterFile mf = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class)
 				.getMasterFile();
 		switch (passwordID) {
@@ -268,6 +295,10 @@ public final class PersonalizationHelper {
 	 * @return {@code true} if written; {@code false} if no matching counter object exists
 	 */
 	public static boolean setDefaultRetryCounterInMasterFile(Personalization perso, byte passwordID, int value) {
+		if (perso == null) {
+			BasicLogger.log("No personalization given", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			return false;
+		}
 		MasterFile mf = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class)
 				.getMasterFile();
 		switch (passwordID) {

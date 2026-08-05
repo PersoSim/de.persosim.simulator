@@ -61,6 +61,10 @@ public class PersoSimKernel implements InfoSource
 	{
 		log("PersoSim Kernel init called", LogLevel.TRACE, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
 
+		if (perso == null) {
+			BasicLogger.log("No personalization given", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			return;
+		}
 		perso.initialize();
 		layers = perso.getLayerList();
 
