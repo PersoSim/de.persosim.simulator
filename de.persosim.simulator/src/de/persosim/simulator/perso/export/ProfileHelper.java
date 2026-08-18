@@ -62,6 +62,14 @@ public abstract class ProfileHelper
 {
 	public static final String PERSO_FILES_PARENT_DIR = "profiles";
 	public static final String PERSO_FILE_SUFFIX = ".perso";
+	/**
+	 * Bundled profiles that are never shown: {@code DefaultPersoGt.perso} is the reference card the
+	 * simulator loads by itself and has the same data as {@code Profile01.perso}, so a second entry
+	 * with the same content would only confuse. Kept in one place, because everything that lists
+	 * profiles has to leave them out: the wizard's dropdowns and file dialog as well as the generated
+	 * profile overview.
+	 */
+	public static final List<String> PROFILES_NOT_SHOWN = List.of("DefaultPersoGt.perso");
 	public static final String OVERLAY_PROFILES_FILES_ROOT_PATH = "profiles_overlays_root_path";
 	public static final String OVERLAY_PROFILES_FILES_PARENT_DIR = "profiles_overlays";
 	public static final String OVERLAY_PROFILE_FILE_SUFFIX = ".json";
@@ -78,6 +86,15 @@ public abstract class ProfileHelper
 	public static final String OVERLAY_PROFILES_PREF_OVERLAY_ALL = "overlay_all"; // default: true
 	public static final String OVERLAY_PROFILES_PREF_PRETTY_PRINT = "pretty_print"; // default: false
 
+	/**
+	 * @param fileName a profile file name, e.g. {@code Profile01.perso}
+	 * @return whether the profile may be shown in a list of profiles, see {@link #PROFILES_NOT_SHOWN}
+	 */
+	public static boolean isProfileShown(String fileName)
+	{
+		return fileName != null && !PROFILES_NOT_SHOWN.contains(fileName);
+	}
+
 	private static IniPreferenceStoreAccessor preferenceStoreAccessor = null;
 	private static Path rootPathPersoFiles = null;
 	private static Path rootPathProfileOverlays = null;
@@ -92,7 +109,10 @@ public abstract class ProfileHelper
 	public static synchronized IniPreferenceStoreAccessor getPreferenceStoreAccessorInstance()
 	{
 		if (getRootPathPersoFiles() == null) {
+			// The store lives next to the profiles. Without that path there is none to read, so the caller
+			// gets null (the @Nullable contract) instead of a NullPointerException from here.
 			BasicLogger.log("Personalization root path not set", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			return preferenceStoreAccessor;
 		}
 		if (preferenceStoreAccessor == null) {
 			preferenceStoreAccessor = new IniPreferenceStoreAccessor(Paths.get(getRootPathPersoFiles().getParent().toAbsolutePath().toString(), OVERLAY_PROFILES_PREFS_FILE));
@@ -395,8 +415,26 @@ public abstract class ProfileHelper
 	}
 
 
+	/** @return whether the overlay profiles are written pretty-printed, according to the preferences */
+	private static boolean isPrettyPrintConfigured()
+	{
+		String prettyPrintCfg = ProfileHelper.getPreferenceStoreAccessorInstance().get(ProfileHelper.OVERLAY_PROFILES_PREF_PRETTY_PRINT);
+		return prettyPrintCfg != null
+				&& ("true".equalsIgnoreCase(prettyPrintCfg.trim()) || "yes".equalsIgnoreCase(prettyPrintCfg.trim()));
+	}
+
 	// Overlay profile with old existing RI keys
 	private static String overlayProfileWithNewRIKeys(Personalization perso)
+	{
+		return overlayProfileWithNewRIKeys(perso, isPrettyPrintConfigured());
+	}
+
+	/**
+	 * @param perso       the personalization to map
+	 * @param prettyPrint whether the JSON is pretty-printed
+	 * @return the overlay profile of the personalization, with freshly created RI keys
+	 */
+	private static String overlayProfileWithNewRIKeys(Personalization perso, boolean prettyPrint)
 	{
 		MasterFile masterFile = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class).getMasterFile();
 
@@ -405,18 +443,26 @@ public abstract class ProfileHelper
 		updateKeyPairObject(masterFile, new OidIdentifier(new RiOid(Ri.id_RI_ECDH_SHA_256)), Boolean.TRUE, Integer.valueOf(OrderedKeyList.ID_RI_2_PSEUDONYM));
 
 		OverlayProfile overlayProfile = new ProfileMapper().mapPersoToOverlayProfile(perso);
-		boolean prettyPrint = false;
-		String prettyPrintCfg = ProfileHelper.getPreferenceStoreAccessorInstance().get(ProfileHelper.OVERLAY_PROFILES_PREF_PRETTY_PRINT);
-		if (prettyPrintCfg != null && ("true".equalsIgnoreCase(prettyPrintCfg.trim()) || "yes".equalsIgnoreCase(prettyPrintCfg.trim())))
-			prettyPrint = true;
 		return overlayProfile.serialize(prettyPrint);
 	}
 
 
 	public static void createMissingOverlayProfileFile(String persoFileAbsFilePath, String overlayFileAbsFilePath)
 	{
+		createMissingOverlayProfileFile(persoFileAbsFilePath, overlayFileAbsFilePath, isPrettyPrintConfigured());
+	}
+
+	/**
+	 * Writes the overlay profile of one personalization file.
+	 *
+	 * @param persoFileAbsFilePath   the personalization file to read
+	 * @param overlayFileAbsFilePath where the overlay profile is written
+	 * @param prettyPrint            whether the JSON is pretty-printed
+	 */
+	public static void createMissingOverlayProfileFile(String persoFileAbsFilePath, String overlayFileAbsFilePath, boolean prettyPrint)
+	{
 		Personalization perso = CommandParser.getPerso(persoFileAbsFilePath, true);
-		String jsonSerialized = overlayProfileWithNewRIKeys(perso);
+		String jsonSerialized = overlayProfileWithNewRIKeys(perso, prettyPrint);
 		try {
 			Files.write(Path.of(overlayFileAbsFilePath), jsonSerialized.getBytes(StandardCharsets.UTF_8));
 		}
@@ -480,19 +526,86 @@ public abstract class ProfileHelper
 			BasicLogger.logException(e.getMessage(), e, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		}
 
-		String rootPathOverlays = rootPathProfileOverlays.toAbsolutePath().toString();
-		log("Overlays Profiles root path is '" + rootPathOverlays + "'.", LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-		for (Path currentPath : allProfileFilePaths) {
+		log("Overlays Profiles root path is '" + rootPathProfileOverlays.toAbsolutePath() + "'.", LogLevel.DEBUG,
+				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+		createOverlayProfileFiles(allProfileFilePaths, ProfileHelper::getOverlayFilePath, isPrettyPrintConfigured());
+	}
+
+	/**
+	 * Creates the missing overlay profiles of a profile directory below the given overlays directory.
+	 * This variant takes both roots instead of using the configured ones, so a caller (or a test) can
+	 * work on its own directories without touching the shared configuration.
+	 *
+	 * @param rootPathProfiles the directory holding the {@code .perso} files
+	 * @param rootPathOverlays the directory the overlay profiles are written to, mirroring the profiles'
+	 *                         directory structure
+	 * @param prettyPrint      whether the JSON is pretty-printed
+	 * @throws IOException if the profile directory cannot be read
+	 */
+	public static void createAllMissingOverlayProfileFiles(Path rootPathProfiles, Path rootPathOverlays,
+			boolean prettyPrint) throws IOException
+	{
+		List<Path> allProfileFilePaths = new ArrayList<>();
+		ProfileHelper.getAllPathsRecursively(rootPathProfiles, allProfileFilePaths);
+		createOverlayProfileFiles(allProfileFilePaths, perso -> overlayPathIn(rootPathProfiles, rootPathOverlays, perso),
+				prettyPrint);
+	}
+
+	/**
+	 * @param rootPathProfiles the profiles root
+	 * @param rootPathOverlays the overlays root
+	 * @param persoFile        a profile file below the profiles root
+	 * @return where its overlay profile belongs: the same relative path below the overlays root, with the
+	 *         overlay file suffix
+	 */
+	private static String overlayPathIn(Path rootPathProfiles, Path rootPathOverlays, Path persoFile)
+	{
+		String fileName = persoFile.getFileName().toString();
+		String overlayName = fileName.substring(0, fileName.lastIndexOf(PERSO_FILE_SUFFIX)) + OVERLAY_PROFILE_FILE_SUFFIX;
+		Path relativeDirectory = rootPathProfiles.toAbsolutePath().relativize(persoFile.toAbsolutePath()).getParent();
+		Path target = rootPathOverlays.toAbsolutePath();
+		if (relativeDirectory != null) {
+			target = target.resolve(relativeDirectory);
+		}
+		return target.resolve(overlayName).toString();
+	}
+
+	/**
+	 * Writes the overlay profile of every given personalization file that has none yet. A file that
+	 * cannot be read is reported and skipped: one unusable profile must not stop the others, and above
+	 * all it must not prevent the application from starting. That happens with a foreign or outdated
+	 * {@code .perso}, or with one whose personalization class is missing from this build.
+	 *
+	 * @param persoFilePaths the personalization files to process
+	 * @param overlayPathOf  where the overlay profile of a personalization file belongs
+	 * @param prettyPrint    whether the JSON is pretty-printed
+	 */
+	private static void createOverlayProfileFiles(List<Path> persoFilePaths,
+			java.util.function.Function<Path, String> overlayPathOf, boolean prettyPrint)
+	{
+		for (Path currentPath : persoFilePaths) {
 			String currentAbsFilePath = currentPath.toAbsolutePath().toString();
-			String currentAbsFilePathOverlay = ProfileHelper.getOverlayFilePath(currentPath);
-			if (!Files.exists(Path.of(currentAbsFilePathOverlay))) {
-				log("Overlay Profile file '" + currentAbsFilePathOverlay + "' does not exist and will be created.", LogLevel.INFO,
+			String currentAbsFilePathOverlay = overlayPathOf.apply(currentPath);
+			if (Files.exists(Path.of(currentAbsFilePathOverlay))) {
+				log("Overlay Profile file '" + currentAbsFilePathOverlay + "' already exists.", LogLevel.DEBUG,
 						new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-				ProfileHelper.createMissingOverlayProfileFile(currentAbsFilePath, currentAbsFilePathOverlay);
-				log("Overlay Profile file '" + currentAbsFilePathOverlay + "' created successfully.", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+				continue;
 			}
-			else {
-				log("Overlay Profile file '" + currentAbsFilePathOverlay + "' already exists.", LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			log("Overlay Profile file '" + currentAbsFilePathOverlay + "' does not exist and will be created.",
+					LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			try {
+				Path overlayDirectory = Path.of(currentAbsFilePathOverlay).getParent();
+				if (overlayDirectory != null) {
+					Files.createDirectories(overlayDirectory);
+				}
+				ProfileHelper.createMissingOverlayProfileFile(currentAbsFilePath, currentAbsFilePathOverlay, prettyPrint);
+				log("Overlay Profile file '" + currentAbsFilePathOverlay + "' created successfully.", LogLevel.INFO,
+						new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			}
+			catch (IOException | RuntimeException e) {
+				BasicLogger.logException("Profile file '" + currentAbsFilePath
+						+ "' could not be read and is skipped. No Overlay Profile was created for it", e,
+						LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 			}
 		}
 	}
@@ -501,6 +614,10 @@ public abstract class ProfileHelper
 	@Nullable
 	public static String getOverlayProfileFilePathForPerso(Personalization perso)
 	{
+		if (rootPathProfileOverlays == null) {
+			// Without a configured overlays root there is nothing to look for.
+			return null;
+		}
 		String overlayProfileFilePath = null;
 		List<Path> allOverlayProfileFilePaths = new ArrayList<>();
 		try {
@@ -530,6 +647,14 @@ public abstract class ProfileHelper
 	public static void handleOverlayProfile(Personalization perso)
 	{
 		IniPreferenceStoreAccessor preferenceStoreAccessor = ProfileHelper.getPreferenceStoreAccessorInstance();
+		if (preferenceStoreAccessor == null) {
+			// No personalization root path configured (yet): there is no overlay store to read, so the
+			// profile is used as it is instead of failing.
+			BasicLogger.log("No Profiles Overlays store configured. Profile '" + perso.getClass().getSimpleName()
+					+ "' will NOT be overlaid.", LogLevel.DEBUG,
+					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			return;
+		}
 		String createMissing = preferenceStoreAccessor.get(OVERLAY_PROFILES_PREF_CREATE_MISSING_PROFILES_OVERLAYS);
 		if (createMissing != null && ("false".equalsIgnoreCase(createMissing.trim()) || "no".equalsIgnoreCase(createMissing.trim()))) {
 			BasicLogger.log("Creating of Profiles Overlays is disabled. Profile '" + perso.getClass().getSimpleName() + "' will NOT be overlaid.", LogLevel.INFO,
