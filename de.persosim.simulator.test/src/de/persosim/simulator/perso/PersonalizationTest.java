@@ -61,8 +61,11 @@ public abstract class PersonalizationTest extends PersoSimTestCase {
 	 * @throws Exception
 	 */
 	protected void marshalFile(String xmlFile) throws Exception {
-		FileWriter file = new FileWriter(xmlFile);
-		PersonalizationFactory.marshal(getPerso(), file);
+		// try-with-resources: an open writer may not have flushed its last buffer when the comparison reads the
+		// file again, which made the artifact tests fail sporadically with a difference at a 64 KiB boundary.
+		try (FileWriter file = new FileWriter(xmlFile)) {
+			PersonalizationFactory.marshal(getPerso(), file);
+		}
 	}
 
 	/**

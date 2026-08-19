@@ -13,6 +13,8 @@ import org.osgi.framework.InvalidSyntaxException;
 import org.osgi.framework.ServiceRegistration;
 
 import de.persosim.simulator.control.soap.service.PersoSimRemoteControlImpl;
+import de.persosim.simulator.log.ConsoleErrorLogger;
+import de.persosim.simulator.log.LinkedListLogListener;
 import de.persosim.simulator.log.PersoSimLogTags;
 import de.persosim.simulator.preferences.EclipsePreferenceAccessor;
 import de.persosim.simulator.preferences.PersoSimPreferenceManager;
@@ -29,9 +31,14 @@ public class Activator implements BundleActivator
 	@Override
 	public void start(BundleContext context) throws Exception
 	{
-		BasicLogger.log("START Activator Simulator", LogLevel.TRACE, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
-
+		ConsoleErrorLogger.install(); // problems while starting up have to reach the console, not only the log window
+		// The two log sinks before the first message: first the preference accessor, so the log window's level/tag
+		// filter is the configured one right away, then its cache, which keeps everything logged from here on for
+		// the log window. The RCP's activator runs much later, so these messages would otherwise be lost.
 		PersoSimPreferenceManager.setPreferenceAccessorIfNotAvailable(new EclipsePreferenceAccessor());
+		LinkedListLogListener.installShared();
+
+		BasicLogger.log("START Activator Simulator", LogLevel.TRACE, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
 
 		Activator.context = context;
 		plugin = this;

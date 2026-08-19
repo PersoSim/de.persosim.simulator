@@ -22,6 +22,12 @@ import de.persosim.simulator.preferences.PreferenceConstants;
  */
 public class LinkedListLogListener extends AbstractLogListener
 {
+	/** Number of entries the shared instance caches, i.e. the capacity of the log window. */
+	public static final int MAX_CACHED_ENTRIES = 100000;
+
+	/** The instance the log window shows, registered by {@link #installShared()}. */
+	private static LinkedListLogListener shared;
+
 	private LinkedList<PersoSimLogEntry> list = new LinkedList<>();
 	private int maxLines;
 	private boolean haveToRefresh;
@@ -31,6 +37,39 @@ public class LinkedListLogListener extends AbstractLogListener
 		this.maxLines = maxLines;
 		setRefreshState(true);
 		updateConfig();
+	}
+
+	/**
+	 * Creates the instance the log window shows and registers it with the {@link BasicLogger}, unless that has
+	 * already happened. Every bundle that starts before the UI calls this, so a message logged during startup is
+	 * cached when the window is opened later. Otherwise everything logged before the RCP's activator ran (the
+	 * simulator and socket-adapter activators, an occupied port, …) would be lost for the window. Call it
+	 * after the preference accessor is set, so the level/tag filter is the configured one right away.
+	 *
+	 * @return the shared listener, never {@code null}
+	 */
+	public static synchronized LinkedListLogListener installShared()
+	{
+		if (shared == null) {
+			shared = new LinkedListLogListener(MAX_CACHED_ENTRIES);
+			BasicLogger.addLogListener(shared);
+		}
+		return shared;
+	}
+
+	/** @return the shared listener, installing it if that has not happened yet */
+	public static synchronized LinkedListLogListener getShared()
+	{
+		return installShared();
+	}
+
+	/** Removes the shared listener again (for tests, while the application keeps it for its whole lifetime). */
+	public static synchronized void uninstallShared()
+	{
+		if (shared != null) {
+			BasicLogger.removeLogListener(shared);
+			shared = null;
+		}
 	}
 
 	public void updateConfig()
