@@ -359,6 +359,16 @@ public class PinProtocol implements Protocol, Iso7816, Tr03110, TlvConstants, Ap
 			}
 		}
 
+		/*
+		 * Unblocking uses up the PUK, so its own reset retry counter is consumed as well. The Credential
+		 * Status of the running simulation shows this counter. Profiles that build the PUK without one (most
+		 * of them) are unaffected.
+		 */
+		if (!decrementPukResetRetryCounter()) {
+			/* there is nothing more to be done here */
+			return;
+		}
+
 		log("old " + passwordName + " retry counter is: " + pinObject.getRetryCounterCurrentValue(), LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 
 		try {
@@ -389,6 +399,33 @@ public class PinProtocol implements Protocol, Iso7816, Tr03110, TlvConstants, Ap
 		this.processingData.updateResponseAPDU(this, passwordName + " successfully unblocked", resp);
 
 		log("processed COMMAND_UNBLOCK_PASSWORD", LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
+	}
+
+	/**
+	 * Consumes one use of the PUK, i.e. decrements the reset retry counter of the PUK object if it has
+	 * one. An exhausted counter means the PUK cannot be used again. The command is then answered with
+	 * {@link #SW_6900_COMMAND_NOT_ALLOWED}, as for the addressed password's own counter.
+	 *
+	 * @return whether processing may continue
+	 */
+	private boolean decrementPukResetRetryCounter()
+	{
+		CardObject pukObject = CardObjectUtils.findObject(cardState.getMasterFile(),
+				new AuthObjectIdentifier(Tr03110.ID_PUK));
+		if (!(pukObject instanceof ChangeablePasswordAuthObject puk) || !puk.isResetRetryCounterAvailable()) {
+			return true;
+		}
+		try {
+			puk.decrementResetRetryCounter();
+		}
+		catch (IllegalStateException e) {
+			ResponseApdu resp = new ResponseApdu(SW_6900_COMMAND_NOT_ALLOWED);
+			this.processingData.updateResponseAPDU(this, "PUK is used up: " + e.getMessage(), resp);
+			return false;
+		}
+		log("new PUK reset retry counter is: " + puk.getResetRetryCounterCurrentValue(), LogLevel.DEBUG,
+				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
+		return true;
 	}
 
 	private void processCommandVerifyPassword()

@@ -2,6 +2,7 @@ package de.persosim.simulator.protocols.pin;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -11,6 +12,7 @@ import org.junit.Test;
 
 import de.persosim.simulator.apdu.CommandApduFactory;
 import de.persosim.simulator.cardobjects.AuthObjectIdentifier;
+import de.persosim.simulator.cardobjects.ChangeablePasswordAuthObject;
 import de.persosim.simulator.cardobjects.Iso7816LifeCycleState;
 import de.persosim.simulator.cardobjects.MasterFile;
 import de.persosim.simulator.exception.AccessDeniedException;
@@ -29,6 +31,7 @@ import de.persosim.simulator.protocols.ta.TerminalType;
 import de.persosim.simulator.seccondition.OrSecCondition;
 import de.persosim.simulator.seccondition.PaceWithPasswordRunningSecurityCondition;
 import de.persosim.simulator.seccondition.PaceWithPasswordSecurityCondition;
+import de.persosim.simulator.seccondition.SecCondition;
 import de.persosim.simulator.seccondition.TaSecurityCondition;
 import de.persosim.simulator.secstatus.AuthorizationStore;
 import de.persosim.simulator.secstatus.EffectiveAuthorizationMechanism;
@@ -41,11 +44,16 @@ import de.persosim.simulator.utils.BitField;
 import de.persosim.simulator.utils.HexString;
 
 public class PinProtocolTest extends PersoSimTestCase implements Tr03110 {
+	/** Initial value of the PUK's reset retry counter, as the profiles that ship one use it. */
+	private static final int PUK_USES = 10;
+
 	TestCardStateAccessor testCardStateAccessor;
 	MasterFile mf;
 	SecStatus secStatus;
 
 	TestAuthObject pinObject;
+	/** The PUK with its own reset retry counter, i.e. how often it may still be used. */
+	ChangeablePasswordAuthObject pukObject;
 	PinProtocol protocol;
 
 	TerminalAuthenticationMechanism taMechanismIs;
@@ -63,14 +71,16 @@ public class PinProtocolTest extends PersoSimTestCase implements Tr03110 {
 		TaSecurityCondition pinManagementCondition = new TaSecurityCondition(TerminalType.AT,
 				new RelativeAuthorization(CertificateRole.TERMINAL, new BitField(38).flipBit(5)));
 
-		pinObject = new TestAuthObject(new AuthObjectIdentifier(ID_PIN), "111111".getBytes(), "PIN", 6, 6, 3,
-				pinManagementCondition,
-				new OrSecCondition(new PaceWithPasswordSecurityCondition("PIN"),
-						new PaceWithPasswordSecurityCondition("PUK")),
-				new PaceWithPasswordSecurityCondition("PUK"), new PaceWithPasswordRunningSecurityCondition("PIN"), 10);
+		pinObject = createPinObject(pinManagementCondition);
 		mf.addChild(pinObject);
 		pinObject.setSecStatus(secStatus);
 		pinObject.updateLifeCycleState(Iso7816LifeCycleState.OPERATIONAL_ACTIVATED);
+
+		// A PUK as the character-set profiles ship it: with a reset retry counter of its own.
+		pukObject = new ChangeablePasswordAuthObject(new AuthObjectIdentifier(ID_PUK), "9876543210".getBytes(), "PUK",
+				10, 10, SecCondition.DENIED, SecCondition.DENIED, PUK_USES);
+		mf.addChild(pukObject);
+		pukObject.setSecStatus(secStatus);
 
 		taMechanismIs = new TerminalAuthenticationMechanism(new byte[] { 1, 2, 3 }, TerminalType.IS, new ArrayList<>(),
 				new byte[] { 1, 2, 3 }, new byte[] { 1, 2, 3 }, "test", null);
@@ -82,6 +92,15 @@ public class PinProtocolTest extends PersoSimTestCase implements Tr03110 {
 		AuthorizationStore authStore = new AuthorizationStore(authorizations);
 		authMechanismAtPinMgmt = new EffectiveAuthorizationMechanism(authStore);
 
+	}
+
+	/** @return a PIN object as {@link #setUp()} builds it, a fresh one per MasterFile it is added to */
+	private static TestAuthObject createPinObject(TaSecurityCondition pinManagementCondition) {
+		return new TestAuthObject(new AuthObjectIdentifier(ID_PIN), "111111".getBytes(), "PIN", 6, 6, 3,
+				pinManagementCondition,
+				new OrSecCondition(new PaceWithPasswordSecurityCondition("PIN"),
+						new PaceWithPasswordSecurityCondition("PUK")),
+				new PaceWithPasswordSecurityCondition("PUK"), new PaceWithPasswordRunningSecurityCondition("PIN"), 10);
 	}
 
 	/**
@@ -390,4 +409,74 @@ public class PinProtocolTest extends PersoSimTestCase implements Tr03110 {
 		pinObject.setResetRetryCounterCurrentValue(10);
 	}
 
+
+	/**
+	 * Unblocking uses up the PUK, so its own reset retry counter goes down with it. The Credential Status
+	 * of the running simulation shows this counter.
+	 */
+	@Test
+	public void testUnblockPasswordConsumesOnePukUse() {
+		pinObject.setRetryCounterCurrentValue(0);
+		secStatus.updateMechanisms(new SecStatusMechanismUpdatePropagation(SecContext.APPLICATION, taMechanismAt));
+		secStatus.updateMechanisms(
+				new SecStatusMechanismUpdatePropagation(SecContext.APPLICATION, authMechanismAtPinMgmt));
+		ProcessingData processingData = new ProcessingData();
+		processingData.updateCommandApdu(this, "unblock PIN APDU",
+				CommandApduFactory.createCommandApdu(HexString.toByteArray("002C0303")));
+
+		protocol.process(processingData);
+
+		assertEquals("Statusword", SW_9000_NO_ERROR, processingData.getResponseApdu().getStatusWord());
+		assertEquals("PUK reset retry counter", PUK_USES - 1, pukObject.getResetRetryCounterCurrentValue());
+		assertEquals("RetryCounterValue", 3, pinObject.getRetryCounterCurrentValue());
+	}
+
+	/** A used-up PUK cannot unblock: the command is refused and the PIN stays blocked. */
+	@Test
+	public void testUnblockPasswordWithAUsedUpPuk() {
+		pinObject.setRetryCounterCurrentValue(0);
+		pukObject.setResetRetryCounterCurrentValue(0);
+		secStatus.updateMechanisms(new SecStatusMechanismUpdatePropagation(SecContext.APPLICATION, taMechanismAt));
+		secStatus.updateMechanisms(
+				new SecStatusMechanismUpdatePropagation(SecContext.APPLICATION, authMechanismAtPinMgmt));
+		ProcessingData processingData = new ProcessingData();
+		processingData.updateCommandApdu(this, "unblock PIN APDU",
+				CommandApduFactory.createCommandApdu(HexString.toByteArray("002C0303")));
+
+		protocol.process(processingData);
+
+		assertEquals("Statusword", SW_6900_COMMAND_NOT_ALLOWED, processingData.getResponseApdu().getStatusWord());
+		assertEquals("PUK reset retry counter", 0, pukObject.getResetRetryCounterCurrentValue());
+		assertEquals("the PIN was unblocked anyway", 0, pinObject.getRetryCounterCurrentValue());
+	}
+
+	/** A PUK without a reset retry counter (as most profiles build it) is not touched at all. */
+	@Test
+	public void testUnblockPasswordWithoutAPukCounter() throws Exception {
+		// A tree of its own: the objects of setUp() already carry a security status and cannot be re-parented.
+		mf = new MasterFile();
+		testCardStateAccessor.setMf(mf);
+		TestAuthObject pin = createPinObject(new TaSecurityCondition(TerminalType.AT,
+				new RelativeAuthorization(CertificateRole.TERMINAL, new BitField(38).flipBit(5))));
+		mf.addChild(pin);
+		pin.setSecStatus(secStatus);
+		pin.updateLifeCycleState(Iso7816LifeCycleState.OPERATIONAL_ACTIVATED);
+		ChangeablePasswordAuthObject pukWithoutCounter = new ChangeablePasswordAuthObject(
+				new AuthObjectIdentifier(ID_PUK), "9876543210".getBytes(), "PUK", 10, 10, SecCondition.DENIED,
+				SecCondition.DENIED);
+		mf.addChild(pukWithoutCounter);
+		pin.setRetryCounterCurrentValue(0);
+		secStatus.updateMechanisms(new SecStatusMechanismUpdatePropagation(SecContext.APPLICATION, taMechanismAt));
+		secStatus.updateMechanisms(
+				new SecStatusMechanismUpdatePropagation(SecContext.APPLICATION, authMechanismAtPinMgmt));
+		ProcessingData processingData = new ProcessingData();
+		processingData.updateCommandApdu(this, "unblock PIN APDU",
+				CommandApduFactory.createCommandApdu(HexString.toByteArray("002C0303")));
+
+		protocol.process(processingData);
+
+		assertEquals("Statusword", SW_9000_NO_ERROR, processingData.getResponseApdu().getStatusWord());
+		assertFalse("the PUK must not get a counter", pukWithoutCounter.isResetRetryCounterAvailable());
+		assertEquals("RetryCounterValue", 3, pin.getRetryCounterCurrentValue());
+	}
 }

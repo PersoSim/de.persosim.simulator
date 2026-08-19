@@ -7,6 +7,9 @@ import de.persosim.simulator.crypto.CryptoUtil;
 import de.persosim.simulator.utils.HexString;
 
 public class ProfileSpecial01 extends AbstractProfile {
+
+	/** Initial value of the PUK's own reset retry counter. */
+	private static final int PUK_RESET_RETRY_COUNTER = 10;
 	
 	@Override
 	public void setPersoDataContainer() {
@@ -104,4 +107,13 @@ public class ProfileSpecial01 extends AbstractProfile {
 		persoDataContainer.addRiKeyPair(riKeyPair2, 2, true);
 	}
 
+
+	/**
+	 * This profile ships a PUK with a reset retry counter, so the "Reset Counter" of the Credentials view shows a
+	 * value. Otherwise it stays empty.
+	 */
+	@Override
+	protected int getPukResetRetryCounter() {
+		return PUK_RESET_RETRY_COUNTER;
+	}
 }

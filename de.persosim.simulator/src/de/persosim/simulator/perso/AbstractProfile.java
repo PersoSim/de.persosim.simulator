@@ -204,8 +204,19 @@ public abstract class AbstractProfile extends DefaultPersoTestPki {
 
 		ChangeablePasswordAuthObject puk = new ChangeablePasswordAuthObject(
 				new AuthObjectIdentifier(ID_PUK), "9876543210".getBytes(StandardCharsets.UTF_8),
-				"PUK", 10, 10, SecCondition.DENIED, SecCondition.DENIED);
+				"PUK", 10, 10, SecCondition.DENIED, SecCondition.DENIED, getPukResetRetryCounter());
 		mf.addChild(puk);
+	}
+
+	/**
+	 * The PUK's own reset retry counter, i.e. how often the PUK itself may still be used. Most profiles
+	 * build the PUK without one (the "Reset Counter" of the Credentials view stays empty then). A profile
+	 * that wants to show the counter overrides this with a value {@code >= 0}.
+	 *
+	 * @return the counter's initial value, or {@code -1} for a PUK without a reset retry counter
+	 */
+	protected int getPukResetRetryCounter() {
+		return -1;
 	}
 
 	@Override

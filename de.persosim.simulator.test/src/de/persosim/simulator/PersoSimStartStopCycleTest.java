@@ -14,12 +14,17 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import de.persosim.simulator.cardobjects.AuthObjectIdentifier;
+import de.persosim.simulator.cardobjects.CardObjectUtils;
+import de.persosim.simulator.cardobjects.ChangeablePasswordAuthObject;
 import de.persosim.simulator.cardobjects.MasterFile;
+import de.persosim.simulator.cardobjects.PasswordAuthObjectWithRetryCounter;
 import de.persosim.simulator.exception.AccessDeniedException;
 import de.persosim.simulator.exception.ProcessingException;
 import de.persosim.simulator.perso.Personalization;
 import de.persosim.simulator.perso.PersonalizationFactory;
 import de.persosim.simulator.perso.Profile01;
+import de.persosim.simulator.perso.Profile12;
 import de.persosim.simulator.perso.export.ProfileHelper;
 import de.persosim.simulator.platform.PersonalizationHelper;
 import de.persosim.simulator.protocols.Tr03110;
@@ -40,6 +45,8 @@ public class PersoSimStartStopCycleTest extends PersoSimTestCase {
 	private static final String SW_NO_ERROR = "9000";
 	/** A PIN as the user would type it into the Credentials section before starting the simulation. */
 	private static final String EDITED_PIN = "654321";
+	/** The PUK reset counter the character-set profiles ship. */
+	private static final int PUK_USES = 10;
 
 	private PersoSim persoSim;
 
@@ -123,6 +130,55 @@ public class PersoSimStartStopCycleTest extends PersoSimTestCase {
 		}
 		// The wizard's own instance keeps the edit, so the next start uses it again.
 		assertEquals(EDITED_PIN, PersonalizationHelper.getPasswordFromMasterFile(shown, Tr03110.ID_PIN));
+	}
+
+	/**
+	 * The Simulation page's Credential Status reads the PUK's reset counter of the running card:
+	 * it starts at the profile's value and every read reports the card's current state, so a decrement
+	 * (caused by unblocking the PIN) is visible without reloading anything.
+	 */
+	@Test
+	public void testPukResetCounterOfTheRunningCardIsReadable() throws AccessDeniedException {
+		assertTrue(persoSim.loadPersonalization(new Profile12()));
+
+		MasterFile live = persoSim.getMasterFile();
+		assertNotNull("no MasterFile of the running card", live);
+		assertEquals("the profile's initial PUK reset counter", Integer.valueOf(PUK_USES),
+				ProfileHelper.getResetRetryCounterFromMasterFile(live, null, Tr03110.ID_PUK));
+
+		((ChangeablePasswordAuthObject) CardObjectUtils.findObject(live,
+				new AuthObjectIdentifier(Tr03110.ID_PUK))).decrementResetRetryCounter();
+
+		assertEquals("the decremented counter of the running card", Integer.valueOf(PUK_USES - 1),
+				ProfileHelper.getResetRetryCounterFromMasterFile(persoSim.getMasterFile(), null, Tr03110.ID_PUK));
+	}
+
+	/**
+	 * The Retrieved Data view relies on this: a running simulation never changes the profile the wizard
+	 * holds. The card is a copy, so its counters move while the profile's stay at their initial values. The
+	 * Retrieved Data therefore keeps showing the profile, the Credential Status the live card.
+	 */
+	@Test
+	public void testTheSimulationDoesNotChangeTheProfilesValues() throws AccessDeniedException {
+		Personalization shown = new Profile12();
+		assertTrue(persoSim.loadPersonalization(copyForSimulator(shown)));
+		MasterFile live = persoSim.getMasterFile();
+
+		// What the card does during a simulation: a wrong PIN and an unblock consume the counters.
+		((PasswordAuthObjectWithRetryCounter) CardObjectUtils.findObject(live,
+				new AuthObjectIdentifier(Tr03110.ID_PIN))).decrementRetryCounter();
+		((ChangeablePasswordAuthObject) CardObjectUtils.findObject(live,
+				new AuthObjectIdentifier(Tr03110.ID_PUK))).decrementResetRetryCounter();
+
+		assertEquals("the card's PIN retry counter", Integer.valueOf(2),
+				ProfileHelper.getPinRetryCounterFromMasterFile(live, null));
+		assertEquals("the card's PUK reset counter", Integer.valueOf(PUK_USES - 1),
+				ProfileHelper.getResetRetryCounterFromMasterFile(live, null, Tr03110.ID_PUK));
+		// The profile the Retrieved Data shows is untouched.
+		assertEquals("the profile's PIN retry counter", Integer.valueOf(3),
+				PersonalizationHelper.getRetryCounterFromMasterFile(shown, Tr03110.ID_PIN));
+		assertEquals("the profile's PUK reset counter", Integer.valueOf(PUK_USES),
+				PersonalizationHelper.getDefaultRetryCounterFromMasterFile(shown, Tr03110.ID_PUK));
 	}
 
 	/** After stopping there is no card: no MasterFile for the status view, no answered APDU. */
