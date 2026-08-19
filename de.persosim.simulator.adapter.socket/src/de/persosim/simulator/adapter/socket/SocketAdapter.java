@@ -2,6 +2,7 @@ package de.persosim.simulator.adapter.socket;
 
 
 import java.io.IOException;
+import java.net.BindException;
 import java.net.ServerSocket;
 import java.net.Socket;
 
@@ -144,7 +145,10 @@ public class SocketAdapter implements Runnable
 			serverSocket = new ServerSocket(port);
 		}
 		catch (IOException e) {
-			CommandParser.showExceptionToUser(e);
+			// Name the port and, for the usual cause, what occupies it. A bare stack trace on the console says nothing
+			// about the problem. The adapter then does not run, but the application does.
+			BasicLogger.logException(portUnavailableMessage(e), e, LogLevel.ERROR,
+					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
 			return; // without an open ServerSocket this method is done
 		}
 
@@ -164,6 +168,20 @@ public class SocketAdapter implements Runnable
 			}
 		}
 
+	}
+
+	/**
+	 * @param cause why the server socket could not be opened
+	 * @return the message describing the failure, naming the port and, for an occupied one, the usual cause in practice
+	 *         (a second PersoSim instance holding it)
+	 */
+	private String portUnavailableMessage(IOException cause) {
+		if (cause instanceof BindException) {
+			return "Port " + port + " is already in use, the socket interface is not available."
+					+ " Another PersoSim instance (or another program) is holding that port -"
+					+ " close it and start the PersoSim again.";
+		}
+		return "The socket interface on port " + port + " could not be opened.";
 	}
 
 	/**
