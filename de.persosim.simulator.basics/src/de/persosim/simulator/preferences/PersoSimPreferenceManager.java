@@ -29,6 +29,12 @@ public class PersoSimPreferenceManager
 
 	public static void storePreference(String key, String value, boolean doLogging)
 	{
+		if (preferenceAccessor == null) {
+			// No store available (e.g. outside the running application): there is nowhere to write to.
+			BasicLogger.log("No preference accessor available, '" + key + "' is not stored", LogLevel.WARN,
+					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
+			return;
+		}
 		preferenceAccessor.set(key, value);
 		if (doLogging) {
 			BasicLogger.log("Stored in preferences: '" + key + "' : '" + value + "'", LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
@@ -52,8 +58,11 @@ public class PersoSimPreferenceManager
 
 	public static String getPreference(String key, String defaultValue, boolean doLogging)
 	{
-		if (preferenceAccessor.get(key) != null) {
-			String value = preferenceAccessor.get(key);
+		// Without an installed accessor (the JVM's first one wins, and there may be none at all, e.g. in a plain
+		// JUnit run or a bundle used outside the application), everything falls back to the given default.
+		String stored = preferenceAccessor == null ? null : preferenceAccessor.get(key);
+		if (stored != null) {
+			String value = stored;
 			if (doLogging) {
 				BasicLogger.log("Loaded from preferences: '" + key + "' : '" + value + "'", LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
 			}
