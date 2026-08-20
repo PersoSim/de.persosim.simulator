@@ -3,6 +3,8 @@ package de.persosim.simulator.ui.parts;
 import java.util.List;
 import java.util.StringJoiner;
 
+import de.persosim.driver.connector.ui.theme.ThemeApplier;
+
 import org.eclipse.jface.dialogs.Dialog;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.layout.GridData;
@@ -30,6 +32,16 @@ public class LogLevelDialog extends Dialog
 	{
 		super(parentShell);
 		allTags = PersoSimLogTags.getAllTags();
+	}
+
+	@Override
+	protected Control createContents(Composite parent)
+	{
+		Control contents = super.createContents(parent);
+		// The stylesheet, applied by us: the CSS engine does not style a JFace dialog, so this one would stay
+		// light in the dark scheme.
+		ThemeApplier.applyDeferred(getShell());
+		return contents;
 	}
 
 	@Override

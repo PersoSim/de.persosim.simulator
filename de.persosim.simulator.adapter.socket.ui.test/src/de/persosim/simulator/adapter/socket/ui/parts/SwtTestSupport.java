@@ -16,6 +16,8 @@ import org.junit.AfterClass;
 import org.junit.Assume;
 import org.junit.BeforeClass;
 
+import de.persosim.driver.connector.ui.theme.ThemeColors;
+
 /**
  * Base for tests of the technology configuration panels: provides the display, skips the class when
  * none can be created (so a headless build stays green) and reads back what a panel shows.
@@ -86,9 +88,10 @@ public abstract class SwtTestSupport {
 			if (label.getText().isEmpty() || !(label.getLayoutData() instanceof GridData gd) || gd.exclude) {
 				continue;
 			}
-			if (label.getForeground().equals(display.getSystemColor(SWT.COLOR_RED))) {
+			// The colours come from the stylesheet now (ThemeColors), not from SWT's system colours.
+			if (label.getForeground().equals(ThemeColors.color(display, ThemeColors.Key.MESSAGE_ERROR))) {
 				rows.add("RED " + label.getText());
-			} else if (label.getForeground().equals(display.getSystemColor(SWT.COLOR_DARK_GREEN))) {
+			} else if (label.getForeground().equals(ThemeColors.color(display, ThemeColors.Key.LOG_INFO))) {
 				rows.add("GREEN " + label.getText());
 			}
 		}

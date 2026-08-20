@@ -31,6 +31,9 @@ Export-Package:
  de.persosim.simulator.ui,
  de.persosim.simulator.ui.parts,
  de.persosim.simulator.ui.utils
-Import-Package: de.persosim.driver.connector.service
+Import-Package: 
+ de.persosim.driver.connector.service,
+ de.persosim.driver.connector.ui.dialogs,
+ de.persosim.driver.connector.ui.theme
 Bundle-Vendor: secunet Security Networks AG
 Automatic-Module-Name: de.persosim.simulator.ui

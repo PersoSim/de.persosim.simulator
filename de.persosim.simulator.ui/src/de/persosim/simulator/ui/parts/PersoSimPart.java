@@ -32,6 +32,7 @@ import org.eclipse.swt.events.SelectionAdapter;
 import org.eclipse.swt.events.SelectionEvent;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Font;
+import org.eclipse.swt.graphics.FontData;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
@@ -49,6 +50,8 @@ import org.eclipse.swt.widgets.TableItem;
 import org.globaltester.logging.BasicLogger;
 
 import de.persosim.simulator.log.LinkedListLogListener;
+import de.persosim.driver.connector.ui.theme.ThemedMessageDialog;
+import de.persosim.driver.connector.ui.theme.ThemeColors;
 import de.persosim.simulator.log.PersoSimLogEntry;
 import de.persosim.simulator.log.PersoSimLogFormatter;
 import de.persosim.simulator.ui.handlers.SelectPersoFromFileHandler;
@@ -122,8 +125,11 @@ public class PersoSimPart
 		table = logTableViewer.getTable();
 		table.setHeaderVisible(true);
 		table.setLinesVisible(true);
-		table.setHeaderBackground(loggingArea.getBackground());
-		table.setBackground(loggingArea.getBackground());
+		// Out of the stylesheet, not out of whatever colour the surrounding composite happens to carry at
+		// this moment: the log window is built before the theme reaches it.
+		table.setBackground(ThemeColors.color(table.getDisplay(), ThemeColors.Key.PANEL));
+		table.setHeaderBackground(ThemeColors.color(table.getDisplay(), ThemeColors.Key.PANEL));
+		table.setHeaderForeground(ThemeColors.color(table.getDisplay(), ThemeColors.Key.TEXT));
 		table.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
 
 		createColumns();
@@ -182,15 +188,35 @@ public class PersoSimPart
 	{
 		Label label = new Label(table, SWT.NONE);
 		if (defaultFont == null || defaultFont.isDisposed()) {
-			FontDescriptor fontDescriptorDefault = FontDescriptor.createFrom(label.getFont()).setStyle(PersoSimLogEntry.DEFAULT_FONT_STYLE);
-			defaultFont = fontDescriptorDefault.createFont(table.getDisplay());
+			defaultFont = ownFont(label.getFont(), PersoSimLogEntry.DEFAULT_FONT_STYLE);
 			loggingArea.addDisposeListener(e -> defaultFont.dispose());
 		}
 		if (boldFont == null || boldFont.isDisposed()) {
-			FontDescriptor fontDescriptorBold = FontDescriptor.createFrom(label.getFont()).setStyle(SWT.BOLD);
-			boldFont = fontDescriptorBold.createFont(table.getDisplay());
+			boldFont = ownFont(label.getFont(), SWT.BOLD);
 			loggingArea.addDisposeListener(e -> boldFont.dispose());
 		}
+	}
+
+	/**
+	 * A font of this part's own in the given style, built from the base font's data.
+	 * <p>
+	 * {@code FontDescriptor.createFrom(font).setStyle(style).createFont(device)} may return the very font it
+	 * was created from: JFace returns the original when the data did not change, which is the case for the
+	 * default style {@code SWT.NORMAL}. Disposing that font when the log window closes would free the
+	 * application's shared typeface. Every widget still using it would then hold a disposed font, and the
+	 * CSS engine fails with "Graphic is disposed" on the next colour-scheme change.
+	 *
+	 * @param base  the font to take family and height from
+	 * @param style the style the new font gets
+	 * @return a new font, owned by this part
+	 */
+	private static Font ownFont(Font base, int style)
+	{
+		FontData[] fontData = base.getFontData();
+		for (FontData data : fontData) {
+			data.setStyle(style);
+		}
+		return new Font(base.getDevice(), fontData);
 	}
 
 	private void addEntrySelectionChangeListener()
@@ -281,12 +307,44 @@ public class PersoSimPart
 		}
 	}
 
+	/**
+	 * The colour a log entry is written in. The entry only has an SWT system-colour id
+	 * ({@code PersoSimLogEntry} is free of SWT), and those ids are chosen for a light background. On a dark
+	 * one black text would be unreadable. The id therefore only selects which colour is meant. The value
+	 * comes from the application's stylesheet ({@code ThemeColors.Key.LOG_*}), where every colour of the
+	 * interface is defined.
+	 *
+	 * @param display the display the colour comes from
+	 * @param colorId the entry's colour id
+	 * @return the colour to write the entry in, never {@code null}
+	 */
+	private static Color logColor(Display display, int colorId)
+	{
+		ThemeColors.Key key;
+		switch (colorId) {
+		case SWT.COLOR_DARK_GREEN:
+			key = ThemeColors.Key.LOG_INFO;
+			break;
+		case SWT.COLOR_DARK_YELLOW:
+			key = ThemeColors.Key.LOG_WARN;
+			break;
+		case SWT.COLOR_RED:
+			key = ThemeColors.Key.LOG_ERROR;
+			break;
+		default:
+			key = ThemeColors.Key.LOG_DEFAULT;
+			break;
+		}
+		return ThemeColors.color(display, key);
+	}
+
 	private void addDynamicTooltip()
 	{
 		DefaultToolTip toolTip = new DefaultToolTip(table, org.eclipse.jface.window.ToolTip.RECREATE, false);
 		toolTip.setShift(new Point(10, 10));
 		toolTip.setHideOnMouseDown(false);
-		toolTip.setBackgroundColor(table.getDisplay().getSystemColor(SWT.COLOR_WHITE));
+		// The tooltip sits on the panel colour like everything else, and its text follows the entry's level.
+		toolTip.setBackgroundColor(ThemeColors.color(table.getDisplay(), ThemeColors.Key.PANEL));
 		table.setToolTipText("");
 		int delayDefault = 300;
 		int delayMax = Integer.MAX_VALUE;
@@ -315,7 +373,7 @@ public class PersoSimPart
 							default -> "";
 						};
 						toolTip.setText(text);
-						toolTip.setForegroundColor(table.getDisplay().getSystemColor(entry.getColorId()));
+						toolTip.setForegroundColor(logColor(table.getDisplay(), entry.getColorId()));
 						toolTip.setPopupDelay(delayDefault);
 						if (entry.getFontStyle() == SWT.BOLD)
 							toolTip.setFont(boldFont);
@@ -338,8 +396,8 @@ public class PersoSimPart
 	private void changeSelectionColors()
 	{
 		Display display = table.getDisplay();
-		Color selectionBackground = display.getSystemColor(SWT.COLOR_GRAY);
-		Color selectionForeground = display.getSystemColor(SWT.COLOR_WHITE);
+		// Looked up inside the listener below, not here: a colour scheme change hands out new colours, and a
+		// captured one would be the old scheme's (and, if it were disposed, SWT would throw while painting).
 
 		table.addListener(SWT.EraseItem, event -> {
 			TableItem item = (TableItem) event.item;
@@ -351,10 +409,17 @@ public class PersoSimPart
 				}
 			}
 			if (isSelected) {
-				event.gc.setBackground(selectionBackground);
-				event.gc.setForeground(selectionForeground);
+				event.gc.setBackground(ThemeColors.color(display, ThemeColors.Key.ACCENT));
+				event.gc.setForeground(ThemeColors.color(display, ThemeColors.Key.PANEL));
 				event.gc.fillRectangle(event.getBounds());
 				event.detail &= ~SWT.SELECTED;
+			} else {
+				// The rows are painted by us as well (the entries are owner-drawn, and a multi-line row is
+				// taller than the platform's own background fill). Without this a row keeps the light
+				// background the platform gives it, and the log window's rows stay light in the dark scheme.
+				event.gc.setBackground(ThemeColors.color(display, ThemeColors.Key.PANEL));
+				event.gc.fillRectangle(event.getBounds());
+				event.detail &= ~SWT.BACKGROUND;
 			}
 		});
 	}
@@ -433,8 +498,7 @@ public class PersoSimPart
 			protected void paint(Event event, Object element)
 			{
 				PersoSimLogEntry entry = (PersoSimLogEntry) element;
-				Color color = display.getSystemColor(entry.getColorId());
-				event.gc.setForeground(color != null ? color : display.getSystemColor(SWT.COLOR_BLACK));
+				event.gc.setForeground(logColor(display, entry.getColorId()));
 				if (entry.getFontStyle() == SWT.BOLD) {
 					event.gc.setFont(boldFont);
 				}
@@ -606,7 +670,7 @@ public class PersoSimPart
 							writer.write('\n');
 						}
 					}
-					MessageDialog.openInformation(table.getShell(), "Info", "Logfile written to " + file.getAbsolutePath());
+					ThemedMessageDialog.openInformation(table.getShell(), "Info", "Logfile written to " + file.getAbsolutePath());
 				}
 				catch (IOException ioe) {
 					BasicLogger.logException(getClass(), ioe);

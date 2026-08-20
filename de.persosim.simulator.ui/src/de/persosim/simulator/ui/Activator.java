@@ -22,6 +22,7 @@ import de.persosim.simulator.CommandParserResult;
 import de.persosim.simulator.log.LinkedListLogListener;
 import de.persosim.simulator.log.PersoSimLogTags;
 import de.persosim.simulator.preferences.PersoSimPreferenceManager;
+import de.persosim.driver.connector.ui.theme.ThemedMessageDialog;
 
 /**
  * The activator for this bundle. It tracks the {@link Simulator} service and
@@ -64,7 +65,7 @@ public class Activator implements BundleActivator
 		for (CommandParserResult result : results) {
 			if (!result.isOk()) {
 				if (!isNonInteractive)
-					MessageDialog.openError(Display.getCurrent().getActiveShell(), "Error", result.getMessage());
+					ThemedMessageDialog.openError(Display.getCurrent().getActiveShell(), "Error", result.getMessage());
 				okComplete = false;
 				break;
 			}
@@ -73,7 +74,7 @@ public class Activator implements BundleActivator
 		if(commands.length == 0) return; // just do nothing.
 		if (cmdLoadPerso) {
 			if (okComplete && commands.length > 1 && !isNonInteractive) {
-				MessageDialog.openInformation(Display.getCurrent().getActiveShell(), "OK", "Perso '" + commands[1] + "' loaded.");
+				ThemedMessageDialog.openInformation(Display.getCurrent().getActiveShell(), "OK", "Perso '" + commands[1] + "' loaded.");
 			}
 			resetNativeDriver();
 		}
