@@ -423,12 +423,6 @@ public abstract class ProfileHelper
 				&& ("true".equalsIgnoreCase(prettyPrintCfg.trim()) || "yes".equalsIgnoreCase(prettyPrintCfg.trim()));
 	}
 
-	// Overlay profile with old existing RI keys
-	private static String overlayProfileWithNewRIKeys(Personalization perso)
-	{
-		return overlayProfileWithNewRIKeys(perso, isPrettyPrintConfigured());
-	}
-
 	/**
 	 * @param perso       the personalization to map
 	 * @param prettyPrint whether the JSON is pretty-printed

@@ -307,10 +307,6 @@ public class ProfileCharacterSetTest extends PersoSimTestCase {
 		return "";
 	}
 
-	private static String name(Personalization profile) {
-		return profile.getClass().getSimpleName();
-	}
-
 	/** @return the entries of a character-set resource next to this class, in file order */
 	private static List<String> readResource(String name) throws IOException {
 		List<String> entries = new ArrayList<>();

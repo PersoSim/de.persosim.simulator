@@ -5,7 +5,6 @@ import static org.globaltester.logging.BasicLogger.log;
 import java.io.IOException;
 import java.util.List;
 
-import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.swt.widgets.Display;
 import org.globaltester.logging.BasicLogger;
 import org.globaltester.logging.tags.LogLevel;

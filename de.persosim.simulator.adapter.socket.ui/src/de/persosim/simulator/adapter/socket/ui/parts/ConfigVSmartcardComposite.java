@@ -260,7 +260,7 @@ public class ConfigVSmartcardComposite extends Composite implements ValidatedCon
 			return;
 		}
 		buttonCheck.setEnabled(false);
-		ConnectionChecks.runInBackground(getDisplay(), "vsmartcard port check", () -> {
+		ConnectionChecks.runInBackground("vsmartcard port check", () -> {
 			boolean available = probe(portToCheck.intValue());
 			getDisplay().asyncExec(() -> {
 				buttonCheck.setEnabled(true);

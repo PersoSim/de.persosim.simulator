@@ -256,7 +256,7 @@ public class ConfigCLVerifyAComposite extends Composite implements ValidatedConf
 
 		Probe probe = currentProbe();
 		buttonCheck.setEnabled(false);
-		ConnectionChecks.runInBackground(getDisplay(), "CL Verify check", () -> {
+		ConnectionChecks.runInBackground("CL Verify check", () -> {
 			Outcome outcome = run(probe);
 			getDisplay().asyncExec(() -> {
 				buttonCheck.setEnabled(true);
