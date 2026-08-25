@@ -126,7 +126,7 @@ public class PersoSimPart
 		// Out of the stylesheet, not out of whatever colour the surrounding composite happens to carry at
 		// this moment: the log window is built before the theme reaches it.
 		table.setBackground(ThemeColors.color(table.getDisplay(), ThemeColors.Key.PANEL));
-		table.setHeaderBackground(ThemeColors.color(table.getDisplay(), ThemeColors.Key.PANEL));
+		table.setHeaderBackground(ThemeColors.color(table.getDisplay(), ThemeColors.Key.TABLE_HEADER));
 		table.setHeaderForeground(ThemeColors.color(table.getDisplay(), ThemeColors.Key.TEXT));
 		table.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
 

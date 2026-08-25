@@ -38,9 +38,11 @@ public class LogLevelDialog extends Dialog
 	protected Control createContents(Composite parent)
 	{
 		Control contents = super.createContents(parent);
-		// The stylesheet, applied by us: the CSS engine does not style a JFace dialog, so this one would stay
-		// light in the dark scheme.
-		ThemeApplier.applyDeferred(getShell());
+		// The stylesheet, applied here: the CSS engine does not style a JFace dialog, so this one would stay light
+		// in the dark scheme.
+		// The dialog variant puts the panel colour on the shell, so the composites and labels below it (none of
+		// which the sheet names) sit on a panel's green, not the window's white.
+		ThemeApplier.applyDialogDeferred(getShell());
 		return contents;
 	}
 
