@@ -35,7 +35,7 @@ public class Activator implements BundleActivator
 		disablePersoSimRemoteControlService();
 		org.globaltester.control.soap.Activator activatorSoap = org.globaltester.control.soap.Activator.getDefault();
 		if (activatorSoap != null) {
-			endpointManager = new SoapControlEndpointManager("persosim");
+			endpointManager = new SoapControlEndpointManager("persosim", false);
 			activatorSoap.registerServices();
 
 			boolean isNonInteractive = Boolean.parseBoolean(PersoSimPreferenceManager.getPreference("PREF_NON_INTERACTIVE"));

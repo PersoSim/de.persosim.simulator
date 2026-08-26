@@ -15,9 +15,9 @@ import de.persosim.simulator.adapter.socket.protocol.SocketProtocol;
 import de.persosim.simulator.log.PersoSimLogTags;
 
 /**
- * This class provides the socket interface to the PersoSim simulator.
+ * This class provides the socket interface to PersoSim.
  *
- * It instantiates and manages the communication socket as well as the PersoSim
+ * It instantiates and manages the communication socket as well as PersoSim
  * kernel and mediates commands/responses between those two. It is also in
  * charge of simulating behavior "outside" the card, like power on/off or reset
  * of the card. Therefore it provides it's own APDU handler that handles some
@@ -177,11 +177,11 @@ public class SocketAdapter implements Runnable
 	 */
 	private String portUnavailableMessage(IOException cause) {
 		if (cause instanceof BindException) {
-			return "Port " + port + " is already in use, the socket interface is not available."
+			return "Localhost port " + port + " is already in use, the socket interface is not available."
 					+ " Another PersoSim instance (or another program) is holding that port -"
-					+ " close it and start the PersoSim again.";
+					+ " close it and start PersoSim again.";
 		}
-		return "The socket interface on port " + port + " could not be opened.";
+		return "Localhost socket interface on port " + port + " could not be opened.";
 	}
 
 	/**

@@ -12,6 +12,7 @@ import org.osgi.util.tracker.ServiceTrackerCustomizer;
 
 import de.persosim.simulator.adapter.socket.protocol.GlobalTesterProtocol;
 import de.persosim.simulator.log.ConsoleErrorLogger;
+import de.persosim.simulator.log.StartupProblemCollector;
 import de.persosim.simulator.log.LinkedListLogListener;
 import de.persosim.simulator.log.PersoSimLogTags;
 import de.persosim.simulator.preferences.EclipsePreferenceAccessor;
@@ -44,6 +45,7 @@ public class Activator implements BundleActivator, SimulatorProvider
 	public void start(final BundleContext bundleContext) throws Exception
 	{
 		ConsoleErrorLogger.install(); // a failure of this bundle (an occupied port) has to reach the console
+		StartupProblemCollector.install(); // ... and is reported with the other startup problems
 		PersoSimPreferenceManager.setPreferenceAccessorIfNotAvailable(new EclipsePreferenceAccessor());
 		LinkedListLogListener.installShared(); // cache for the log window, before anything is logged here
 		de.persosim.simulator.Activator.getDefault(); // switch logging to logging tab in gui
