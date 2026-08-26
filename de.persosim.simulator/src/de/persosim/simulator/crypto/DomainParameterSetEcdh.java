@@ -24,7 +24,11 @@ import java.security.spec.KeySpec;
 import java.util.Arrays;
 
 import org.globaltester.cryptoprovider.Crypto;
+import org.globaltester.logging.BasicLogger;
 import org.globaltester.logging.tags.LogLevel;
+import org.globaltester.logging.tags.LogTag;
+
+import de.persosim.simulator.log.PersoSimLogTags;
 import de.persosim.simulator.tlv.ConstructedTlvDataObject;
 import de.persosim.simulator.tlv.PrimitiveTlvDataObject;
 import de.persosim.simulator.tlv.TlvConstants;
@@ -41,8 +45,8 @@ import de.persosim.simulator.utils.Utils;
  */
 public class DomainParameterSetEcdh implements DomainParameterSet, TlvConstants {
 
-	public static final byte[] id_ecPublicKey = HexString.toByteArray("2A8648CE3D0201");
-	public static final byte[] id_primeField = HexString.toByteArray("2A8648CE3D0101");
+	protected static final byte[] id_ecPublicKey = HexString.toByteArray("2A8648CE3D0201");
+	protected static final byte[] id_primeField = HexString.toByteArray("2A8648CE3D0101");
 
 	protected ECParameterSpec ecParameterSpec;
 
@@ -85,8 +89,8 @@ public class DomainParameterSetEcdh implements DomainParameterSet, TlvConstants 
 	@Override
 	public BigInteger getPrime() {
 		ECField ecField = ecParameterSpec.getCurve().getField();
-		if (ecField instanceof ECFieldFp) {
-			return ((ECFieldFp) ecField).getP();
+		if (ecField instanceof ECFieldFp instance) {
+			return instance.getP();
 		} else{
 			throw new IllegalArgumentException("ECDH domain parameter set's curve does not provide a prime finite field");
 		}
@@ -230,11 +234,11 @@ public class DomainParameterSetEcdh implements DomainParameterSet, TlvConstants 
 	 * @return the {@link ECPoint} representation of the provided byte array encoding
 	 */
 	public static ECPoint reconstructPoint(byte[] rawKeyPlain) {
-		if(rawKeyPlain == null) {throw new NullPointerException("raw key material must not be null");};
+		if(rawKeyPlain == null) {throw new NullPointerException("raw key material must not be null");}
 
-		log(DomainParameterSetEcdh.class, "raw public key EC point byte array is: " + HexString.encode(rawKeyPlain), LogLevel.TRACE);
-
-		if(rawKeyPlain.length % 2 != 1) {throw new IllegalArgumentException("encoded public key EC point must be of uneven byte length");};
+		log(DomainParameterSetEcdh.class, "raw public key EC point byte array is: " + HexString.encode(rawKeyPlain), LogLevel.TRACE,
+				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
+		if(rawKeyPlain.length % 2 != 1) {throw new IllegalArgumentException("encoded public key EC point must be of uneven byte length");}
 
 		byte firstKeyByte = rawKeyPlain[0];
 
@@ -246,7 +250,8 @@ public class DomainParameterSetEcdh implements DomainParameterSet, TlvConstants 
 		case (byte) 0x03:
 			throw new IllegalArgumentException("encoding 0x03 of public key point is currently not supported"); //IMPL ECPoint encoding
 		case (byte) 0x04:
-			log(DomainParameterSetEcdh.class, "leading byte 0x04 of public key point indicates uncompressed encoding", LogLevel.TRACE);
+			log(DomainParameterSetEcdh.class, "leading byte 0x04 of public key point indicates uncompressed encoding", LogLevel.TRACE,
+					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 			break;
 		default:
 			throw new IllegalArgumentException("encoding indication of public key point is unknown (must be 0x01..04)");
@@ -258,14 +263,18 @@ public class DomainParameterSetEcdh implements DomainParameterSet, TlvConstants 
 		byte[] pointXplain = Arrays.copyOfRange(rawKeyPlain, 1, 1 + lengthOfCoordinates);
 		byte[] pointYplain = Arrays.copyOfRange(rawKeyPlain, 1 + lengthOfCoordinates, rawKeyPlain.length);
 
-		log(DomainParameterSetEcdh.class, "byte array x coordinate of public key EC point is: " + HexString.encode(pointXplain), LogLevel.TRACE);
-		log(DomainParameterSetEcdh.class, "byte array y coordinate of public key EC point is: " + HexString.encode(pointYplain), LogLevel.TRACE);
+		log(DomainParameterSetEcdh.class, "byte array x coordinate of public key EC point is: " + HexString.encode(pointXplain), LogLevel.TRACE,
+				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
+		log(DomainParameterSetEcdh.class, "byte array y coordinate of public key EC point is: " + HexString.encode(pointYplain), LogLevel.TRACE,
+				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 
 		BigInteger publicPointX = new BigInteger(1, pointXplain);
 		BigInteger publicPointY = new BigInteger(1, pointYplain);
 
-		log(DomainParameterSetEcdh.class, "x coordinate of public key EC point is: " + publicPointX, LogLevel.TRACE);
-		log(DomainParameterSetEcdh.class, "y coordinate of public key EC point is: " + publicPointY, LogLevel.TRACE);
+		log(DomainParameterSetEcdh.class, "x coordinate of public key EC point is: " + publicPointX, LogLevel.TRACE,
+				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
+		log(DomainParameterSetEcdh.class, "y coordinate of public key EC point is: " + publicPointY, LogLevel.TRACE,
+				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 
 		return new ECPoint(publicPointX, publicPointY);
 	}
@@ -368,8 +377,8 @@ public class DomainParameterSetEcdh implements DomainParameterSet, TlvConstants 
 	public byte[] encodePublicKey(PublicKey publicKey, byte encoding) {
 		ECPublicKey ecPublicKey;
 
-		if(publicKey instanceof ECPublicKey) {
-			ecPublicKey = (ECPublicKey) publicKey;
+		if(publicKey instanceof ECPublicKey instance) {
+			ecPublicKey = instance;
 		} else{
 			throw new IllegalArgumentException("invalid public ECDH key");
 		}
@@ -379,8 +388,8 @@ public class DomainParameterSetEcdh implements DomainParameterSet, TlvConstants 
 
 	@Override
 	public byte[] encodePrivateKey(PrivateKey privateKey) {
-		if(privateKey instanceof ECPrivateKey) {
-			return Utils.toUnsignedByteArray(((ECPrivateKey) privateKey).getS());
+		if(privateKey instanceof ECPrivateKey instance) {
+			return Utils.toUnsignedByteArray((instance).getS());
 		} else{
 			throw new IllegalArgumentException("key pair must be ECDH");
 		}
@@ -432,8 +441,8 @@ public class DomainParameterSetEcdh implements DomainParameterSet, TlvConstants 
 	public byte[] comp(PublicKey publicKey) {
 		ECPublicKey ecPublicKey;
 
-		if(publicKey instanceof ECPublicKey) {
-			ecPublicKey = (ECPublicKey) publicKey;
+		if(publicKey instanceof ECPublicKey instance) {
+			ecPublicKey = instance;
 		} else{
 			throw new IllegalArgumentException("public key must be an EC public key");
 		}
