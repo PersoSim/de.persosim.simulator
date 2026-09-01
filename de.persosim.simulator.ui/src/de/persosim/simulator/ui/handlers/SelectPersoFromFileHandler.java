@@ -20,9 +20,9 @@ public class SelectPersoFromFileHandler extends SelectPersoHandler
 		// The application's own dialog, not the platform's: its buttons and labels are English whatever the
 		// operating system's display language is, and it carries the colour scheme like every other window.
 		PersoSimFileDialog dialog = new PersoSimFileDialog(shell, SWT.OPEN);
-		dialog.setText("Load Personalization");
-		dialog.setFilterExtensions(new String[] { "*.perso", "*.*" });
-		dialog.setFilterNames(new String[] { "Personalization files (*.perso)", "All files (*.*)" });
+		dialog.setText("Load Profile");
+		dialog.setFilterExtensions(PersoSimFileDialog.PROFILE_FILTER_EXTENSIONS);
+		dialog.setFilterNames(PersoSimFileDialog.PROFILE_FILTER_NAMES);
 		dialog.setPathMemory(PersoSimFileDialog.MEMORY_PROFILES);
 
 		String pathName = dialog.openDlg();

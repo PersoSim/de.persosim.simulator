@@ -48,6 +48,7 @@ import org.eclipse.swt.widgets.TableItem;
 import org.globaltester.logging.BasicLogger;
 
 import de.persosim.simulator.log.LinkedListLogListener;
+import de.persosim.driver.connector.ui.dialogs.PersoSimFileDialog;
 import de.persosim.driver.connector.ui.theme.ThemedMessageDialog;
 import de.persosim.driver.connector.ui.theme.ThemeColors;
 import de.persosim.simulator.log.PersoSimLogEntry;
@@ -638,7 +639,7 @@ public class PersoSimPart
 	private void addContextMenuLoadPersonalization(Menu contextMenu)
 	{
 		MenuItem selectPersonalization = new MenuItem(contextMenu, SWT.CASCADE);
-		selectPersonalization.setText("Load Personalization");
+		selectPersonalization.setText("Load Profile from file");
 		selectPersonalization.addSelectionListener(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent e)
@@ -657,26 +658,55 @@ public class PersoSimPart
 			@Override
 			public void widgetSelected(SelectionEvent e)
 			{
-				try {
-					String logFileName = "PersoSim_" + new SimpleDateFormat("yyyyMMddHHmmss").format(Calendar.getInstance().getTime()) + ".log";
-					File file = new File(logFileName);
-					LinkedListLogListener listener = de.persosim.simulator.ui.Activator.getListLogListener();
-					int count = listener.getNumberOfCachedEntries();
-					try (PrintWriter writer = new PrintWriter(new BufferedWriter(new FileWriter(file)))) {
-						for (int i = 0; i < count; i++) {
-							writer.write(PersoSimLogFormatter.format(listener.getEntry(i)));
-							writer.write('\n');
-						}
-					}
-					ThemedMessageDialog.openInformation(table.getShell(), "Info", "Logfile written to " + file.getAbsolutePath());
-				}
-				catch (IOException ioe) {
-					BasicLogger.logException(getClass(), ioe);
-				}
+				saveLogToFile();
 			}
 		});
 	}
 
+
+	/**
+	 * Asks where the log should go and writes it there.
+	 * <p>
+	 * Uses the application's own file chooser, like every other load/save of PersoSim. It proposes the name
+	 * {@code PersoSim_<timestamp>.log}, starts in the directory of the last log that was written
+	 * ({@link PersoSimFileDialog#MEMORY_LOG}) and, until there is one, in the working directory.
+	 */
+	private void saveLogToFile()
+	{
+		String logFileName = "PersoSim_" + new SimpleDateFormat("yyyyMMddHHmmss").format(Calendar.getInstance().getTime()) + ".log";
+
+		PersoSimFileDialog fileDialog = new PersoSimFileDialog(table.getShell(), SWT.SAVE);
+		fileDialog.setText("Save log to file");
+		fileDialog.setPathMemory(PersoSimFileDialog.MEMORY_LOG);
+		fileDialog.setDefaultPath(new File("").getAbsolutePath());
+		fileDialog.setFilterExtensions(PersoSimFileDialog.LOG_FILTER_EXTENSIONS);
+		fileDialog.setFilterNames(PersoSimFileDialog.LOG_FILTER_NAMES);
+		fileDialog.setFileName(logFileName);
+		fileDialog.setOverwrite(true);
+
+		String target = fileDialog.openDlg();
+		if (target == null || target.trim().isEmpty()) {
+			return;
+		}
+
+		File file = new File(target.trim());
+		try {
+			LinkedListLogListener listener = de.persosim.simulator.ui.Activator.getListLogListener();
+			int count = listener.getNumberOfCachedEntries();
+			try (PrintWriter writer = new PrintWriter(new BufferedWriter(new FileWriter(file)))) {
+				for (int i = 0; i < count; i++) {
+					writer.write(PersoSimLogFormatter.format(listener.getEntry(i)));
+					writer.write('\n');
+				}
+			}
+			ThemedMessageDialog.openInformation(table.getShell(), "Info", "Logfile written to " + file.getAbsolutePath());
+		}
+		catch (IOException ioe) {
+			BasicLogger.logException(getClass(), ioe);
+			ThemedMessageDialog.openError(table.getShell(), "Writing failed",
+					"The log could not be written to " + file.getAbsolutePath() + ":\n" + ioe.getMessage());
+		}
+	}
 
 	private void addContextMenuLogMultiLineLog(Menu contextMenu)
 	{

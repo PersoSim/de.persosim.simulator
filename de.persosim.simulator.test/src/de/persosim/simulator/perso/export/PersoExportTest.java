@@ -100,7 +100,7 @@ public class PersoExportTest extends PersoSimTestCase
 		String puk = "9876543210";
 		boolean pinEnabled = true;
 		int pinRetryCounter = 3;
-		int pinResetCounter = -1;
+		int pinResetCounter = 10;
 
 		Profile profile = new Profile(orderedFileList.getOrderedFiles(), orderedKeyList.getOrderedKeys(), trustpoint, pin, can, puk, pinEnabled, pinRetryCounter, pinResetCounter);
 

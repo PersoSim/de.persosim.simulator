@@ -81,8 +81,9 @@ public class ProfileMapper
 		if (perso instanceof DefaultPersonalization defaultPerso)
 			pinEnabled = defaultPerso.isPinEnabled();
 		Integer pinRetryCounter = ProfileHelper.getPinRetryCounterFromMasterFile(masterFile, perso);
+		Integer resetRetryCounter = ProfileHelper.getResetRetryCounterFromMasterFile(masterFile, perso, Tr03110.ID_PUK);
 
-		return new Profile(orderedFileList.getOrderedFiles(), orderedKeyList.getOrderedKeys(), trustpoint, pin, can, puk, pinEnabled, pinRetryCounter);
+		return new Profile(orderedFileList.getOrderedFiles(), orderedKeyList.getOrderedKeys(), trustpoint, pin, can, puk, pinEnabled, pinRetryCounter, resetRetryCounter);
 	}
 
 

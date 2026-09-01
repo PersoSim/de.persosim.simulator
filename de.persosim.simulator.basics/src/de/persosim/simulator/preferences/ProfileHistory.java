@@ -7,8 +7,7 @@ import java.util.List;
 /**
  * The profiles selected last, across all sources (default profiles, UB profiles and profiles loaded
  * from a file): the {@value #MAX_ENTRIES} most recent ones, newest first and without duplicates.
- * Selecting a profile again moves it back to the top, and the oldest entry drops out. The
- * "Favourite Profile" radio offers this list.
+ * Selecting a profile again moves it back to the top, and the oldest entry drops out.
  * <p>
  * Profiles are identified by their absolute path, so the list survives a restart (stored via
  * {@link PersoSimPreferenceManager}) and an entry can always be loaded again.

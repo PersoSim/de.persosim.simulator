@@ -2,6 +2,7 @@ package de.persosim.simulator.platform;
 
 import static org.globaltester.logging.BasicLogger.logException;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.HashSet;
 
@@ -11,8 +12,11 @@ import org.globaltester.logging.tags.LogTag;
 
 import de.persosim.simulator.cardobjects.CardObject;
 import de.persosim.simulator.cardobjects.CardObjectIdentifier;
+import de.persosim.simulator.cardobjects.DedicatedFile;
+import de.persosim.simulator.cardobjects.DedicatedFileIdentifier;
 import de.persosim.simulator.cardobjects.ElementaryFile;
 import de.persosim.simulator.cardobjects.FileIdentifier;
+import de.persosim.simulator.cardobjects.ShortFileIdentifier;
 import de.persosim.simulator.cardobjects.Iso7816LifeCycleState;
 import de.persosim.simulator.cardobjects.MasterFile;
 import de.persosim.simulator.cardobjects.TrustPointCardObject;
@@ -21,11 +25,20 @@ import de.persosim.simulator.crypto.certificates.CardVerifiableCertificate;
 import de.persosim.simulator.exception.AccessDeniedException;
 import de.persosim.simulator.exception.CertificateNotParseableException;
 import de.persosim.simulator.log.PersoSimLogTags;
+import de.persosim.simulator.perso.DefaultPersonalization;
 import de.persosim.simulator.perso.Personalization;
+import de.persosim.simulator.perso.export.OrderedFileList;
 import de.persosim.simulator.perso.export.ProfileHelper;
+import de.persosim.simulator.seccondition.SecCondition;
 import de.persosim.simulator.protocols.Tr03110;
 import de.persosim.simulator.protocols.ta.TerminalType;
+import de.persosim.simulator.tlv.Asn1;
 import de.persosim.simulator.tlv.ConstructedTlvDataObject;
+import de.persosim.simulator.tlv.PrimitiveTlvDataObject;
+import de.persosim.simulator.tlv.TlvDataObject;
+import de.persosim.simulator.tlv.TlvDataObjectFactory;
+import de.persosim.simulator.tlv.TlvTag;
+import de.persosim.simulator.utils.HexString;
 
 /**
  * This class provides various helper methods which may be useful when operating
@@ -318,6 +331,165 @@ public final class PersonalizationHelper {
 	 * @param cvcData the binary certificate bytes
 	 * @return the parsed certificate, or {@code null} if it cannot be parsed
 	 */
+	/**
+	 * The two data groups only a residence permit (eAT) has: DG19 "Nebenbestimmungen I" and
+	 * DG20 "Nebenbestimmungen II" of the eID application (BSI TR-03127, "Residence Permit I/II" in
+	 * TR-03110 part 4). Both are free text. The chip has no normative list of values. DG19 holds the text
+	 * of the card's notes field, DG20 the overflow that goes onto the supplementary sheet.
+	 * <p>
+	 * A card of another type does not have the files, which is why they can be created and removed here:
+	 * an eID card or nPA must answer a SELECT of them with "file not found", not with empty content.
+	 */
+	private static final int[] RESIDENCE_PERMIT_DGS = { 19, 20 };
+
+	/** @return whether {@code dgNumber} is one of the two residence-permit data groups */
+	public static boolean isResidencePermitDataGroup(int dgNumber) {
+		for (int candidate : RESIDENCE_PERMIT_DGS) {
+			if (candidate == dgNumber) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * The content of a residence-permit data group: the text as the free-text choice, i.e.
+	 * {@code 73/74 { A1 { 0C text } }} - the structure {@code DefaultPersonalization} and the eAT profiles
+	 * write.
+	 *
+	 * @param dgNumber 19 or 20
+	 * @param text     the text of the data group, may be empty
+	 * @return the encoded content of the elementary file
+	 */
+	public static byte[] residencePermitContent(int dgNumber, String text) {
+		if (!isResidencePermitDataGroup(dgNumber)) {
+			throw new IllegalArgumentException("DG" + dgNumber + " is no residence permit data group");
+		}
+		ConstructedTlvDataObject dgTlv = new ConstructedTlvDataObject(new TlvTag((byte) (0x60 + dgNumber)));
+		ConstructedTlvDataObject freeText = new ConstructedTlvDataObject(new TlvTag((byte) 0xA1));
+		freeText.addTlvDataObject(new PrimitiveTlvDataObject(new TlvTag(Asn1.UNIVERSAL_UTF8String),
+				text == null ? new byte[0] : text.getBytes(StandardCharsets.UTF_8)));
+		dgTlv.addTlvDataObject(freeText);
+		return dgTlv.toByteArray();
+	}
+
+	/**
+	 * @param perso    the personalization to look in
+	 * @param dgNumber 19 or 20
+	 * @return whether the personalization carries that residence-permit data group at all
+	 */
+	public static boolean hasResidencePermitDataGroup(Personalization perso, int dgNumber) {
+		return getElementaryFileFromPerso(perso, fileIdentifierOfEidDg(dgNumber), eidApplication()) != null;
+	}
+
+	/**
+	 * Sets the text of a residence-permit data group, creating the elementary file if the
+	 * personalization does not have it yet. This turns a card of another type into a residence permit. The
+	 * access conditions are the ones every eID data group gets, taken from the personalization itself so
+	 * they cannot drift from the profiles.
+	 *
+	 * @param perso    the personalization to change
+	 * @param dgNumber 19 or 20
+	 * @param text     the text to store, may be empty
+	 * @return {@code true} if the data group now carries that text, {@code false} if it could not be
+	 *         written (no eID application, access denied, or the personalization does not define the
+	 *         access conditions of an eID data group)
+	 */
+	public static boolean setResidencePermitDataGroup(Personalization perso, int dgNumber, String text) {
+		if (!isResidencePermitDataGroup(dgNumber)) {
+			return false;
+		}
+		try {
+			ElementaryFile existing = getElementaryFileFromPerso(perso, fileIdentifierOfEidDg(dgNumber),
+					eidApplication());
+			if (existing != null) {
+				existing.setContent(residencePermitContent(dgNumber, text));
+				return true;
+			}
+			if (!(perso instanceof DefaultPersonalization defaultPerso)) {
+				return false;
+			}
+			DedicatedFile eIdAppl = eidApplicationOf(perso);
+			if (eIdAppl == null) {
+				return false;
+			}
+			ElementaryFile created = new ElementaryFile(new FileIdentifier(fileIdentifierOfEidDg(dgNumber)),
+					new ShortFileIdentifier(shortFileIdentifierOfEidDg(dgNumber)),
+					residencePermitContent(dgNumber, text),
+					defaultPerso.getAccessRightReadEidDg(dgNumber),
+					DefaultPersonalization.getAccessRightUpdateEidDg(dgNumber), SecCondition.DENIED);
+			eIdAppl.addChild(created);
+			return true;
+		} catch (AccessDeniedException | RuntimeException e) {
+			logException("DG" + dgNumber + " could not be written", e, LogLevel.WARN,
+					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			return false;
+		}
+	}
+
+	/**
+	 * Removes a residence-permit data group, so a SELECT of it is answered with "file not found" again,
+	 * as a card that is not a residence permit has to answer it.
+	 *
+	 * @param perso    the personalization to change
+	 * @param dgNumber 19 or 20
+	 * @return {@code true} if the data group is gone (also when it was not there to begin with),
+	 *         {@code false} if it could not be removed
+	 */
+	public static boolean removeResidencePermitDataGroup(Personalization perso, int dgNumber) {
+		if (!isResidencePermitDataGroup(dgNumber)) {
+			return false;
+		}
+		try {
+			ElementaryFile existing = getElementaryFileFromPerso(perso, fileIdentifierOfEidDg(dgNumber),
+					eidApplication());
+			if (existing == null) {
+				return true;
+			}
+			DedicatedFile eIdAppl = eidApplicationOf(perso);
+			if (eIdAppl == null) {
+				return false;
+			}
+			eIdAppl.removeChild(existing);
+			return true;
+		} catch (AccessDeniedException | RuntimeException e) {
+			logException("DG" + dgNumber + " could not be removed", e, LogLevel.WARN,
+					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			return false;
+		}
+	}
+
+	/** @return the identifier of the eID application, the DF the eID data groups live in */
+	private static CardObjectIdentifier eidApplication() {
+		return new DedicatedFileIdentifier(HexString.toByteArray(DefaultPersonalization.AID_EID));
+	}
+
+	/** @return the eID application of the personalization, or {@code null} if it has none */
+	private static DedicatedFile eidApplicationOf(Personalization perso) {
+		MasterFile masterFile = getMasterFile(perso);
+		if (masterFile == null) {
+			return null;
+		}
+		for (CardObject child : masterFile.getChildren()) {
+			if (child instanceof DedicatedFile df && eidApplication().matches(df)) {
+				return df;
+			}
+		}
+		return null;
+	}
+
+	/** @return the file identifier of a residence-permit data group, as the file list defines it */
+	private static int fileIdentifierOfEidDg(int dgNumber) {
+		String fid = dgNumber == 19 ? OrderedFileList.FID_DG19 : OrderedFileList.FID_DG20;
+		return new FileIdentifier(HexString.toByteArray(fid)).getFileIdentifier();
+	}
+
+	/** @return the short file identifier of a residence-permit data group, as the file list defines it */
+	private static int shortFileIdentifierOfEidDg(int dgNumber) {
+		String sfi = dgNumber == 19 ? OrderedFileList.SFI_DG19 : OrderedFileList.SFI_DG20;
+		return HexString.toByteArray(sfi)[0] & 0xFF;
+	}
+
 	public static CardVerifiableCertificate parseCvca(byte[] cvcData) {
 		try {
 			return new CardVerifiableCertificate(new ConstructedTlvDataObject(cvcData));

@@ -13,8 +13,8 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 		"can", //
 		"puk", //
 		"pinEnabled", //
-		"pinRetryCounter" // , //
-		/* "pinResetCounter" */ })
+		"pinRetryCounter", //
+		"pinResetCounter" })
 public class Profile extends ProfileBase
 {
 
@@ -30,7 +30,7 @@ public class Profile extends ProfileBase
 	private Boolean pinEnabled;
 
 	private Integer pinRetryCounter = null;
-	// private Integer pinResetCounter = null; // not supported at the moment
+	private Integer pinResetCounter = null;
 
 
 	public Profile()
@@ -50,7 +50,8 @@ public class Profile extends ProfileBase
 		this.puk = puk;
 		this.pinEnabled = pinEnabled;
 		this.pinRetryCounter = pinRetryCounter;
-		// this.pinResetCounter = pinResetCounter;
+		if (pinResetCounter != null)
+			this.pinResetCounter = pinResetCounter;
 	}
 
 	public Profile(List<File> files, List<Key> keys, String trustpoint, String pin, String can, String puk, Boolean pinEnabled, Integer pinRetryCounter)
@@ -138,14 +139,13 @@ public class Profile extends ProfileBase
 		this.pinRetryCounter = pinRetryCounter;
 	}
 
-	// public Integer getPinResetCounter()
-	// {
-	// return pinResetCounter;
-	// }
-	//
-	// public void setPinResetCounter(Integer pinResetCounter)
-	// {
-	// this.pinResetCounter = pinResetCounter;
-	// }
+	 public Integer getPinResetCounter()
+	 {
+		 return pinResetCounter;
+	 }
 
+	 public void setPinResetCounter(Integer pinResetCounter)
+	 {
+		 this.pinResetCounter = pinResetCounter;
+	 }
 }

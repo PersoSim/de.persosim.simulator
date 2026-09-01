@@ -13,7 +13,7 @@ import de.persosim.simulator.test.InMemoryPreferenceAccessor;
 import de.persosim.simulator.test.PersoSimTestCase;
 
 /**
- * Tests the profile history behind the wizard's "Favourite Profile" source: switching profiles
+ * Tests the profile history behind the wizard's "Profile History" source: switching profiles
  * repeatedly across all sources, the limit of kept entries and what the dropdown then offers.
  */
 public class ProfileHistoryTest extends PersoSimTestCase {

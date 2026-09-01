@@ -728,7 +728,10 @@ public abstract class DefaultPersonalization extends PersonalizationImpl impleme
 	 * @param dgNr
 	 * @return
 	 */
-	protected SecCondition getAccessRightReadEidDg(int dgNr) {
+	// Public, because a data group can also be created after the tree was built: the residence-permit data groups
+	// of an eAT, which PersonalizationHelper adds to a profile that did not have them. It takes the conditions from
+	// here, so they cannot drift from the ones the profiles build with.
+	public SecCondition getAccessRightReadEidDg(int dgNr) {
 		return new OrSecCondition(new TaSecurityCondition(TerminalType.IS, null),
 				new TaSecurityCondition(TerminalType.AT,
 						new RelativeAuthorization(CertificateRole.TERMINAL, new BitField(38).flipBit(dgNr + 7))));
@@ -741,7 +744,7 @@ public abstract class DefaultPersonalization extends PersonalizationImpl impleme
 	 * @param dgNr
 	 * @return
 	 */
-	protected static SecCondition getAccessRightUpdateEidDg(int dgNr) {
+	public static SecCondition getAccessRightUpdateEidDg(int dgNr) {
 		return new TaSecurityCondition(TerminalType.AT,
 				new RelativeAuthorization(CertificateRole.TERMINAL, new BitField(38).flipBit(54 - dgNr)));
 	}
