@@ -11,17 +11,13 @@ Require-Bundle:
  de.persosim.simulator,
  de.persosim.simulator.basics,
  de.persosim.simulator.soap,
- de.persosim.editor.ui,
  org.globaltester.simulator,
  org.globaltester.cryptoprovider,
  org.globaltester.logging,
  org.globaltester.lib.xstream,
  org.globaltester.base,
  org.hamcrest.library,
- org.globaltester.base.test,
- com.fasterxml.jackson.core.jackson-core,
- com.fasterxml.jackson.core.jackson-databind,
- com.fasterxml.jackson.core.jackson-annotations
+ org.globaltester.base.test
 Export-Package: 
  de.persosim.simulator,
  de.persosim.simulator.perso,

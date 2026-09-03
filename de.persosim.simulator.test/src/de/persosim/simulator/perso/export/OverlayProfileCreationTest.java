@@ -23,7 +23,7 @@ import de.persosim.simulator.test.PersoSimTestCase;
  */
 public class OverlayProfileCreationTest extends PersoSimTestCase {
 
-	/** A shipped profile to copy, relative to this bundle (as {@code PersoExportTest} resolves them). */
+	/** A shipped profile to copy, relative to this bundle (the working directory of a test run). */
 	private static final Path SHIPPED_PROFILE = Path
 			.of("../de.persosim.simulator/personalization/profiles/Profile01.perso");
 
