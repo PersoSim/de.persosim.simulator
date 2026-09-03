@@ -21,7 +21,7 @@ public abstract class PersonalizationImpl implements Personalization {
 
 	protected List<Layer> layers = null;
 
-	public PersonalizationImpl() {
+	protected PersonalizationImpl() {
 		buildLayerList();
 	}
 
@@ -40,7 +40,7 @@ public abstract class PersonalizationImpl implements Personalization {
 	protected void buildLayerList() {
 		layers = new ArrayList<>();
 	}
-	
+
 	@Override
 	public void initialize() {
 		for(Layer layer:layers) {
@@ -51,7 +51,7 @@ public abstract class PersonalizationImpl implements Personalization {
 	/**
 	 * Create a default PersonalisationImpl that contains basic features (i.e.
 	 * MF and FileManagement)
-	 * 
+	 *
 	 * @return new instance
 	 */
 	public static Personalization createDefault() {
@@ -85,7 +85,7 @@ public abstract class PersonalizationImpl implements Personalization {
 		FileProtocol fileManagementProtocol = new FileProtocol();
 		fileManagementProtocol.init();
 		protocols.add(fileManagementProtocol);
-		
+
 		return protocols;
 	}
 

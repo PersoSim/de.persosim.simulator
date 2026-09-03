@@ -7,19 +7,19 @@ import de.persosim.simulator.exception.AccessDeniedException;
 public class Profile10Test extends ArtifactPersonalizationTest {
 
 	Personalization perso;
-	
+
 	@Before
-	public void setUp() throws Exception {
+	public void setUp() {
 		perso = null;
 	}
 
 	@Override
 	public Personalization getPerso() throws AccessDeniedException {
-		
+
 		if (perso == null) {
 			perso = new Profile10();
 		}
-			
+
 		return perso;
 	}
 
