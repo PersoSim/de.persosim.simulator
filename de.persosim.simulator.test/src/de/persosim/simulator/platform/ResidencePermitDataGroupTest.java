@@ -11,8 +11,10 @@ import de.persosim.simulator.cardobjects.DedicatedFileIdentifier;
 import de.persosim.simulator.cardobjects.ElementaryFile;
 import de.persosim.simulator.cardobjects.FileIdentifier;
 import de.persosim.simulator.exception.AccessDeniedException;
+import de.persosim.simulator.perso.DefaultPersoTestPki;
 import de.persosim.simulator.perso.DefaultPersonalization;
 import de.persosim.simulator.perso.Personalization;
+import de.persosim.simulator.perso.PersonalizationDataContainer;
 import de.persosim.simulator.perso.Profile01;
 import de.persosim.simulator.perso.ProfileAT01;
 import de.persosim.simulator.perso.export.OrderedFileList;
@@ -33,7 +35,7 @@ public class ResidencePermitDataGroupTest extends PersoSimTestCase {
 
 	/** An eAT profile has both data groups, but an nPA profile has neither. */
 	@Test
-	public void testWhoCarriesThem() throws Exception {
+	public void testWhoCarriesThem() {
 		Personalization eat = new ProfileAT01();
 		assertTrue("the eAT has no DG19", PersonalizationHelper.hasResidencePermitDataGroup(eat, 19));
 		assertTrue("the eAT has no DG20", PersonalizationHelper.hasResidencePermitDataGroup(eat, 20));
@@ -41,6 +43,44 @@ public class ResidencePermitDataGroupTest extends PersoSimTestCase {
 		Personalization npa = new Profile01();
 		assertFalse("the nPA carries DG19", PersonalizationHelper.hasResidencePermitDataGroup(npa, 19));
 		assertFalse("the nPA carries DG20", PersonalizationHelper.hasResidencePermitDataGroup(npa, 20));
+	}
+
+	/**
+	 * Neither does the generic base every other card is built on: {@link DefaultPersonalization} must not create the
+	 * two data groups. Creating them with a fixed content gives a plain nPA-like card two data groups that do not
+	 * belong to the document (and DG20 carried the text of DG19).
+	 */
+	@Test
+	public void testTheGenericBaseCarriesNeither() {
+		Personalization base = new DefaultPersoTestPki() {
+		};
+
+		assertFalse("the base carries DG19", PersonalizationHelper.hasResidencePermitDataGroup(base, 19));
+		assertFalse("the base carries DG20", PersonalizationHelper.hasResidencePermitDataGroup(base, 20));
+	}
+
+	/**
+	 * The default container carries no text for them either: an eAT profile sets its own, and a default would be what a
+	 * profile silently falls back to when it does not.
+	 */
+	@Test
+	public void testTheDefaultContainerCarriesNoText() {
+		PersonalizationDataContainer container = PersonalizationDataContainer.getDefaultContainer();
+
+		assertNull("the container carries a DG19 text", container.getDg19PlainData());
+		assertNull("the container carries a DG20 text", container.getDg20PlainData());
+	}
+
+	/**
+	 * An eAT profile keeps its own text (the placeholder the shipped profiles carry), so the missing container default
+	 * changes nothing for them.
+	 */
+	@Test
+	public void testTheEatProfilesKeepTheirText() throws AccessDeniedException {
+		Personalization eat = new ProfileAT01();
+
+		assertEquals("LOREM IPSUM 1", textOf(eat, 19));
+		assertEquals("LOREM IPSUM 2", textOf(eat, 20));
 	}
 
 	/** Writing the text of an existing data group. The content is the free-text structure of the profiles. */
@@ -72,7 +112,7 @@ public class ResidencePermitDataGroupTest extends PersoSimTestCase {
 
 	/** Removing them again leaves no file behind, so a SELECT reports "not found" as before. */
 	@Test
-	public void testRemovingThem() throws Exception {
+	public void testRemovingThem() {
 		Personalization eat = new ProfileAT01();
 
 		assertTrue(PersonalizationHelper.removeResidencePermitDataGroup(eat, 19));
@@ -85,7 +125,7 @@ public class ResidencePermitDataGroupTest extends PersoSimTestCase {
 
 	/** Removing a data group that is not there is not a failure: the caller wants it gone, and it is. */
 	@Test
-	public void testRemovingWhatIsNotThere() throws Exception {
+	public void testRemovingWhatIsNotThere() {
 		Personalization npa = new Profile01();
 
 		assertTrue(PersonalizationHelper.removeResidencePermitDataGroup(npa, 19));

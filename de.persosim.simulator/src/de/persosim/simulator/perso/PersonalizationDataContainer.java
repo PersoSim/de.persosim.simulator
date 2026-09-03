@@ -11,25 +11,25 @@ import de.persosim.simulator.cardobjects.CardObject;
  *
  */
 public class PersonalizationDataContainer {
-	
+
 	protected String dg1PlainData, dg2PlainData, dg3PlainData, dg4PlainData, dg5PlainData,
 						dg6PlainData, dg7PlainData, dg8PlainData, dg9PlainData, dg10PlainData,
 						dg11PlainData, dg12PlainData, dg13PlainData, dg14PlainData, dg15PlainData,
 						dg16PlainData, dg17StreetPlainData, dg17CityPlainData, dg17StatePlainData,
 						dg17CountryPlainData, dg17ZipPlainData, dg18PlainData, dg19PlainData, dg20PlainData,
 						dg21PlainData, dg22PlainData, efCardAccess, efChipSecurity, efCardSecurity, epassDg1PlainData, mrz;
-	
+
 	ArrayList<KeyPair> caKeys, riKeys;
 	ArrayList<Integer> caKeyIds, riKeyIds;
 	ArrayList<Boolean> caKeyPrivileges, riKeyAuthorizedOnly;
-	
+
 	boolean pinEnabled = true;
 
 	private Collection<CardObject> additionalObjects;
-	
+
 	public PersonalizationDataContainer() {
 		this.mrz                  = null;
-		
+
 		this.dg1PlainData         = null;
 		this.dg2PlainData         = null;
 		this.dg3PlainData         = null;
@@ -56,34 +56,34 @@ public class PersonalizationDataContainer {
 		this.dg20PlainData        = null;
 		this.dg21PlainData        = null;
 		this.dg22PlainData        = null;
-		
+
 		this.efCardAccess		  = null;
-		
+
 		this.epassDg1PlainData    = null;
-		
+
 		this.caKeys               = new ArrayList<>();
 		this.caKeyIds             = new ArrayList<>();
 		this.caKeyPrivileges      = new ArrayList<>();
-		
+
 		this.riKeys               = new ArrayList<>();
 		this.riKeyIds             = new ArrayList<>();
 		this.riKeyAuthorizedOnly  = new ArrayList<>();
-		
+
 		this.additionalObjects = new ArrayList<>();
 	}
-	
+
 	public void addCaKeyPair(KeyPair keyPair, int keyId, boolean privileged) {
 		this.caKeys.add(keyPair);
 		this.caKeyIds.add(keyId);
 		this.caKeyPrivileges.add(privileged);
 	}
-	
+
 	public void addRiKeyPair(KeyPair keyPair, int keyId, boolean authorizedOnly) {
 		this.riKeys.add(keyPair);
 		this.riKeyIds.add(keyId);
 		this.riKeyAuthorizedOnly.add(authorizedOnly);
 	}
-	
+
 	public String getMrz() {
 		return mrz;
 	}
@@ -103,7 +103,7 @@ public class PersonalizationDataContainer {
 	public void setDg1PlainData(String dg1PlainData) {
 		this.dg1PlainData = dg1PlainData;
 	}
-	
+
 	/**
 	 * This method returns the default String "D" for eID application data group 2 (Issuing State) of the new German identity card.
 	 * @return the issuing state
@@ -115,7 +115,7 @@ public class PersonalizationDataContainer {
 	public void setDg2PlainData(String dg2PlainData) {
 		this.dg2PlainData = dg2PlainData;
 	}
-	
+
 	/**
 	 * This method returns the default String "20201031" for eID application data group 3 (Date of Expiry) of the new German identity card.
 	 * @return the date of expiry
@@ -143,7 +143,7 @@ public class PersonalizationDataContainer {
 	public void setDg5PlainData(String dg5PlainData) {
 		this.dg5PlainData = dg5PlainData;
 	}
-	
+
 	/**
 	 * This method returns the default String "" for eID application data group 6 (Religious/Artistic Name) of the new German identity card.
 	 * @return the religious/artistic name
@@ -155,7 +155,7 @@ public class PersonalizationDataContainer {
 	public void setDg6PlainData(String dg6PlainData) {
 		this.dg6PlainData = dg6PlainData;
 	}
-	
+
 	/**
 	 * This method returns the default String "" for eID application data group 7 (Academic Title) of the new German identity card.
 	 * @return the academic title
@@ -183,35 +183,35 @@ public class PersonalizationDataContainer {
 	public void setDg9PlainData(String dg9PlainData) {
 		this.dg9PlainData = dg9PlainData;
 	}
-	
+
 	public String getEfChipSecurity() {
-		
+
 		return efChipSecurity;
 	}
 
 	public void setEfChipSecurity(String efChipSecurity) {
 		this.efChipSecurity = efChipSecurity;
 	}
-	
+
 	public String getEfCardSecurity() {
-		
+
 		return efCardSecurity;
 	}
 
 	public void setEfCardSecurity(String efCardSecurity) {
 		this.efCardSecurity = efCardSecurity;
 	}
-	
+
 	public String getEfCardAccess() {
-		
+
 		return efCardAccess;
 	}
 
 	public void setEfCardAccess(String efCardAccess) {
 		this.efCardAccess = efCardAccess;
 	}
-	
-	
+
+
 	/**
 	 * This method returns the default String "D" for eID application data group 10 (Nationality) of the new German identity card.
 	 * @return the nationality
@@ -239,7 +239,7 @@ public class PersonalizationDataContainer {
 	public void setDg12PlainData(String dg12PlainData) {
 		this.dg12PlainData = dg12PlainData;
 	}
-	
+
 	/**
 	 * This method returns the default String "" for eID application data group 13 (Birth Name) of the new German identity card.
 	 * @return the birth name
@@ -375,7 +375,7 @@ public class PersonalizationDataContainer {
 	public ArrayList<KeyPair> getRiKeys() {
 		return riKeys;
 	}
-	
+
 	public ArrayList<Boolean> getRiKeyAuthorizedOnly() {
 		return riKeyAuthorizedOnly;
 	}
@@ -383,7 +383,7 @@ public class PersonalizationDataContainer {
 	public ArrayList<Integer> getCaKeyIds() {
 		return caKeyIds;
 	}
-	
+
 	public ArrayList<Boolean> getCaKeyPrivileges() {
 		return caKeyPrivileges;
 	}
@@ -391,10 +391,10 @@ public class PersonalizationDataContainer {
 	public ArrayList<Integer> getRiKeyIds() {
 		return riKeyIds;
 	}
-	
+
 	/**
 	 * This method creates the 3-line 3x30 = 90 characters MRZ based on the mandatory data group data specified within this object.
-	 * The data groups used are eId DGs 1, 2, 3, 8, 10 as well as the provided document number, sex and third line of the MRZ. 
+	 * The data groups used are eId DGs 1, 2, 3, 8, 10 as well as the provided document number, sex and third line of the MRZ.
 	 * @param documentNumber the document number to be used
 	 * @param sex the sex to be used
 	 * @param mrzLine3 the third line of the MRZ
@@ -410,23 +410,21 @@ public class PersonalizationDataContainer {
 				dg10PlainData,
 				mrzLine3);
 	}
-	
+
 	/**
 	 * This method returns a {@link PersonalizationDataContainer} object with some default settings.
 	 * @return a {@link PersonalizationDataContainer} object with some default settings
 	 */
 	public static PersonalizationDataContainer getDefaultContainer() {
 		PersonalizationDataContainer pdc = new PersonalizationDataContainer();
-		
+
 		pdc.setDg1PlainData("ID");
 		pdc.setDg2PlainData("D");
 		pdc.setDg3PlainData("20291031");
 		pdc.setDg6PlainData("");
 		pdc.setDg7PlainData("");
 		pdc.setDg13PlainData("");
-		pdc.setDg19PlainData("ResPermit1");
-		pdc.setDg20PlainData("ResPermit2");
-		
+
 		return pdc;
 	}
 
@@ -445,5 +443,5 @@ public class PersonalizationDataContainer {
 	public void addAdditionalObject(CardObject newObject) {
 		additionalObjects.add(newObject);
 	}
-	
+
 }

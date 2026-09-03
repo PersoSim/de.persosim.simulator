@@ -9,7 +9,7 @@ public class ProfileAT05Test extends ArtifactPersonalizationTest {
 	Personalization perso;
 
 	@Before
-	public void setUp() throws Exception {
+	public void setUp() {
 		perso = null;
 	}
 

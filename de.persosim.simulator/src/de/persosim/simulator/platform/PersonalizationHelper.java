@@ -16,9 +16,9 @@ import de.persosim.simulator.cardobjects.DedicatedFile;
 import de.persosim.simulator.cardobjects.DedicatedFileIdentifier;
 import de.persosim.simulator.cardobjects.ElementaryFile;
 import de.persosim.simulator.cardobjects.FileIdentifier;
-import de.persosim.simulator.cardobjects.ShortFileIdentifier;
 import de.persosim.simulator.cardobjects.Iso7816LifeCycleState;
 import de.persosim.simulator.cardobjects.MasterFile;
+import de.persosim.simulator.cardobjects.ShortFileIdentifier;
 import de.persosim.simulator.cardobjects.TrustPointCardObject;
 import de.persosim.simulator.cardobjects.TrustPointIdentifier;
 import de.persosim.simulator.crypto.certificates.CardVerifiableCertificate;
@@ -29,14 +29,12 @@ import de.persosim.simulator.perso.DefaultPersonalization;
 import de.persosim.simulator.perso.Personalization;
 import de.persosim.simulator.perso.export.OrderedFileList;
 import de.persosim.simulator.perso.export.ProfileHelper;
-import de.persosim.simulator.seccondition.SecCondition;
 import de.persosim.simulator.protocols.Tr03110;
 import de.persosim.simulator.protocols.ta.TerminalType;
+import de.persosim.simulator.seccondition.SecCondition;
 import de.persosim.simulator.tlv.Asn1;
 import de.persosim.simulator.tlv.ConstructedTlvDataObject;
 import de.persosim.simulator.tlv.PrimitiveTlvDataObject;
-import de.persosim.simulator.tlv.TlvDataObject;
-import de.persosim.simulator.tlv.TlvDataObjectFactory;
 import de.persosim.simulator.tlv.TlvTag;
 import de.persosim.simulator.utils.HexString;
 
@@ -48,6 +46,8 @@ import de.persosim.simulator.utils.HexString;
  *
  */
 public final class PersonalizationHelper {
+
+	private static final String NO_PERSONALIZATION_GIVEN = "No personalization given";
 
 	private PersonalizationHelper() {
 		// not intended to be instantiated
@@ -130,6 +130,16 @@ public final class PersonalizationHelper {
 		}
 	}
 
+	/**
+	 * @return the {@link MasterFile} of the given personalization.
+	 */
+	public static MasterFile getMasterFile(Personalization perso) {
+		if (perso == null) {
+			BasicLogger.log(NO_PERSONALIZATION_GIVEN, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			return null;
+		}
+		return PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class).getMasterFile();
+	}
 
 	/**
 	 * Returns the elementary file with the given file identifier under the chosen parent object of a given personalization.
@@ -140,20 +150,9 @@ public final class PersonalizationHelper {
 	 *            root element should be searched
 	 * @return the found elementary file
 	 */
-	/**
-	 * @return the {@link MasterFile} of the given personalization.
-	 */
-	public static MasterFile getMasterFile(Personalization perso) {
-		if (perso == null) {
-			BasicLogger.log("No personalization given", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-			return null;
-		}
-		return PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class).getMasterFile();
-	}
-
 	public static ElementaryFile getElementaryFileFromPerso(Personalization perso, int fileIdentifier, CardObjectIdentifier df) {
 		if (perso == null) {
-			BasicLogger.log("No personalization given", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			BasicLogger.log(NO_PERSONALIZATION_GIVEN, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 			return null;
 		}
 		CardObject parent;
@@ -200,7 +199,7 @@ public final class PersonalizationHelper {
 	 */
 	public static String getPasswordFromMasterFile(Personalization perso, byte passwordID) {
 		if (perso == null) {
-			BasicLogger.log("No personalization given", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			BasicLogger.log(NO_PERSONALIZATION_GIVEN, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 			return null;
 		}
 		MasterFile mf = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class)
@@ -220,7 +219,7 @@ public final class PersonalizationHelper {
 	public static boolean setPasswordInMasterFile(Personalization perso, byte passwordID, byte[] newPassword)
 			throws AccessDeniedException {
 		if (perso == null) {
-			BasicLogger.log("No personalization given", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			BasicLogger.log(NO_PERSONALIZATION_GIVEN, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 			return false;
 		}
 		MasterFile mf = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class)
@@ -240,7 +239,7 @@ public final class PersonalizationHelper {
 	public static boolean setPasswordLengthInMasterFile(Personalization perso, byte passwordID, int minLength,
 			int maxLength) {
 		if (perso == null) {
-			BasicLogger.log("No personalization given", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			BasicLogger.log(NO_PERSONALIZATION_GIVEN, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 			return false;
 		}
 		MasterFile mf = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class)
@@ -257,7 +256,7 @@ public final class PersonalizationHelper {
 	 */
 	public static Integer getRetryCounterFromMasterFile(Personalization perso, byte passwordID) {
 		if (perso == null) {
-			BasicLogger.log("No personalization given", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			BasicLogger.log(NO_PERSONALIZATION_GIVEN, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 			return null;
 		}
 		MasterFile mf = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class)
@@ -265,8 +264,7 @@ public final class PersonalizationHelper {
 		switch (passwordID) {
 		case Tr03110.ID_PIN:
 			return ProfileHelper.getPinRetryCounterFromMasterFile(mf, perso);
-		case Tr03110.ID_CAN:
-		case Tr03110.ID_PUK:
+		case Tr03110.ID_CAN, Tr03110.ID_PUK:
 			return ProfileHelper.getResetRetryCounterFromMasterFile(mf, perso, passwordID);
 		default:
 			return null;
@@ -283,7 +281,7 @@ public final class PersonalizationHelper {
 	 */
 	public static Integer getDefaultRetryCounterFromMasterFile(Personalization perso, byte passwordID) {
 		if (perso == null) {
-			BasicLogger.log("No personalization given", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			BasicLogger.log(NO_PERSONALIZATION_GIVEN, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 			return null;
 		}
 		MasterFile mf = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class)
@@ -291,8 +289,7 @@ public final class PersonalizationHelper {
 		switch (passwordID) {
 		case Tr03110.ID_PIN:
 			return ProfileHelper.getPinRetryCounterDefaultFromMasterFile(mf);
-		case Tr03110.ID_CAN:
-		case Tr03110.ID_PUK:
+		case Tr03110.ID_CAN, Tr03110.ID_PUK:
 			return ProfileHelper.getResetRetryCounterFromMasterFile(mf, perso, passwordID);
 		default:
 			return null;
@@ -309,7 +306,7 @@ public final class PersonalizationHelper {
 	 */
 	public static boolean setDefaultRetryCounterInMasterFile(Personalization perso, byte passwordID, int value) {
 		if (perso == null) {
-			BasicLogger.log("No personalization given", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			BasicLogger.log(NO_PERSONALIZATION_GIVEN, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 			return false;
 		}
 		MasterFile mf = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class)
@@ -317,20 +314,13 @@ public final class PersonalizationHelper {
 		switch (passwordID) {
 		case Tr03110.ID_PIN:
 			return ProfileHelper.setPinRetryCounterDefaultInMasterFile(mf, value);
-		case Tr03110.ID_CAN:
-		case Tr03110.ID_PUK:
+		case Tr03110.ID_CAN, Tr03110.ID_PUK:
 			return ProfileHelper.setResetRetryCounterInMasterFile(mf, passwordID, value);
 		default:
 			return false;
 		}
 	}
 
-	/**
-	 * Parses a binary CVCA certificate (the raw {@code *.cvcert} content).
-	 *
-	 * @param cvcData the binary certificate bytes
-	 * @return the parsed certificate, or {@code null} if it cannot be parsed
-	 */
 	/**
 	 * The two data groups only a residence permit (eAT) has: DG19 "Nebenbestimmungen I" and
 	 * DG20 "Nebenbestimmungen II" of the eID application (BSI TR-03127, "Residence Permit I/II" in

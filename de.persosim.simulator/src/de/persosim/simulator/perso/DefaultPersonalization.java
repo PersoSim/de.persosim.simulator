@@ -620,26 +620,24 @@ public abstract class DefaultPersonalization extends PersonalizationImpl impleme
 		eIdAppl.addChild(eidDg18);
 	}
 
+	/**
+	 * DG19 "Nebenbestimmungen I", not created here.
+	 * <p>
+	 * Only a residence permit (eAT) has this data group (BSI TR-03127). On an identity card or a union-citizen card
+	 * it must not exist at all, so a SELECT is answered with 6A82 and not with empty content, since a terminal has
+	 * to distinguish those two states. {@link perso.AbstractProfileAT} creates DG19 and DG20 from the profile's own
+	 * text. Creating them here with fixed content would give every card built on this base,
+	 * {@link DefaultPersoTestPki} among them, a data group that does not belong to the document.
+	 */
 	protected void addEidDg19(DedicatedFile eIdAppl) throws AccessDeniedException {
-		CardFile eidDg19 = new ElementaryFile(
-				new FileIdentifier(0x0113),
-				new ShortFileIdentifier(0x13),
-				HexString
-						.toByteArray("7316A1140C125245534944454E4345205045524D49542031"),
-				getAccessRightReadEidDg(19), getAccessRightUpdateEidDg(19),
-				SecCondition.DENIED);
-		eIdAppl.addChild(eidDg19);
+		// do not create DG
 	}
 
+	/**
+	 * DG20 "Nebenbestimmungen II" - not created here, see {@link #addEidDg19(DedicatedFile)}.
+	 */
 	protected void addEidDg20(DedicatedFile eIdAppl) throws AccessDeniedException {
-		CardFile eidDg20 = new ElementaryFile(
-				new FileIdentifier(0x0114),
-				new ShortFileIdentifier(0x14),
-				HexString
-						.toByteArray("7416A1140C125245534944454E4345205045524D49542031"),
-				getAccessRightReadEidDg(20),getAccessRightUpdateEidDg(20),
-				SecCondition.DENIED);
-		eIdAppl.addChild(eidDg20);
+		// do not create DG
 	}
 
 	protected void addEidDg21(DedicatedFile eIdAppl) throws AccessDeniedException {

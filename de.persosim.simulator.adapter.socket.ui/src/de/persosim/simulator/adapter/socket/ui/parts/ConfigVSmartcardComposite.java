@@ -41,6 +41,9 @@ import de.persosim.simulator.preferences.PersoSimPreferenceManager;
 
 public class ConfigVSmartcardComposite extends Composite implements ValidatedConfiguration, CheckableTechnology {
 
+	/** Notified with the verdict of every check that ran, see CheckableTechnology. */
+	private java.util.function.Consumer<Boolean> checkResultListener;
+
 	private Text port;
 	/** Runs the pre-start check of the configured port. */
 	private Button buttonCheck;
@@ -275,11 +278,13 @@ public class ConfigVSmartcardComposite extends Composite implements ValidatedCon
 		Integer portToCheck = portToCheck();
 		if (portToCheck == null) {
 			showInvalidPort(port.getText(), keepMessagesOnFailure);
+			reportCheckResult(false);
 			return false;
 		}
 		// Synchronous, because the wizard needs the verdict before it starts anything.
 		boolean available = probe(portToCheck.intValue());
 		showResult(portToCheck.intValue(), available, keepMessagesOnFailure);
+		reportCheckResult(available);
 		return available;
 	}
 
@@ -359,4 +364,17 @@ public class ConfigVSmartcardComposite extends Composite implements ValidatedCon
 			validationListener.run();
 		}
 	}
+
+	@Override
+	public void setCheckResultListener(java.util.function.Consumer<Boolean> listener) {
+		this.checkResultListener = listener;
+	}
+
+	/** Hands the verdict of a check that just ran to whoever asked for it (the wizard's flow bar). */
+	private void reportCheckResult(boolean ready) {
+		if (checkResultListener != null) {
+			checkResultListener.accept(ready);
+		}
+	}
+
 }

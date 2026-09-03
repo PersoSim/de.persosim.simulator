@@ -82,7 +82,7 @@ public abstract class AbstractProfile extends DefaultPersoTestPki {
 	public static String getMrzLine1of3(String documentType, String issuingCountry, String documentNumber) {
 		String line1;
 
-		if(documentType == null || (documentType.length() <= 0) || (documentType.length() > 2)) {throw new IllegalArgumentException("document type must be 1 or 2 characters long");}
+		if(documentType == null || documentType.isEmpty() || (documentType.length() > 2)) {throw new IllegalArgumentException("document type must be 1 or 2 characters long");}
 
 		line1 = documentType;
 
@@ -90,7 +90,7 @@ public abstract class AbstractProfile extends DefaultPersoTestPki {
 			line1 += Mrz.Filler;
 		}
 
-		if(issuingCountry == null || (issuingCountry.length() <= 0) || (documentType.length() > 3)) {throw new IllegalArgumentException("issuing country must be between 1 or 3 characters long");}
+		if(issuingCountry == null || issuingCountry.isEmpty() || (documentType.length() > 3)) {throw new IllegalArgumentException("issuing country must be between 1 or 3 characters long");}
 
 		line1 += issuingCountry;
 
@@ -186,7 +186,7 @@ public abstract class AbstractProfile extends DefaultPersoTestPki {
 		}
 
 		ChangeablePasswordAuthObject can = new ChangeablePasswordAuthObject(new AuthObjectIdentifier(ID_CAN),
-				"500540".getBytes(StandardCharsets.UTF_8), "CAN", 6, 6, SecCondition.DENIED, SecCondition.DENIED);
+				DEFAULT_CAN.getBytes(StandardCharsets.UTF_8), "CAN", 6, 6, SecCondition.DENIED, SecCondition.DENIED);
 		mf.addChild(can);
 
 		PasswordAuthObjectWithRetryCounter pin = new PasswordAuthObjectWithRetryCounter(new AuthObjectIdentifier(3),
@@ -203,7 +203,7 @@ public abstract class AbstractProfile extends DefaultPersoTestPki {
 		}
 
 		ChangeablePasswordAuthObject puk = new ChangeablePasswordAuthObject(
-				new AuthObjectIdentifier(ID_PUK), "9876543210".getBytes(StandardCharsets.UTF_8),
+				new AuthObjectIdentifier(ID_PUK), DEFAULT_PUK.getBytes(StandardCharsets.UTF_8),
 				"PUK", 10, 10, SecCondition.DENIED, SecCondition.DENIED, getPukResetRetryCounter());
 		mf.addChild(puk);
 	}
@@ -380,7 +380,7 @@ public abstract class AbstractProfile extends DefaultPersoTestPki {
 	protected void addEidDg10(DedicatedFile eIdAppl) throws AccessDeniedException {
 		initPersonalizationDataContainer();
 		String plainData = persoDataContainer.getDg10PlainData();
-		if ((plainData == null)|| (plainData.length() == 0)) {
+		if (plainData == null || plainData.isEmpty()) {
 			// do not create DG
 			return;
 		}

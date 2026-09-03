@@ -15,7 +15,8 @@ import org.junit.AfterClass;
 import org.junit.Assume;
 import org.junit.BeforeClass;
 
-import de.persosim.driver.connector.ui.theme.ThemeColors;
+import de.persosim.driver.connector.ui.checkers.ValidatedInput;
+import de.persosim.simulator.checkers.FieldCheckResult.State;
 
 /**
  * Base for tests of the technology configuration panels: provides the display, skips the class when
@@ -87,10 +88,14 @@ public abstract class SwtTestSupport {
 			if (label.getText().isEmpty() || !(label.getLayoutData() instanceof GridData gd) || gd.exclude) {
 				continue;
 			}
-			// The colours come from the stylesheet now (ThemeColors), not from SWT's system colours.
-			if (label.getForeground().equals(ThemeColors.color(display, ThemeColors.Key.MESSAGE_ERROR))) {
+			// The text of every state has the same colour (black in the light scheme), so the states are
+			// distinguished by the symbol in front of it, as on screen.
+			State state = ValidatedInput.stateOf(label);
+			if (state == State.ERROR) {
 				rows.add("RED " + label.getText());
-			} else if (label.getForeground().equals(ThemeColors.color(display, ThemeColors.Key.LOG_INFO))) {
+			} else if (state == State.WARNING) {
+				rows.add("YELLOW " + label.getText());
+			} else if (state == State.OK) {
 				rows.add("GREEN " + label.getText());
 			}
 		}

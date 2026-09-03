@@ -138,7 +138,7 @@ public class PersoSimStartStopCycleTest extends PersoSimTestCase {
 	 * (caused by unblocking the PIN) is visible without reloading anything.
 	 */
 	@Test
-	public void testPukResetCounterOfTheRunningCardIsReadable() throws AccessDeniedException {
+	public void testPukResetCounterOfTheRunningCardIsReadable() {
 		assertTrue(persoSim.loadPersonalization(new Profile12()));
 
 		MasterFile live = persoSim.getMasterFile();
@@ -159,7 +159,7 @@ public class PersoSimStartStopCycleTest extends PersoSimTestCase {
 	 * Retrieved Data therefore keeps showing the profile, the Credential Status the live card.
 	 */
 	@Test
-	public void testTheSimulationDoesNotChangeTheProfilesValues() throws AccessDeniedException {
+	public void testTheSimulationDoesNotChangeTheProfilesValues() {
 		Personalization shown = new Profile12();
 		assertTrue(persoSim.loadPersonalization(copyForSimulator(shown)));
 		MasterFile live = persoSim.getMasterFile();

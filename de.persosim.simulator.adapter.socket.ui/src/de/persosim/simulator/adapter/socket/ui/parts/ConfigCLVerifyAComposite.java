@@ -26,6 +26,9 @@ import de.persosim.simulator.preferences.PersoSimPreferenceManager;
 
 public class ConfigCLVerifyAComposite extends Composite implements ValidatedConfiguration, CheckableTechnology {
 
+	/** Notified with the verdict of every check that ran, see CheckableTechnology. */
+	private java.util.function.Consumer<Boolean> checkResultListener;
+
 	private StringFieldEditor sfeAddress;
 	private Text addressText;
 	private Button buttonCheck;
@@ -272,6 +275,7 @@ public class ConfigCLVerifyAComposite extends Composite implements ValidatedConf
 		// Synchronous, because the wizard needs the verdict before it starts anything.
 		Outcome outcome = run(probe);
 		showResults(probe, outcome, keepMessagesOnFailure);
+		reportCheckResult(outcome.allOk());
 		return outcome.allOk();
 	}
 
@@ -457,4 +461,17 @@ public class ConfigCLVerifyAComposite extends Composite implements ValidatedConf
 			validationListener.run();
 		}
 	}
+
+	@Override
+	public void setCheckResultListener(java.util.function.Consumer<Boolean> listener) {
+		this.checkResultListener = listener;
+	}
+
+	/** Hands the verdict of a check that just ran to whoever asked for it (the wizard's flow bar). */
+	private void reportCheckResult(boolean ready) {
+		if (checkResultListener != null) {
+			checkResultListener.accept(ready);
+		}
+	}
+
 }

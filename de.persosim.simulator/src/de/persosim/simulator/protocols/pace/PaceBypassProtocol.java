@@ -253,6 +253,13 @@ public class PaceBypassProtocol implements Pace, Protocol, Iso7816, ApduSpecific
 					sw = pinResponse.getStatusWord();
 					note = pinResponse.getResponse();
 				}
+				else if ((passwordObject != null) && (passwordObject.getPasswordIdentifier() == ID_PUK)) {
+					// A wrong PUK uses one up here as well. This is the path a Standard Reader takes, i.e. where
+					// the "Enter PUK" of the reader is answered.
+					ResponseData pukResponse = AbstractPaceProtocol.getMutualAuthenticatePukResponsePaceFailed(passwordObject, getProtocolName());
+					sw = pukResponse.getStatusWord();
+					note = pukResponse.getResponse();
+				}
 				else {
 					sw = Iso7816.SW_6300_AUTHENTICATION_FAILED;
 					note = "Provided password does NOT match expected one";

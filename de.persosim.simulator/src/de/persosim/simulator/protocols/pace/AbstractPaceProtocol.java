@@ -28,6 +28,7 @@ import org.globaltester.logging.tags.LogTag;
 import de.persosim.simulator.apdu.ResponseApdu;
 import de.persosim.simulator.cardobjects.AuthObjectIdentifier;
 import de.persosim.simulator.cardobjects.CardObject;
+import de.persosim.simulator.cardobjects.ChangeablePasswordAuthObject;
 import de.persosim.simulator.cardobjects.CardObjectIdentifier;
 import de.persosim.simulator.cardobjects.CardObjectUtils;
 import de.persosim.simulator.cardobjects.DomainParameterSetCardObject;
@@ -746,6 +747,11 @@ public abstract class AbstractPaceProtocol extends AbstractProtocolStateMachine 
 					sw = pinResponse.getStatusWord();
 					note = pinResponse.getResponse();
 				}
+				else if (pacePassword.getPasswordIdentifier() == Pace.ID_PUK) {
+					ResponseData pukResponse = getMutualAuthenticatePukResponsePaceFailed(pacePassword, protocolName);
+					sw = pukResponse.getStatusWord();
+					note = pukResponse.getResponse();
+				}
 				else {
 					sw = Iso7816.SW_6300_AUTHENTICATION_FAILED;
 					note = "authentication token received from PCD does NOT match expected one";
@@ -896,6 +902,49 @@ public abstract class AbstractPaceProtocol extends AbstractProtocolStateMachine 
 			sw = (short) 0x6983;
 
 			note = protocolName + " with PIN has failed - PIN retry counter could not be decremented; is already 0";
+		}
+
+		log(note, LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
+		return new ResponseData(sw, note);
+	}
+
+
+	/**
+	 * This method returns data required to send a response APDU for Mutual Authenticate if PACE was performed using
+	 * PUK as password and failed.
+	 * <p>
+	 * Every attempt uses up one PUK: its reset retry counter is decremented, i.e. the counter the Credential Status
+	 * of a running simulation shows as "Reset Counter". A wrong PUK thus brings the card closer to the state in
+	 * which the PIN cannot be unblocked at all, and makes that state reachable. A PUK that is used up cannot be
+	 * used for anything. This is reported as a blocked authentication method (6983), not as a mere mismatch, and
+	 * the counter stays at 0.
+	 * <p>
+	 * A profile whose PUK carries no such counter (most of them) is unaffected: there is nothing to consume, and
+	 * the answer is the plain mismatch.
+	 *
+	 * @param pacePasswordPuk the card's PUK object PACE was performed with
+	 * @param protocolName    the name of the protocol, for the log
+	 * @return data required to send a response APDU for Mutual Authenticate
+	 */
+	public static ResponseData getMutualAuthenticatePukResponsePaceFailed(PasswordAuthObject pacePasswordPuk, String protocolName)
+	{
+		if (!(pacePasswordPuk instanceof ChangeablePasswordAuthObject puk) || !puk.isResetRetryCounterAvailable()) {
+			return new ResponseData(Iso7816.SW_6300_AUTHENTICATION_FAILED,
+					"authentication token received from PCD does NOT match expected one");
+		}
+
+		short sw;
+		String note;
+		if (puk.getResetRetryCounterCurrentValue() > 0) {
+			puk.decrementResetRetryCounter();
+			sw = Iso7816.SW_6300_AUTHENTICATION_FAILED;
+			note = protocolName + " with PUK has failed - PUK reset retry counter has been decremented, current value is: "
+					+ puk.getResetRetryCounterCurrentValue();
+		}
+		else {
+			// 6983 = authentication method blocked, as for a PIN whose retry counter is 0 above.
+			sw = (short) 0x6983;
+			note = protocolName + " with PUK has failed - PUK is used up, its reset retry counter is already 0";
 		}
 
 		log(note, LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
