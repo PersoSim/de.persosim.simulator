@@ -57,6 +57,12 @@ public abstract class AbstractProfile extends DefaultPersoTestPki {
 	private static final String DEFAULT_PUK = "9876543210";
 	private static final String DEFAULT_CAN = "500540";
 	private static final String DEFAULT_PIN = "123456";
+	/**
+	 * How long the PIN of a card in the field is. A transport PIN is one digit shorter and has to be
+	 * changed into a full-length one before the eID function is used, so the PIN object of a profile that ships one
+	 * has to accept both lengths (see where it is built).
+	 */
+	private static final int PIN_LENGTH = 6;
 	protected PersonalizationDataContainer persoDataContainer;
 
 	public abstract void setPersoDataContainer();
@@ -189,8 +195,12 @@ public abstract class AbstractProfile extends DefaultPersoTestPki {
 				DEFAULT_CAN.getBytes(StandardCharsets.UTF_8), "CAN", 6, 6, SecCondition.DENIED, SecCondition.DENIED);
 		mf.addChild(can);
 
+		// The minimum comes from the PIN the profile actually ships: a profile with an ordinary PIN gets
+		// 6..6 as before, while one shipping a transport PIN gets 5..6, so the shorter PIN is valid as it is
+		// and Change Reference Data can turn it into a full-length one. Deriving it means the two can never
+		// contradict each other.
 		PasswordAuthObjectWithRetryCounter pin = new PasswordAuthObjectWithRetryCounter(new AuthObjectIdentifier(3),
-				getPin().getBytes(StandardCharsets.UTF_8), "PIN", 6, 6, 3,
+				getPin().getBytes(StandardCharsets.UTF_8), "PIN", getPin().length(), PIN_LENGTH, 3,
 				new TaSecurityCondition(TerminalType.AT,
 						new RelativeAuthorization(CertificateRole.TERMINAL, new BitField(38).flipBit(5))),
 				new OrSecCondition(new PaceWithPasswordSecurityCondition("PIN"), new PaceWithPasswordSecurityCondition("PUK")),

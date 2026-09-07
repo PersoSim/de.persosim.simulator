@@ -3,13 +3,13 @@ package de.persosim.simulator.perso;
 import java.io.StringReader;
 import java.security.KeyPair;
 
+import de.persosim.simulator.documents.Mrz;
+
 /**
  * eAT profile 04: Dr. Alanis MacDiarmid, New Zealander.
  * <p>
- * The data come from the requirement's spreadsheet (2026-07-24_eATs.xlsx, column "Profil04"). What it does
- * not name comes from {@link AbstractProfileAT}: the expiry date, the security EFs, the CA/RI keys and the two
- * data groups of an eAT, DG19 (Nebenbestimmungen I) and DG20 (Nebenbestimmungen II), which the spreadsheet
- * leaves blank.
+ * The data come from the requirement's spreadsheet (2026-07-24_eATs.xlsx). What it does
+ * not name comes from {@link AbstractProfileAT}: the expiry date, the security EFs and the CA/RI keys.
  * <p>
  * What is particular about this one:
  * <ul>
@@ -18,6 +18,8 @@ import java.security.KeyPair;
  * one string, so the lines are joined by a comma.</li>
  * <li>The date of birth is the day the Zentralstelle fuer das Chiffrierwesen was renamed, which later became the
  * BSI.</li>
+ * <li>The MRZ carries no sex: the field holds the filler character
+ * '&lt;' instead of 'M' or 'F', which is how ICAO 9303 encodes an unspecified sex.</li>
  * </ul>
  */
 public class ProfileAT04 extends AbstractProfileAT {
@@ -25,8 +27,11 @@ public class ProfileAT04 extends AbstractProfileAT {
 	@Override
 	protected void updateMrz(PersonalizationDataContainer persoDataContainer) {
 		String documentNumber = "00000AT04";
-		// The spreadsheet names no sex.
-		String sex = "F";
+		// This profile has no sex: the spreadsheet names none, and a document that leaves the field
+		// unspecified is one of the cases a terminal has to cope with. ICAO 9303 encodes that as the filler
+		// character, so the MRZ reads '<' where the other profiles read 'M' or 'F'. The composite check digit
+		// of line 2 does not cover the sex field, so only that one character differs.
+		String sex = Mrz.Filler;
 		// The MRZ carries A-Z and '<' only, so the name stands there without its diacritics.
 		String mrzLine3 = "MACDIARMID<<ALANIS<<<<<<<<<<<<";
 		String mrz = persoDataContainer.createMrzFromDgs(documentNumber, sex, mrzLine3);
@@ -55,6 +60,10 @@ public class ProfileAT04 extends AbstractProfileAT {
 		persoDataContainer.setDg17CountryPlainData("D");
 		persoDataContainer.setDg17ZipPlainData("72488");
 		persoDataContainer.setDg18PlainData("02760804370104");
+
+        // DG19 carries a text, DG20 does not exist at all: not set here means the file is never
+		// created, so a SELECT of DG20 is answered with 6A82.
+		persoDataContainer.setDg19PlainData("Lorem ipsum");
 
 		updateMrz(persoDataContainer);
 	}

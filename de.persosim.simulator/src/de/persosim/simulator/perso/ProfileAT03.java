@@ -6,10 +6,8 @@ import java.security.KeyPair;
 /**
  * eAT profile 03: Sofia Perez Esquivel, Uruguayan.
  * <p>
- * The data come from the requirement's spreadsheet (2026-07-24_eATs.xlsx, column "Profil03"). What it does
- * not name comes from {@link AbstractProfileAT} - the expiry date, the security EFs, the CA/RI keys and the two
- * data groups of an eAT, DG19 (Nebenbestimmungen I) and DG20 (Nebenbestimmungen II), which the spreadsheet
- * leaves blank.
+ * The data come from the requirement's spreadsheet (2026-07-24_eATs.xlsx). What it does
+ * not name comes from {@link AbstractProfileAT} - the expiry date, the security EFs and the CA/RI keys.
  * <p>
  * What is particular about this one:
  * <ul>
@@ -52,6 +50,11 @@ public class ProfileAT03 extends AbstractProfileAT {
 		persoDataContainer.setDg17CountryPlainData("D");
 		persoDataContainer.setDg17ZipPlainData("15890");
 		persoDataContainer.setDg18PlainData("02761200670120");
+
+		// Both residence-permit data groups are present but empty, a state a terminal has to distinguish
+		// from a missing data group.
+		persoDataContainer.setDg19PlainData("");
+		persoDataContainer.setDg20PlainData("");
 
 		updateMrz(persoDataContainer);
 	}

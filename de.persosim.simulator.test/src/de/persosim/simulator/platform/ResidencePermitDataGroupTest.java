@@ -17,6 +17,10 @@ import de.persosim.simulator.perso.Personalization;
 import de.persosim.simulator.perso.PersonalizationDataContainer;
 import de.persosim.simulator.perso.Profile01;
 import de.persosim.simulator.perso.ProfileAT01;
+import de.persosim.simulator.perso.ProfileAT02;
+import de.persosim.simulator.perso.ProfileAT03;
+import de.persosim.simulator.perso.ProfileAT04;
+import de.persosim.simulator.perso.ProfileAT05;
 import de.persosim.simulator.perso.export.OrderedFileList;
 import de.persosim.simulator.test.PersoSimTestCase;
 import de.persosim.simulator.tlv.TlvDataObject;
@@ -72,15 +76,33 @@ public class ResidencePermitDataGroupTest extends PersoSimTestCase {
 	}
 
 	/**
-	 * An eAT profile keeps its own text (the placeholder the shipped profiles carry), so the missing container default
-	 * changes nothing for them.
+	 * Each eAT profile carries what its class says, and together the five produce all three states a terminal has to
+	 * distinguish: present with a text, present but empty, and not present at all. The state depends on the container
+	 * value alone: a text creates the file, an empty string creates it empty, and an unset value creates nothing.
 	 */
 	@Test
-	public void testTheEatProfilesKeepTheirText() throws AccessDeniedException {
-		Personalization eat = new ProfileAT01();
+	public void testEachEatProfileCarriesItsOwnState() throws Exception {
+		assertEquals("Lorem ipsum", textOf(new ProfileAT01(), 19));
+		assertEquals("dolor sit amet", textOf(new ProfileAT01(), 20));
+		assertEquals("Lorem ipsum", textOf(new ProfileAT02(), 19));
+		assertEquals("dolor sit amet", textOf(new ProfileAT02(), 20));
 
-		assertEquals("LOREM IPSUM 1", textOf(eat, 19));
-		assertEquals("LOREM IPSUM 2", textOf(eat, 20));
+		// AT03: both there, both empty.
+		Personalization empty = new ProfileAT03();
+		assertTrue("AT03 has no DG19", PersonalizationHelper.hasResidencePermitDataGroup(empty, 19));
+		assertTrue("AT03 has no DG20", PersonalizationHelper.hasResidencePermitDataGroup(empty, 20));
+		assertEquals("", textOf(empty, 19));
+		assertEquals("", textOf(empty, 20));
+
+		// AT04: DG19 with a text, no DG20 at all.
+		Personalization one = new ProfileAT04();
+		assertEquals("Lorem ipsum", textOf(one, 19));
+		assertFalse("AT04 carries a DG20", PersonalizationHelper.hasResidencePermitDataGroup(one, 20));
+
+		// AT05: neither of the two.
+		Personalization none = new ProfileAT05();
+		assertFalse("AT05 carries a DG19", PersonalizationHelper.hasResidencePermitDataGroup(none, 19));
+		assertFalse("AT05 carries a DG20", PersonalizationHelper.hasResidencePermitDataGroup(none, 20));
 	}
 
 	/** Writing the text of an existing data group. The content is the free-text structure of the profiles. */

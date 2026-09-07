@@ -7,11 +7,27 @@ import de.persosim.simulator.crypto.CryptoUtil;
 import de.persosim.simulator.utils.HexString;
 
 /**
- * @author slutters
+ * nPA profile 02.
+ * <p>
+ * Two things are particular about it: it has no DG10 at all (a card issued before the
+ * nationality became mandatory), and it ships a 5-digit transport PIN, not the
+ * 6-digit PIN every other profile has. A transport PIN is what the holder receives with the letter and
+ * has to change before using the eID function. The PIN object therefore accepts 5 and 6 digits (see
+ * {@link AbstractProfile}), so the shipped PIN is valid as it is and Change Reference Data can turn it into
+ * a full-length one.
  *
+ * @author slutters
  */
 public class Profile02 extends AbstractProfile {
-	
+
+	/** The transport PIN this profile ships, one digit shorter than {@code AbstractProfile}'s default. */
+	private static final String TRANSPORT_PIN = "12345";
+
+	@Override
+	public String getPin() {
+		return TRANSPORT_PIN;
+	}
+
 	@Override
 	public void setPersoDataContainer() {
 		persoDataContainer = PersonalizationDataContainer.getDefaultContainer();

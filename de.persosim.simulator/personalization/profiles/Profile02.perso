@@ -44,9 +44,9 @@
             <identifier id="21">
               <identifier>3</identifier>
             </identifier>
-            <password id="22">313233343536</password>
+            <password id="22">3132333435</password>
             <passwordName>PIN</passwordName>
-            <minLengthOfPasswordInBytes>6</minLengthOfPasswordInBytes>
+            <minLengthOfPasswordInBytes>5</minLengthOfPasswordInBytes>
             <maxLengthOfPasswordInBytes>6</maxLengthOfPasswordInBytes>
             <pinManagementCondition class="de.persosim.simulator.seccondition.TaSecurityCondition" id="23">
               <terminalType>AT</terminalType>
