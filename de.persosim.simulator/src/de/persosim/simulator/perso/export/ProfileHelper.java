@@ -64,7 +64,7 @@ public abstract class ProfileHelper
 	public static final String PERSO_FILE_SUFFIX = ".perso";
 	/**
 	 * Bundled profiles that are never shown: {@code DefaultPersoGt.perso} is the reference card the
-	 * simulator loads by itself and has the same data as {@code Profile01.perso}, so a second entry
+	 * simulator loads by itself and has the same data as {@code nPA_01_E-MUSTERMANN.perso}, so a second entry
 	 * with the same content would only confuse. Kept in one place, because everything that lists
 	 * profiles has to leave them out: the wizard's dropdowns and file dialog as well as the generated
 	 * profile overview.
@@ -87,7 +87,7 @@ public abstract class ProfileHelper
 	public static final String OVERLAY_PROFILES_PREF_PRETTY_PRINT = "pretty_print"; // default: false
 
 	/**
-	 * @param fileName a profile file name, e.g. {@code Profile01.perso}
+	 * @param fileName a profile file name, e.g. {@code nPA_01_E-MUSTERMANN.perso}
 	 * @return whether the profile may be shown in a list of profiles, see {@link #PROFILES_NOT_SHOWN}
 	 */
 	public static boolean isProfileShown(String fileName)
@@ -493,8 +493,8 @@ public abstract class ProfileHelper
 		String pathPersoFileName = pathPerso.getFileName().toString();
 		String pathAfterRootPathPersosWithoutFileName = ProfileHelper.createMissingOverlayProfileDirectories(pathPersoAbsFilePath, pathPersoFileName);
 
-		String currentFileNameWithoutSuffix = pathPersoFileName.substring(0, pathPersoFileName.lastIndexOf(ProfileHelper.PERSO_FILE_SUFFIX));
-		String currentFileNameOverlay = currentFileNameWithoutSuffix + ProfileHelper.OVERLAY_PROFILE_FILE_SUFFIX;
+		// Named after the personalization class in the file, not after the file. See overlayNameOf.
+		String currentFileNameOverlay = overlayNameOf(pathPerso);
 		if (pathAfterRootPathPersosWithoutFileName != null && !pathAfterRootPathPersosWithoutFileName.isEmpty())
 			pathAfterRootPathPersosWithoutFileName = pathAfterRootPathPersosWithoutFileName + File.separator;
 		return rootPathProfileOverlays.toAbsolutePath().toString() + File.separator + pathAfterRootPathPersosWithoutFileName + currentFileNameOverlay;
@@ -549,19 +549,47 @@ public abstract class ProfileHelper
 	 * @param rootPathProfiles the profiles root
 	 * @param rootPathOverlays the overlays root
 	 * @param persoFile        a profile file below the profiles root
-	 * @return where its overlay profile belongs: the same relative path below the overlays root, with the
-	 *         overlay file suffix
+	 * @return where its overlay profile belongs: the same relative directory below the overlays root, and
+	 *         the name of the personalization class the file holds, plus the overlay suffix
 	 */
 	private static String overlayPathIn(Path rootPathProfiles, Path rootPathOverlays, Path persoFile)
 	{
-		String fileName = persoFile.getFileName().toString();
-		String overlayName = fileName.substring(0, fileName.lastIndexOf(PERSO_FILE_SUFFIX)) + OVERLAY_PROFILE_FILE_SUFFIX;
 		Path relativeDirectory = rootPathProfiles.toAbsolutePath().relativize(persoFile.toAbsolutePath()).getParent();
 		Path target = rootPathOverlays.toAbsolutePath();
 		if (relativeDirectory != null) {
 			target = target.resolve(relativeDirectory);
 		}
-		return target.resolve(overlayName).toString();
+		return target.resolve(overlayNameOf(persoFile)).toString();
+	}
+
+	/**
+	 * The overlay of a profile is named after its personalization class, not after its file:
+	 * {@link #getOverlayProfileFilePathForPerso(Personalization)} looks for that name and the RCP's
+	 * "Persist" writes it, and a {@link Personalization} knows its class but not the file it came from. With
+	 * a file like {@code eAT_01_K-SATO.perso}, naming the overlay after the file would create an overlay
+	 * that is never found again.
+	 *
+	 * @param persoFile a personalization file
+	 * @return the name its overlay profile has to have
+	 */
+	private static String overlayNameOf(Path persoFile)
+	{
+		String fileName = persoFile.getFileName().toString();
+		try {
+			Personalization perso = CommandParser.getPerso(persoFile.toAbsolutePath().toString(), true);
+			if (perso != null) {
+				return perso.getClass().getSimpleName() + OVERLAY_PROFILE_FILE_SUFFIX;
+			}
+		}
+		catch (RuntimeException e) {
+			// An outdated or foreign file, or one whose personalization class is missing from this build:
+			// deserializing it throws. Answering with the file's own name keeps the caller's per-file
+			// try/catch in charge, which reports and skips this one file. One unusable profile must not
+			// stop the others, and above all it must not keep the application from starting.
+			BasicLogger.log("Cannot read '" + fileName + "' to name its overlay profile, using the file name.",
+					LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+		}
+		return fileName.substring(0, fileName.lastIndexOf(PERSO_FILE_SUFFIX)) + OVERLAY_PROFILE_FILE_SUFFIX;
 	}
 
 	/**

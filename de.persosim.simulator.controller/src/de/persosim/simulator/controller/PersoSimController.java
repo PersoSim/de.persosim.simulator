@@ -300,8 +300,8 @@ public class PersoSimController implements IApplication
 		BasicLogger.log("or:", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		BasicLogger.log(nameExe + " loadperso <absolutePathToPersoFile>|<nameOfPredefinedPersoTemplate>", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		BasicLogger.log("\t--> Load a personalization file into PersoSim.", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-		BasicLogger.log("\tExample (Absolute Path, Windows): " + nameExe + " loadperso \"C:\\\\PersoSimDir\\profiledir\\Profile02.perso\"", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-		BasicLogger.log("\tExample (Perso Template)        : " + nameExe + " loadperso Profile03.perso", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+		BasicLogger.log("\tExample (Absolute Path, Windows): " + nameExe + " loadperso \"C:\\\\PersoSimDir\\profiledir\\nPA_02_A-MUSTERMANN.perso\"", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+		BasicLogger.log("\tExample (Perso Template)        : " + nameExe + " loadperso nPA_03_J-MUSTERMANN.perso", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 
 		BasicLogger.log("or:", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		BasicLogger.log(nameExe + " sendapdu <apduAsHexString>", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));

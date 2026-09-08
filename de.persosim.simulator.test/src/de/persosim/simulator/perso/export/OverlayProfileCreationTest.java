@@ -25,7 +25,7 @@ public class OverlayProfileCreationTest extends PersoSimTestCase {
 
 	/** A shipped profile to copy, relative to this bundle (the working directory of a test run). */
 	private static final Path SHIPPED_PROFILE = Path
-			.of("../de.persosim.simulator/personalization/profiles/Profile01.perso");
+			.of("../de.persosim.simulator/personalization/profiles/nPA_01_E-MUSTERMANN.perso");
 
 	private Path profiles;
 	private Path overlays;
@@ -40,7 +40,7 @@ public class OverlayProfileCreationTest extends PersoSimTestCase {
 	/** A readable profile gets its overlay profile. */
 	@Test
 	public void testOverlayProfileIsCreated() throws IOException {
-		copyShippedProfile("Profile01.perso");
+		copyShippedProfile("nPA_01_E-MUSTERMANN.perso");
 
 		ProfileHelper.createAllMissingOverlayProfileFiles(profiles, overlays, false);
 
@@ -54,7 +54,7 @@ public class OverlayProfileCreationTest extends PersoSimTestCase {
 		// build looks to the deserialization.
 		Files.writeString(profiles.resolve("Broken.perso"),
 				"<de.persosim.simulator.perso.ProfileDoesNotExist id=\"1\"/>\n", StandardCharsets.UTF_8);
-		copyShippedProfile("Profile01.perso");
+		copyShippedProfile("nPA_01_E-MUSTERMANN.perso");
 
 		ProfileHelper.createAllMissingOverlayProfileFiles(profiles, overlays, false);
 
@@ -66,7 +66,7 @@ public class OverlayProfileCreationTest extends PersoSimTestCase {
 	/** An existing overlay profile is kept: only the missing ones are created. */
 	@Test
 	public void testExistingOverlayProfileIsKept() throws IOException {
-		copyShippedProfile("Profile01.perso");
+		copyShippedProfile("nPA_01_E-MUSTERMANN.perso");
 		Files.createDirectories(overlays);
 		Path existing = overlays.resolve("Profile01.json");
 		Files.writeString(existing, "{}", StandardCharsets.UTF_8);
@@ -80,7 +80,7 @@ public class OverlayProfileCreationTest extends PersoSimTestCase {
 	@Test
 	public void testSubDirectoriesAreMirrored() throws IOException {
 		Path subDirectory = Files.createDirectories(profiles.resolve("special"));
-		Files.copy(SHIPPED_PROFILE, subDirectory.resolve("Profile01.perso"));
+		Files.copy(SHIPPED_PROFILE, subDirectory.resolve("nPA_01_E-MUSTERMANN.perso"));
 
 		ProfileHelper.createAllMissingOverlayProfileFiles(profiles, overlays, false);
 

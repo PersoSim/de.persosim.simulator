@@ -23,4 +23,13 @@ public class ProfileUB01Test extends ArtifactPersonalizationTest {
 		return perso;
 	}
 
+
+	/**
+	 * The shipped file is named after the document and its holder, not after the class. The class name is only the root
+	 * element inside it. The test therefore names the file it is about.
+	 */
+	@Override
+	protected String getArtifactName() {
+		return "UB_01_M-MUSTERMANN.perso";
+	}
 }

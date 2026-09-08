@@ -18,7 +18,7 @@ public class PersoSimRemoteControlClient
 
 		callReset(null);
 
-		String filePathPerso = "e:\\projects\\globaltester\\dev\\env\\master\\repos\\de.persosim.simulator\\de.persosim.simulator\\personalization\\profiles\\Profile02.perso";
+		String filePathPerso = "e:\\projects\\globaltester\\dev\\env\\master\\repos\\de.persosim.simulator\\de.persosim.simulator\\personalization\\profiles\\nPA_02_A-MUSTERMANN.perso";
 		callLoadPerso(null, filePathPerso);
 		filePathPerso = "c:\\_downloads\\GlobalTester\\profiles\\ProfileOA04.perso";
 		callLoadPerso(null, filePathPerso);

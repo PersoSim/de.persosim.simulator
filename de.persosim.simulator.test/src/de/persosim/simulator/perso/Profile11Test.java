@@ -23,4 +23,13 @@ public class Profile11Test extends ArtifactPersonalizationTest {
 		return perso;
 	}
 
+
+	/**
+	 * The shipped file is named after the document and what the profile is for, not after the class. The
+	 * class name is only the root element inside it. The test therefore names the file it is about.
+	 */
+	@Override
+	protected String getArtifactName() {
+		return "nPA_11_EXPIRED.perso";
+	}
 }

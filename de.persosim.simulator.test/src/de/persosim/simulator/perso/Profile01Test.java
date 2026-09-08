@@ -58,4 +58,13 @@ public class Profile01Test extends ArtifactPersonalizationTest {
 		System.out.println("\t\t\t\tHexString.toByteArray(\"" + HexString.encode(privKeyBytes)+"\")),");
 	} 
 
+
+	/**
+	 * The shipped file is named after the document and its holder, not after the class. The class name is
+	 * only the root element inside it. The test therefore names the file it is about.
+	 */
+	@Override
+	protected String getArtifactName() {
+		return "nPA_01_E-MUSTERMANN.perso";
+	}
 }

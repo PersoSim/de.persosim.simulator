@@ -40,7 +40,7 @@ public class ProfileRiKeysTest extends PersoSimTestCase {
 	/** The shipped profiles, relative to this bundle (the working directory of a test run). */
 	private static final Path PROFILES = Path.of("../de.persosim.simulator/personalization/profiles");
 	/** The reference card and the profile it copies. They share their keys by design. */
-	private static final List<String> SHARED_BY_DESIGN = List.of("DefaultPersoGt", "Profile01");
+	private static final List<String> SHARED_BY_DESIGN = List.of("DefaultPersoGt", "nPA_01_E-MUSTERMANN");
 
 	/** Every shipped profile carries both RI key pairs, and both are usable EC key pairs. */
 	@Test

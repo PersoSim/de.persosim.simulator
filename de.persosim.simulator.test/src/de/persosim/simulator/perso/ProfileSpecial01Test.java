@@ -23,4 +23,13 @@ public class ProfileSpecial01Test extends ArtifactPersonalizationTest {
 		return perso;
 	}
 
+
+	/**
+	 * The shipped file is named after the document and the profile's purpose, not after the class. The class name is
+	 * only the root element inside it. The test therefore names the file it is about.
+	 */
+	@Override
+	protected String getArtifactName() {
+		return "SP_UNSUPPORTED_CHARACTERS.perso";
+	}
 }

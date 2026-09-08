@@ -23,4 +23,13 @@ public class Profile06Test extends ArtifactPersonalizationTest {
 		return perso;
 	}
 
+
+	/**
+	 * The shipped file is named after the document and its holder, not after the class. The class name is
+	 * only the root element inside it. The test therefore names the file it is about.
+	 */
+	@Override
+	protected String getArtifactName() {
+		return "nPA_06_H-VON-DREBENBUSCH-DALGOSSEN.perso";
+	}
 }
