@@ -2,15 +2,17 @@ package de.persosim.simulator.controller;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
+import java.lang.ProcessBuilder.Redirect;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.List;
 
+import org.eclipse.equinox.app.IApplication;
 import org.junit.After;
 import org.junit.Assume;
 import org.junit.Before;
@@ -73,30 +75,103 @@ public class PersoSimControllerTest {
 				PersoSimController.processNameFromPath("/home/someuser/dir/"));
 	}
 
-	/** How the controller asks the operating system whether PersoSim is running. */
+	/**
+	 * How the controller asks the operating system whether PersoSim is running. The command is a list
+	 * of arguments, not a line: {@code Runtime.exec(String)} would split it on blanks (the Windows filter
+	 * survived that only because the quotes happened to land back where they were), and it is deprecated
+	 * since JDK 18.
+	 */
 	@Test
 	public void testTheCommandThatChecksWhetherTheProcessRuns() {
-		assertEquals("tasklist /FI \"IMAGENAME eq PersoSim.exe\" /NH",
+		assertEquals(List.of("tasklist", "/FI", "IMAGENAME eq PersoSim.exe", "/NH"),
 				PersoSimController.checkCommand("windows 11", "PersoSim.exe"));
-		assertEquals("pgrep -x -l PersoSim", PersoSimController.checkCommand("linux", "PersoSim"));
-		assertEquals("pgrep -x -l PersoSim", PersoSimController.checkCommand("mac os x", "PersoSim"));
-		assertNull("an operating system the controller does not know has no command",
+		assertEquals(List.of("pgrep", "-x", "-l", "PersoSim"),
+				PersoSimController.checkCommand("linux", "PersoSim"));
+		assertEquals(List.of("pgrep", "-x", "-l", "PersoSim"),
+				PersoSimController.checkCommand("mac os x", "PersoSim"));
+		assertEquals("an operating system the controller does not know has no command", Collections.emptyList(),
 				PersoSimController.checkCommand("plan 9", "PersoSim"));
-		assertNull("the names are matched on 'win', 'mac', 'nix' and 'nux', so Solaris is not recognised",
+		assertEquals("the names are matched on 'win', 'mac', 'nix' and 'nux', so Solaris is not recognised", Collections.emptyList(),
 				PersoSimController.checkCommand("sunos", "PersoSim"));
-		assertNull("nor is AIX", PersoSimController.checkCommand("aix", "PersoSim"));
+		assertEquals("the names are matched on 'win', 'mac', 'nix' and 'nux', so AIX is not recognised", Collections.emptyList(),
+				PersoSimController.checkCommand("aix", "PersoSim"));
 	}
 
-	/** How it ends the process, and that Windows gets the {@code .exe} it needs. */
+	/**
+	 * How it ends the process, and that Windows gets the {@code .exe} it needs.
+	 * <p>
+	 * Solaris and AIX get no command: Solaris' {@code killall(1M)} sends the signal to all
+	 * processes (it is a shutdown tool), so a guessed command there could take the machine down. The
+	 * product ships win32, linux and macosx only.
+	 */
 	@Test
 	public void testTheCommandThatEndsTheProcess() {
-		assertEquals("taskkill /F /IM PersoSim.exe", PersoSimController.killCommand("windows 11", "PersoSim.exe"));
+		assertEquals(List.of("taskkill", "/F", "/IM", "PersoSim.exe"),
+				PersoSimController.killCommand("windows 11", "PersoSim.exe"));
 		assertEquals("a name without the suffix gets it, taskkill needs the image name",
-				"taskkill /F /IM PersoSim.exe", PersoSimController.killCommand("windows 11", "PersoSim"));
-		assertEquals("killall -g PersoSim", PersoSimController.killCommand("linux", "PersoSim"));
-		assertEquals("macOS is the one that does not kill the whole process group", "killall PersoSim",
-				PersoSimController.killCommand("mac os x", "PersoSim"));
-		assertNull(PersoSimController.killCommand("plan 9", "PersoSim"));
+				List.of("taskkill", "/F", "/IM", "PersoSim.exe"),
+				PersoSimController.killCommand("windows 11", "PersoSim"));
+		assertEquals("the group, because the launcher may run the JVM as a child process",
+				List.of("killall", "-g", "PersoSim"), PersoSimController.killCommand("linux", "PersoSim"));
+		assertEquals("macOS is the one that does not kill the whole process group",
+				List.of("killall", "PersoSim"), PersoSimController.killCommand("mac os x", "PersoSim"));
+
+		assertEquals("an operating system the controller does not know has no command", Collections.emptyList(),
+				PersoSimController.killCommand("plan 9", "PersoSim"));
+		assertEquals("Solaris gets none because its killall kills every process", Collections.emptyList(),
+				PersoSimController.killCommand("sunos", "PersoSim"));
+		assertEquals("AIX gets none", Collections.emptyList(),
+				PersoSimController.killCommand("aix", "PersoSim"));
+	}
+
+	/**
+	 * The started PersoSim keeps its own console: both output streams are inherited,
+	 * not piped.
+	 * <p>
+	 * {@link ProcessBuilder}'s default is {@code PIPE}, and the controller exits right after starting
+	 * the process, which closes the read end. The started PersoSim is then killed as soon as it writes
+	 * more than the pipe buffer holds. With {@code INHERIT} it survives and every line reaches the
+	 * inherited stream. A test cannot show that without a second JVM, so this test pins the setting.
+	 */
+	@Test
+	public void testTheStartedProcessKeepsItsOwnConsole() {
+		ProcessBuilder builder = PersoSimController.processBuilderFor(MISSING_EXECUTABLE);
+
+		assertEquals("the started process must not write into a pipe nobody reads", Redirect.INHERIT,
+				builder.redirectOutput());
+		assertEquals("the same for its errors", Redirect.INHERIT, builder.redirectError());
+		assertEquals("standard input is left alone because PersoSim reads none", Redirect.PIPE,
+				builder.redirectInput());
+		assertEquals("the executable to start is the one that was asked for", List.of(MISSING_EXECUTABLE),
+				builder.command());
+	}
+
+	/**
+	 * How long a stopped process is waited for before {@code restart} starts it again.
+	 * <p>
+	 * {@code stopProcess} returns when the signal was sent, not when the process is gone: PersoSim ends
+	 * on {@code SIGTERM} and shuts down orderly, which takes a moment. Starting it again in that moment
+	 * would leave the new instance without the interfaces whose ports the old one still holds (9876 and
+	 * 8890), and only a line in its log would say so. The new JVM needs seconds to come up while the old
+	 * one releases its ports in well under a second, so the race is rare, but it exists.
+	 */
+	@Test
+	public void testHowLongAStoppedProcessIsWaitedFor() {
+		assertTrue("a process that is still there is waited for",
+				PersoSimController.keepWaitingForStop(true, 0));
+		assertTrue("and until the time given has run out",
+				PersoSimController.keepWaitingForStop(true, PersoSimController.STOP_TIMEOUT_MS - 1));
+
+		assertFalse("a process that is gone is not waited for",
+				PersoSimController.keepWaitingForStop(false, 0));
+		assertFalse("nor is one that is gone after a while",
+				PersoSimController.keepWaitingForStop(false, PersoSimController.STOP_TIMEOUT_MS - 1));
+		assertFalse("the deadline ends the waiting whatever the process does",
+				PersoSimController.keepWaitingForStop(true, PersoSimController.STOP_TIMEOUT_MS));
+		assertFalse(PersoSimController.keepWaitingForStop(true, 10 * PersoSimController.STOP_TIMEOUT_MS));
+
+		assertTrue("the process is looked at several times within the deadline",
+				PersoSimController.STOP_POLL_MS * 5 <= PersoSimController.STOP_TIMEOUT_MS);
 	}
 
 	/** Which line of the check command's output counts as "the process is running". */
@@ -110,7 +185,24 @@ public class PersoSimControllerTest {
 		assertFalse("tasklist says so in words when it found nothing",
 				PersoSimController.namesProcess("INFO: No tasks are running which match the specified criteria.",
 						"PersoSim.exe"));
+		assertFalse("the message is in the language of the system, so the rule looks for the"
+				+ " process name, not for a wording",
+				PersoSimController.namesProcess(
+						"INFORMATION: Es werden keine Aufgaben mit den angegebenen Kriterien ausgeführt.",
+						"PersoSim.exe"));
 		assertFalse(PersoSimController.namesProcess("4711 SomethingElse", "PersoSim"));
+	}
+
+	/**
+	 * What the outcome becomes for whoever started the controller. If it were always
+	 * {@link IApplication#EXIT_OK}, a script could not tell a failed {@code loadperso} from a successful
+	 * one: the outcome would only be in the log, and the result code the remote control returns for
+	 * every call would go unused.
+	 */
+	@Test
+	public void testTheOutcomeBecomesTheExitCode() {
+		assertEquals(IApplication.EXIT_OK, PersoSimController.exitCode(true));
+		assertEquals(Integer.valueOf(1), PersoSimController.exitCode(false));
 	}
 
 	// ---------------------------------------------------------------- the command line
@@ -118,18 +210,19 @@ public class PersoSimControllerTest {
 	/** Without arguments the controller explains itself and does nothing else. */
 	@Test
 	public void testWithoutArgumentsTheUsageIsShown() {
-		new PersoSimController().doWork(new String[0]);
+		assertFalse("an empty command line is no success", new PersoSimController().doWork(new String[0]));
 		assertTrue("no usage information was shown: " + log.all(), log.logged("Usage:"));
 
 		log.clear();
-		new PersoSimController().doWork(null);
+		assertFalse("a null argument list is no success either", new PersoSimController().doWork(null));
 		assertTrue("a null argument list must be answered like an empty one: " + log.all(), log.logged("Usage:"));
 	}
 
 	/** An unknown command is reported by name, and the usage information follows. */
 	@Test
 	public void testAnUnknownCommandIsReported() {
-		new PersoSimController().doWork(new String[] { "frobnicate", "something" });
+		assertFalse("an unknown command is no success",
+				new PersoSimController().doWork(new String[] { "frobnicate", "something" }));
 		assertTrue("the invalid command was not named: " + log.all(), log.logged("Invalid command: frobnicate"));
 		assertTrue(log.logged("Usage:"));
 	}
@@ -137,7 +230,8 @@ public class PersoSimControllerTest {
 	/** {@code help} is the explicit command for showing the usage information. */
 	@Test
 	public void testHelpShowsTheUsage() {
-		new PersoSimController().doWork(new String[] { "help" });
+		assertTrue("showing the usage information on request is what was asked for",
+				new PersoSimController().doWork(new String[] { "help" }));
 		assertTrue(log.logged("Usage:"));
 		assertFalse("help is a known command", log.logged("Invalid command"));
 	}
@@ -145,7 +239,7 @@ public class PersoSimControllerTest {
 	/** The command is written as the user wrote it, but the action itself is not case-sensitive. */
 	@Test
 	public void testTheCommandIsRecognisedWhateverItsCase() {
-		new PersoSimController().doWork(new String[] { "HELP" });
+		assertTrue(new PersoSimController().doWork(new String[] { "HELP" }));
 		assertTrue(log.logged("Usage:"));
 		assertFalse("HELP is the same command as help: " + log.all(), log.logged("Invalid command"));
 	}
@@ -164,8 +258,9 @@ public class PersoSimControllerTest {
 				new String[] { "sendapdu" }, //
 				new String[] { "reset", "one argument too many" })) {
 			log.clear();
-			new PersoSimController().doWork(args);
+			boolean success = new PersoSimController().doWork(args);
 			String what = args[0] + " with " + args.length + " argument(s)";
+			assertFalse(what + " was reported as a success", success);
 			assertTrue(what + " showed no usage information: " + log.all(), log.logged("Usage:"));
 			assertFalse(what + " did something: " + log.all(), log.logged("Process started"));
 			assertFalse(what + " did something: " + log.all(), log.logged("Process stopped"));
@@ -176,7 +271,8 @@ public class PersoSimControllerTest {
 	/** Stopping a process that is not running is not an error, because there is nothing to do. */
 	@Test
 	public void testStoppingAProcessThatIsNotRunning() {
-		new PersoSimController().doWork(new String[] { "stop", MISSING_EXECUTABLE });
+		assertTrue("nothing to stop is not a failure",
+				new PersoSimController().doWork(new String[] { "stop", MISSING_EXECUTABLE }));
 		assertTrue("the controller did not report that nothing runs: " + log.all(),
 				log.logged("Process not running. Nothing to do."));
 		assertFalse("nothing must be killed here: " + log.all(), log.logged("Process stopped"));
@@ -185,7 +281,8 @@ public class PersoSimControllerTest {
 	/** An executable that cannot be started is reported by name instead of throwing. */
 	@Test
 	public void testStartingAnExecutableThatDoesNotExist() {
-		new PersoSimController().doWork(new String[] { "start", MISSING_EXECUTABLE });
+		assertFalse("a start that failed must not be reported as a success",
+				new PersoSimController().doWork(new String[] { "start", MISSING_EXECUTABLE }));
 		assertTrue("the failed start was not reported: " + log.all(),
 				log.logged("Process could not be started: persosim-controller-test-does-not-exist"));
 		assertFalse(log.logged("Process started:"));
@@ -194,7 +291,8 @@ public class PersoSimControllerTest {
 	/** Restarting something that is not running yet starts it, as the command promises. */
 	@Test
 	public void testRestartingWhenNothingRunsStartsIt() {
-		new PersoSimController().doWork(new String[] { "restart", MISSING_EXECUTABLE });
+		assertFalse("the start it falls back to fails here, so the command failed",
+				new PersoSimController().doWork(new String[] { "restart", MISSING_EXECUTABLE }));
 		assertTrue("the controller did not say that it starts instead: " + log.all(),
 				log.logged("Process not running yet. Starting it."));
 		assertFalse("nothing may be killed when nothing runs: " + log.all(), log.logged("Process stopped"));
@@ -214,7 +312,8 @@ public class PersoSimControllerTest {
 				new String[] { "loadperso", "/tmp/whatever.perso" }, //
 				new String[] { "sendapdu", "00A4020C023F00" })) {
 			log.clear();
-			new PersoSimController().doWork(args);
+			assertFalse(args[0] + " must not be reported as a success without a service",
+					new PersoSimController().doWork(args));
 			assertTrue(args[0] + " did not report the missing service: " + log.all(),
 					log.logged("PersoSim Service is not running."));
 			assertFalse(args[0] + " reported a response although there is no service: " + log.all(),

@@ -88,6 +88,45 @@ public abstract class ProfileHelper
 	public static final String OVERLAY_PROFILES_PREF_PRETTY_PRINT = "pretty_print"; // default: false
 
 	/**
+	 * Resolves a name that is no path into the shipped profile it means: the file of the
+	 * {@link ProfileId} entry it names.
+	 * <p>
+	 * Accepted is everything {@link ProfileId#of(String)} accepts: the id ({@code nPA_03}), the file
+	 * name with or without its suffix, the personalization class (also under its name in older
+	 * PersoSim versions), or a plain profile number.
+	 *
+	 * @param identifier what a caller wrote down, may be {@code null}
+	 * @return the absolute path of that shipped profile, or {@code null} if the identifier names none
+	 *         or no profile root is configured
+	 */
+	@Nullable
+	public static Path resolveShippedProfile(String identifier)
+	{
+		return resolveShippedProfile(identifier, getRootPathPersoFiles());
+	}
+
+	/**
+	 * The same with the profile root given instead of taken from the configuration, so a caller (or a
+	 * test) can resolve against its own directory without touching the shared state.
+	 *
+	 * @param identifier   what a caller wrote down, may be {@code null}
+	 * @param profilesRoot the directory holding the {@code .perso} files, may be {@code null}
+	 * @return the absolute path of that shipped profile, or {@code null} if the identifier names none
+	 *         or no root was given
+	 */
+	@Nullable
+	public static Path resolveShippedProfile(String identifier, Path profilesRoot)
+	{
+		ProfileId profile = ProfileId.of(identifier);
+		if (profile == null || profilesRoot == null) {
+			return null;
+		}
+		// Normalised, because the answer is logged, looked up on the file system and compared against the
+		// profiles root (a path carrying ".." would make that comparison fail).
+		return profilesRoot.resolve(profile.fileName()).toAbsolutePath().normalize();
+	}
+
+	/**
 	 * @param fileName a profile file name, e.g. {@code nPA_01_E-MUSTERMANN.perso}
 	 * @return whether the profile may be shown in a list of profiles, see {@link #PROFILES_NOT_SHOWN}
 	 */

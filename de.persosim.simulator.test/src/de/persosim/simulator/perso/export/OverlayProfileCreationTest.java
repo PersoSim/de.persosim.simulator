@@ -1,5 +1,6 @@
 package de.persosim.simulator.perso.export;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -88,7 +89,7 @@ public class OverlayProfileCreationTest extends PersoSimTestCase {
 
 		ProfileHelper.createAllMissingOverlayProfileFiles(profiles, overlays, false);
 
-		assertTrue("the existing overlay profile was overwritten", "{}".equals(Files.readString(existing)));
+		assertEquals("the existing overlay profile was overwritten", "{}", Files.readString(existing));
 	}
 
 	/** Overlay profiles of profiles in sub-directories mirror that structure. */
@@ -118,8 +119,8 @@ public class OverlayProfileCreationTest extends PersoSimTestCase {
 
 		ProfileHelper.createAllMissingOverlayProfileFiles(profiles, overlays, false);
 
-		assertTrue("the overlay from before the ids was overwritten",
-				"{}".equals(Files.readString(fromBeforeTheIds)));
+		assertEquals("the overlay from before the ids was overwritten",
+				"{}", Files.readString(fromBeforeTheIds));
 		assertFalse("a second overlay was created next to the existing one",
 				Files.exists(overlays.resolve(OVERLAY)));
 	}

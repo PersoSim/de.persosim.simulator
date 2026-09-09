@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import javax.xml.ws.Endpoint;
 
@@ -69,7 +70,7 @@ public class PersoSimControllerRemoteTest {
 
 	@Before
 	public void publishTheService() {
-		service = new ControllerTestService();
+		service = new ControllerTestService(PROFILE.getParent());
 		try {
 			endpoint = Endpoint.publish(ENDPOINT, service);
 		}
@@ -104,7 +105,8 @@ public class PersoSimControllerRemoteTest {
 	public void testLoadPersoReachesTheSimulator() {
 		String path = profilePath();
 
-		new PersoSimController().doWork(new String[] { "loadperso", path });
+		assertTrue("a profile that loads must be reported as a success",
+				new PersoSimController().doWork(new String[] { "loadperso", path }));
 
 		assertEquals("the service was given another path than the controller was called with", path,
 				service.lastLoadedPath());
@@ -113,12 +115,33 @@ public class PersoSimControllerRemoteTest {
 				log.logged("Response: 'OK. Perso '" + path + "' loaded without overlay.'"));
 	}
 
+	/**
+	 * A profile can be named the short way: by its id, by its file name or by its profile number. These are
+	 * the forms the usage information advertises and {@code PersoSimRemoteControlImpl} resolves through
+	 * {@link ProfileId}. The test drives them through the whole chain: controller, SOAP, resolution, card.
+	 */
+	@Test
+	public void testAProfileCanBeNamedTheShortWay() {
+		for (String identifier : List.of(ProfileId.NPA_01.id(), ProfileId.NPA_01.fileName(), "1")) {
+			assertTrue("'" + identifier + "' was not loaded",
+					new PersoSimController().doWork(new String[] { "loadperso", identifier }));
+
+			assertEquals("the identifier did not reach the service unchanged", identifier,
+					service.lastLoadedPath());
+			assertTrue("no card after loading '" + identifier + "'", service.cardIsUp());
+			assertTrue("the resolved file is not in the answer: " + log.all(),
+					log.logged("Response: 'OK. Perso '" + profilePath() + "' loaded without overlay.'"));
+			log.clear();
+		}
+	}
+
 	/** A profile file that does not exist is reported by the service and passed on by the controller. */
 	@Test
 	public void testLoadingAMissingProfileIsReported() {
 		String missing = PROFILE.toAbsolutePath().getParent().resolve("does-not-exist.perso").toString();
 
-		new PersoSimController().doWork(new String[] { "loadperso", missing });
+		assertFalse("the service's result code 1 has to reach the caller",
+				new PersoSimController().doWork(new String[] { "loadperso", missing }));
 
 		assertTrue("the failure was not passed on: " + log.all(), log.logged("Response: 'NOT OK."));
 		assertTrue("the reason was not passed on: " + log.all(), log.logged("File does not exist."));
@@ -130,7 +153,8 @@ public class PersoSimControllerRemoteTest {
 	public void testAnApduIsAnsweredByTheCard() {
 		loadTheProfile();
 
-		new PersoSimController().doWork(new String[] { "sendapdu", SELECT_MF });
+		assertTrue("an APDU the card answers is a success",
+				new PersoSimController().doWork(new String[] { "sendapdu", SELECT_MF }));
 
 		assertEquals("the service was given another APDU", SELECT_MF, service.lastApdu());
 		assertTrue("SELECT MF was not answered with " + SW_NO_ERROR + ": " + log.all(),
@@ -150,7 +174,8 @@ public class PersoSimControllerRemoteTest {
 		assertEquals("this APDU is meant to be rejected, and a status word is 2 bytes", 4, expected.length());
 		assertNotEquals("this APDU is meant to be rejected", SW_NO_ERROR, expected);
 
-		new PersoSimController().doWork(new String[] { "sendapdu", SELECT_MISSING_FILE });
+		assertTrue("a status word other than 9000 is still the card's answer, not a failure of the call",
+				new PersoSimController().doWork(new String[] { "sendapdu", SELECT_MISSING_FILE }));
 
 		assertTrue("the card's answer " + expected + " did not reach the controller: " + log.all(),
 				log.logged("Response: 'OK. SendApdu Result: '" + expected + "''"));
@@ -161,7 +186,8 @@ public class PersoSimControllerRemoteTest {
 	public void testSomethingThatIsNoApduIsAnsweredAsAFailure() {
 		loadTheProfile();
 
-		new PersoSimController().doWork(new String[] { "sendapdu", "no_apdu" });
+		assertFalse("something that is no APDU must not be reported as a success",
+				new PersoSimController().doWork(new String[] { "sendapdu", "no_apdu" }));
 
 		assertTrue("the controller logged no answer at all: " + log.all(), log.logged("Response: "));
 		assertTrue("the failure was not reported: " + log.all(), log.logged("NOT OK. SendApdu Result:"));
@@ -173,7 +199,8 @@ public class PersoSimControllerRemoteTest {
 		loadTheProfile();
 		int before = service.resets();
 
-		new PersoSimController().doWork(new String[] { "reset" });
+		assertTrue("a reset the card answers is a success",
+				new PersoSimController().doWork(new String[] { "reset" }));
 
 		assertEquals("the service saw no reset", before + 1, service.resets());
 		assertTrue("the ATR did not reach the controller: " + log.all(),
@@ -187,7 +214,8 @@ public class PersoSimControllerRemoteTest {
 	public void testResetWithoutACardIsAnAnswerAsWell() {
 		assertFalse("this test needs a service without a card", service.cardIsUp());
 
-		new PersoSimController().doWork(new String[] { "reset" });
+		assertTrue("nothing to reset is an answer, not a failure",
+				new PersoSimController().doWork(new String[] { "reset" }));
 
 		assertEquals("the service saw no reset", 1, service.resets());
 		assertTrue("the answer did not reach the controller: " + log.all(),
@@ -199,7 +227,8 @@ public class PersoSimControllerRemoteTest {
 	public void testAnApduWithoutACardIsAnsweredAsWell() {
 		assertFalse("this test needs a service without a card", service.cardIsUp());
 
-		new PersoSimController().doWork(new String[] { "sendapdu", SELECT_MF });
+		assertFalse("without a card the call did not do what was asked",
+				new PersoSimController().doWork(new String[] { "sendapdu", SELECT_MF }));
 
 		assertTrue("the answer did not reach the controller: " + log.all(),
 				log.logged("Response: 'NOT OK. SendApdu Result: 'no card''"));

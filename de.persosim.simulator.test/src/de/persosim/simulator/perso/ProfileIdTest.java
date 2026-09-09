@@ -18,7 +18,6 @@ import java.util.Set;
 
 import org.junit.Test;
 
-import de.persosim.simulator.exception.AccessDeniedException;
 import de.persosim.simulator.test.PersoSimTestCase;
 
 /**
@@ -168,7 +167,7 @@ public class ProfileIdTest extends PersoSimTestCase {
 
 	/** A profile is written under the constant root element and reads back as itself. */
 	@Test
-	public void testAProfileIsWrittenUnderTheConstantRootElement() throws AccessDeniedException {
+	public void testAProfileIsWrittenUnderTheConstantRootElement() {
 		Personalization perso = new ProfileNPA01();
 
 		StringWriter writer = new StringWriter();
@@ -188,7 +187,7 @@ public class ProfileIdTest extends PersoSimTestCase {
 	 * personalization class, and XStream falls back to the element name when there is no id.
 	 */
 	@Test
-	public void testAFileWithTheClassAsItsRootElementStillLoads() throws AccessDeniedException {
+	public void testAFileWithTheClassAsItsRootElementStillLoads() {
 		StringWriter writer = new StringWriter();
 		PersonalizationFactory.marshal(new ProfileNPA01(), writer);
 		String className = ProfileNPA01.class.getName();

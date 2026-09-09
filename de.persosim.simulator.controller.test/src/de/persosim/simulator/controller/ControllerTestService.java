@@ -10,6 +10,7 @@ import de.persosim.simulator.PersoSim;
 import de.persosim.simulator.control.soap.service.PersoSimRemoteControl;
 import de.persosim.simulator.control.soap.service.PersoSimRemoteControlResult;
 import de.persosim.simulator.perso.Personalization;
+import de.persosim.simulator.perso.export.ProfileHelper;
 import de.persosim.simulator.utils.HexString;
 
 /**
@@ -35,6 +36,21 @@ public class ControllerTestService implements PersoSimRemoteControl {
 	/** The card. One instance, as a running PersoSim has one. */
 	private final PersoSim persoSim = new PersoSim();
 
+	/**
+	 * Where the shipped profiles are, for the same resolution the real service does. The configured root is static,
+	 * shared state that a test must not set, so it is handed over here.
+	 */
+	private final Path profilesRoot;
+
+	/**
+	 * @param profilesRoot the directory holding the {@code .perso} files, for resolving a name that is
+	 *                     no path
+	 */
+	public ControllerTestService(Path profilesRoot)
+	{
+		this.profilesRoot = profilesRoot;
+	}
+
 	/** The arguments of the controller's last call, so a test can see both ends of the call. */
 	private volatile String lastLoadedPath;
 	private volatile String lastApdu;
@@ -46,6 +62,13 @@ public class ControllerTestService implements PersoSimRemoteControl {
 		lastLoadedPath = filePath;
 		if (filePath == null || filePath.isBlank()) {
 			return result(1, "NOT OK. No perso file given.");
+		}
+		// The same first step the real service takes: a name that is no path may mean one of the shipped profiles,
+		// and it is resolved before the file is looked for. Otherwise the id, the file name and the profile number
+		// would arrive here and be reported as missing, and the documented forms of loadperso would not work.
+		Path shippedProfile = ProfileHelper.resolveShippedProfile(filePath, profilesRoot);
+		if (shippedProfile != null) {
+			filePath = shippedProfile.toString();
 		}
 		Path path = Path.of(filePath);
 		if (!Files.exists(path) || Files.isDirectory(path)) {

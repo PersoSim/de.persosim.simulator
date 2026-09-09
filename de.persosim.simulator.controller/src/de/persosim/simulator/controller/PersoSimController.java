@@ -3,6 +3,8 @@ package de.persosim.simulator.controller;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.lang.ProcessBuilder.Redirect;
+import java.util.List;
 import java.util.Locale;
 
 import javax.xml.ws.WebServiceException;
@@ -41,11 +43,28 @@ public class PersoSimController implements IApplication
 			for (String arg : args) {
 				BasicLogger.log("Argument: " + arg, LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 			}
-			PersoSimController controller = new PersoSimController();
-			controller.doWork(args);
 		}
 
-		return IApplication.EXIT_OK;
+		// A caller without arguments is answered like one with an empty command line, with the usage information
+		// and a failure, so the call is not silently ignored.
+		return exitCode(new PersoSimController().doWork(args));
+	}
+
+	/**
+	 * What this application hands back to whoever started it, so a script can tell a failed command from
+	 * a successful one.
+	 * <p>
+	 * Until 2026-09-09 it was always {@link IApplication#EXIT_OK}: the outcome of a command appeared in
+	 * the log and nowhere else, and the result code the remote control returns for every call
+	 * ({@code PersoSimRemoteControlResult.getResultCode()}) was read by nobody. Equinox turns a returned
+	 * {@link Integer} into the process' exit code.
+	 *
+	 * @param success whether the command did what it was asked to do
+	 * @return {@code 0} on success, {@code 1} otherwise
+	 */
+	static Object exitCode(boolean success)
+	{
+		return success ? IApplication.EXIT_OK : Integer.valueOf(1);
 	}
 
 	@Override
@@ -64,9 +83,9 @@ public class PersoSimController implements IApplication
 	/**
 	 * Starts the process if not already running.
 	 */
-	private void startProcess()
+	private boolean startProcess()
 	{
-		startProcess(false);
+		return startProcess(false);
 	}
 
 	/**
@@ -74,7 +93,7 @@ public class PersoSimController implements IApplication
 	 */
 	private boolean startProcess(boolean isRestart)
 	{
-		ProcessBuilder builder = new ProcessBuilder(params);
+		ProcessBuilder builder = processBuilderFor(params);
 		try {
 			builder.start();
 		}
@@ -92,22 +111,67 @@ public class PersoSimController implements IApplication
 	/**
 	 * Stops the external process by killing it by name.
 	 */
-	private void stopProcess()
+	private boolean stopProcess()
 	{
 		boolean killed = killByName(processName);
 		if (killed)
 			BasicLogger.log("Process stopped: " + processName, LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+		return killed;
 	}
 
 	/**
 	 * Restarts the process.
 	 * If process not running, only starts it.
 	 */
-	private void restartProcess()
+	private boolean restartProcess()
 	{
 		stopProcess();
-		startProcess(true);
+		awaitStopped();
+		if (!startProcess(true)) {
+			// startProcess has already logged why it could not start. Announcing a restart on top of that would
+			// contradict it in the next line.
+			return false;
+		}
 		BasicLogger.log("Process restarted: " + processName, LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+		return true;
+	}
+
+	/**
+	 * Waits for the stopped process to disappear before the caller starts it again, at most
+	 * {@link #STOP_TIMEOUT_MS} ms. See {@link #keepWaitingForStop(boolean, long)} for why.
+	 * <p>
+	 * In the normal case this costs one check and no waiting at all. The checks are quiet, so the log does not fill
+	 * up with the same command line. The wait is logged once.
+	 */
+	private void awaitStopped()
+	{
+		if (!isProcessAvailable(false)) {
+			return;
+		}
+		BasicLogger.log("Waiting for " + processName + " to end before starting it again.", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+
+		long start = System.currentTimeMillis();
+		boolean stillRunning = true;
+		while (keepWaitingForStop(stillRunning, System.currentTimeMillis() - start)) {
+			try {
+				Thread.sleep(STOP_POLL_MS);
+			}
+			catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+				break;
+			}
+			stillRunning = isProcessAvailable(false);
+		}
+
+		if (stillRunning) {
+			BasicLogger.log("Process " + processName + " has not ended within " + STOP_TIMEOUT_MS
+					+ " ms. Starting it again anyway, but the new instance may find its ports taken.",
+					LogLevel.WARN, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+		}
+		else {
+			BasicLogger.log("Process ended after " + (System.currentTimeMillis() - start) + " ms.",
+					LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+		}
 	}
 
 	/**
@@ -117,16 +181,32 @@ public class PersoSimController implements IApplication
 	 */
 	private boolean isProcessAvailable()
 	{
+		return isProcessAvailable(true);
+	}
+
+	/**
+	 * @param logCommand whether the command being run is written to the log. It is, everywhere except
+	 *                   in the wait of {@link #awaitStopped()}, which would otherwise repeat the same
+	 *                   line for every check
+	 */
+	private boolean isProcessAvailable(boolean logCommand)
+	{
 		try {
-			String commandToCheck = checkCommand(os, processName);
-			if (commandToCheck == null) {
-				// Unknown OS, assume not running
-				BasicLogger.log("Unknown operating system: '" + os + "'.", LogLevel.WARN, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			List<String> commandToCheck = checkCommand(os, processName);
+			if (commandToCheck.isEmpty()) {
+				BasicLogger.log("Unknown operating system: '" + os + "'. Whether " + processName
+						+ " is running cannot be told here, so it counts as not running.", LogLevel.WARN, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 				return false;
 			}
 
-			BasicLogger.log("OS-specific ('" + os + "') command to check: " + commandToCheck, LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-			Process checkProc = Runtime.getRuntime().exec(commandToCheck);
+			if (logCommand) {
+				BasicLogger.log("OS-specific ('" + os + "') command to check: " + String.join(" ", commandToCheck),
+						LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			}
+			// The command's arguments are handed over as they are. Runtime.exec(String) would split them on blanks
+			// (and is deprecated since JDK 18). Its errors are discarded so they do not fill a pipe nobody reads,
+			// and they must not be scanned for the process name either.
+			Process checkProc = new ProcessBuilder(commandToCheck).redirectError(Redirect.DISCARD).start();
 
 			try (BufferedReader reader = new BufferedReader(new InputStreamReader(checkProc.getInputStream()))) {
 				String line;
@@ -148,25 +228,75 @@ public class PersoSimController implements IApplication
 	}
 
 	/**
+	 * How PersoSim is started: with both of its output streams inherited.
+	 * <p>
+	 * {@link ProcessBuilder}'s default is {@link Redirect#PIPE}, and this controller exits right after starting the
+	 * process, which closes the read end of that pipe: the started PersoSim is killed as soon as it writes more
+	 * than the pipe buffer holds. PersoSim normally writes far less than the buffer, so this shows up only where
+	 * console output is wanted ({@code -Dde.persosim.consoleErrors=true}, a launch with {@code -consoleLog}, a long
+	 * session logging to stdout), and then PersoSim dies silently some time after being started.
+	 * <p>
+	 * {@code INHERIT} and not {@link Redirect#DISCARD}, because it removes the pipe and still keeps the output
+	 * those options exist for. The input stream is left alone: PersoSim reads no standard input, and a pipe nobody
+	 * writes to simply reports end of file.
+	 *
+	 * @param params the full path of the executable to start
+	 * @return the process to start
+	 */
+	static ProcessBuilder processBuilderFor(String params)
+	{
+		ProcessBuilder builder = new ProcessBuilder(params);
+		builder.redirectOutput(Redirect.INHERIT);
+		builder.redirectError(Redirect.INHERIT);
+		return builder;
+	}
+
+	/** How long a stopped process is given to disappear before it is started again. */
+	static final long STOP_TIMEOUT_MS = 5000;
+
+	/** How often that is looked at while waiting. */
+	static final long STOP_POLL_MS = 200;
+
+	/**
+	 * Whether the wait for a stopped process to disappear may go on: as long as it is still there and the time
+	 * given has not run out.
+	 * <p>
+	 * {@code stopProcess} returns as soon as the signal was sent, not when the process is gone: it ends by
+	 * {@code SIGTERM} resp. {@code taskkill}, and PersoSim shuts down orderly, which takes a moment. Starting it
+	 * again in that moment would leave the new instance without the interfaces whose ports the old one still holds
+	 * (9876 for GlobalTester, 8890 for the remote control), and only a line in its log would say so. The new JVM
+	 * usually needs seconds to come up while the old one releases its ports in well under a second, so the race is
+	 * rare, but it occurs when the old instance is slow to shut down.
+	 *
+	 * @param stillRunning whether the process is still there
+	 * @param waitedMillis how long has been waited so far
+	 * @return whether to look again
+	 */
+	static boolean keepWaitingForStop(boolean stillRunning, long waitedMillis)
+	{
+		return stillRunning && waitedMillis < STOP_TIMEOUT_MS;
+	}
+
+	/**
 	 * The command that asks the operating system whether a process of that name is running. It is the
 	 * decision alone, so it can be checked for every operating system and not only for the one the test
 	 * happens to run on.
 	 *
 	 * @param os          the operating system, lower case, as {@code os.name} gives it
 	 * @param processName the name of the executable, see {@link #processNameFromPath(String)}
-	 * @return the command to run, or {@code null} for an operating system this controller does not know
+	 * @return the command to run, or an empty list for an operating system this controller does not know
 	 */
-	static String checkCommand(String os, String processName)
+	static List<String> checkCommand(String os, String processName)
 	{
 		if (os.contains("win")) {
 			// Windows: use tasklist and filter by image name
-			return "tasklist /FI \"IMAGENAME eq " + processName + "\" /NH";
+			return List.of("tasklist", "/FI", "IMAGENAME eq " + processName, "/NH");
 		}
 		if (os.contains("mac") || os.contains("nix") || os.contains("nux")) {
 			// Linux/macOS: use pgrep with -x for exact match and -l to list PID and process name
-			return "pgrep -x -l " + processName;
+			return List.of("pgrep", "-x", "-l", processName);
 		}
-		return null;
+		return List.of();
 	}
 
 	/**
@@ -174,20 +304,37 @@ public class PersoSimController implements IApplication
 	 *
 	 * @param os          the operating system, lower case, as {@code os.name} gives it
 	 * @param processName the name of the executable
-	 * @return the command to run, or {@code null} for an operating system this controller does not know
+	 * @return the command to run, or an empty list for an operating system this controller does not know
 	 */
-	static String killCommand(String os, String processName)
+	static List<String> killCommand(String os, String processName)
 	{
 		if (os.contains("win")) {
-			return "taskkill /F /IM " + (processName.endsWith(".exe") ? processName : processName + ".exe");
+			return List.of("taskkill", "/F", "/IM",
+					processName.endsWith(".exe") ? processName : processName + ".exe");
 		}
 		if (os.contains("nix") || os.contains("nux")) {
-			return "killall -g " + processName;
+			// The group, because the Eclipse launcher may run the JVM as a child process: that child is the
+			// application (it holds the ports), and it is not called PersoSim. Killing the launcher alone left the
+			// child running and unreachable by name (pgrep found nothing while the ports stayed taken). Whether the
+			// JVM is a child depends on the installation: with a bundled JRE the launcher loads libjvm and there is
+			// one process, without one it execs java and there are two. The group covers both, and any depth.
+			// Decided on 2026-09-09 to keep it, with its price: the group may hold something else that was meant to
+			// survive, in practice only when PersoSim was started in the foreground of a script, since a shell job
+			// and a process started by this controller have a group of their own. The alternative (resolve the pid,
+			// kill its children, then it) touches only the two processes but needs a strict order, a loop over
+			// several instances and a per-platform mechanism: three new ways to fail for a rare risk. Do not
+			// replace it without checking the process tree of the installation in question.
+			return List.of("killall", "-g", processName);
 		}
 		if (os.contains("mac")) {
-			return "killall " + processName;
+			// BSD's -g takes a process-group id, not a name, and the launcher runs the JVM in its own process there
+			// (the reason for -XstartOnFirstThread in the product's vmArgsMac).
+			return List.of("killall", processName);
 		}
-		return null;
+		// The remaining platforms, Solaris and AIX included, get no command: on Solaris killall(1M) sends the
+		// signal to *all* processes (it is a shutdown tool), so guessing a command there could take the machine
+		// down. The product ships win32, linux and macosx only.
+		return List.of();
 	}
 
 	/**
@@ -235,14 +382,17 @@ public class PersoSimController implements IApplication
 	private boolean killByName(String processName)
 	{
 		try {
-			String commandToKill = killCommand(os, processName);
-			if (commandToKill == null) {
-				BasicLogger.log("Kill by name is not supported on this operating system.", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			List<String> commandToKill = killCommand(os, processName);
+			if (commandToKill.isEmpty()) {
+				BasicLogger.log("Kill by name is not supported on this operating system ('" + os + "').",
+						LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 				return false;
 			}
 
-			// BasicLogger.log("OS-specific ('" + os + "') command to kill: " + commandToKill, LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-			Process killProc = Runtime.getRuntime().exec(commandToKill);
+			// Its output is not used, so both of its streams are discarded. Otherwise they could fill a pipe while
+			// waitFor() waits for the process to end.
+			Process killProc = new ProcessBuilder(commandToKill).redirectOutput(Redirect.DISCARD)
+					.redirectError(Redirect.DISCARD).start();
 
 			int exitCode = killProc.waitFor();
 			if (exitCode == 0) {
@@ -279,48 +429,56 @@ public class PersoSimController implements IApplication
 		return service;
 	}
 
-	private void loadPerso(String fullPathToPersoFile)
+	private boolean loadPerso(String fullPathToPersoFile)
 	{
 		BasicLogger.log("Try calling loadPerso from PersoSimRemoteControl...", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		PersoSimRemoteControlService service = getService();
 		if (service == null) {
 			String response = SERVICE_NOT_RUNNING;
 			BasicLogger.log(response, LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-			return;
+			return false;
 		}
 		PersoSimRemoteControl port = service.getPersoSimRemoteControlPort();
 		PersoSimRemoteControlResult result = port.loadPerso(fullPathToPersoFile);
 		logServiceResponse(result.getResultMessage());
+		return result.getResultCode() == 0;
 	}
 
-	private void sendApdu(String apduAsHexString)
+	private boolean sendApdu(String apduAsHexString)
 	{
 		BasicLogger.log("Try calling sendApdu from PersoSimRemoteControl...", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		PersoSimRemoteControlService service = getService();
 		if (service == null) {
 			String response = SERVICE_NOT_RUNNING;
 			BasicLogger.log(response, LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-			return;
+			return false;
 		}
 		PersoSimRemoteControl port = service.getPersoSimRemoteControlPort();
 		PersoSimRemoteControlResult result = port.sendApdu(apduAsHexString);
 		logServiceResponse(result.getResultMessage());
+		return result.getResultCode() == 0;
 	}
 
-	private void reset()
+	private boolean reset()
 	{
 		BasicLogger.log("Try calling reset from PersoSimRemoteControl...", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		PersoSimRemoteControlService service = getService();
 		if (service == null) {
 			String response = SERVICE_NOT_RUNNING;
 			BasicLogger.log(response, LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-			return;
+			return false;
 		}
 		PersoSimRemoteControl port = service.getPersoSimRemoteControlPort();
 		PersoSimRemoteControlResult result = port.reset();
 		logServiceResponse(result.getResultMessage());
+		return result.getResultCode() == 0;
 	}
 
+	/**
+	 * Logs what the remote control answered. Whether it worked is decided by the caller from
+	 * {@code PersoSimRemoteControlResult.getResultCode()} - the message alone would have to be read to
+	 * be understood.
+	 */
 	private void logServiceResponse(String response)
 	{
 		BasicLogger.log("Response: '" + response + "'", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
@@ -345,8 +503,11 @@ public class PersoSimController implements IApplication
 		BasicLogger.log("or:", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		BasicLogger.log(nameExe + " loadperso <absolutePathToPersoFile>|<nameOfPredefinedStandardProfile>", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		BasicLogger.log("\t--> Load a personalization file into PersoSim.", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+		BasicLogger.log("\t    A standard profile is named by its id, its file name (with or without '.perso'),", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+		BasicLogger.log("\t    its personalization class or its profile number.", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		BasicLogger.log("\tExample (Absolute Path, Windows): " + nameExe + " loadperso \"C:\\\\PersoSimDir\\profiledir\\nPA_02_A-MUSTERMANN.perso\"", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		BasicLogger.log("\tExample (Standard Profile)      : " + nameExe + " loadperso nPA_03_J-MUSTERMANN.perso", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+		BasicLogger.log("\tExample (by its id)             : " + nameExe + " loadperso nPA_03", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 
 		BasicLogger.log("or:", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		BasicLogger.log(nameExe + " sendapdu <apduAsHexString>", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
@@ -362,96 +523,97 @@ public class PersoSimController implements IApplication
 		BasicLogger.log("\t--> Show this usage information.", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 	}
 
-	public void doWork(String[] args)
-	{
+	/**
+	 * Executes one command line.
+	 *
+	 * @param args the command and its argument, may be {@code null} or empty
+	 * @return whether the command did what it was asked to do. A wrong command line, a failed start, an
+	 *         unsuccessful call of the remote control and an exception all count as "no". Showing the usage
+	 *         information on request ({@code help}) is a success.
+	 */
+	public boolean doWork(String[] args) {
 		if (args == null || args.length == 0) {
 			usage();
-			return;
+			return false;
 		}
-
 		String action = args[0].toLowerCase(Locale.ENGLISH);
-		String paramsFromArgs = null;
-		if (args.length > 1)
-			paramsFromArgs = args[1];
-		setParams(paramsFromArgs);
+		setParams(args.length > 1 ? args[1] : null);
 
 		try {
-			switch (action) {
-				case "start":
-					if (args.length != 2) {
-						usage();
-						return;
-					}
-					if (!isProcessAvailable()) {
-						startProcess();
-					}
-					else {
-						BasicLogger.log("Process already running.", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-					}
-					break;
-				case "stop":
-					if (args.length != 2) {
-						usage();
-						return;
-					}
-					if (isProcessAvailable()) {
-						stopProcess();
-					}
-					else {
-						BasicLogger.log("Process not running. Nothing to do.", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-					}
-					break;
-				case "restart":
-					if (args.length != 2) {
-						usage();
-						return;
-					}
-					if (isProcessAvailable()) {
-						restartProcess();
-					}
-					else {
-						BasicLogger.log("Process not running yet. Starting it.", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-						startProcess();
-					}
-					break;
-				case "loadperso":
-					if (args.length != 2) {
-						usage();
-						return;
-					}
-					loadPerso(params);
-					break;
-				case "sendapdu":
-					if (args.length != 2) {
-						usage();
-						return;
-					}
-					sendApdu(params);
-					break;
-				case "reset":
-					if (args.length != 1) {
-						usage();
-						return;
-					}
-					reset();
-					break;
-				case "help":
-					usage();
-					break;
-				default:
-					BasicLogger.log("Invalid command: " + action, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-					usage();
+			if (!hasExpectedArgCount(action, args.length)) {
+				usage();
+				return false;
 			}
+			return execute(action);
+		} catch (Exception e) {
+			BasicLogger.logException(e.getMessage(), e, LogLevel.ERROR,
+					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			return false;
 		}
-		catch (Exception e) {
-			BasicLogger.logException(e.getMessage(), e, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+	}
+
+	/** Every command's expected argument count; "help" and unknown commands are not argument-checked. */
+	private static boolean hasExpectedArgCount(String action, int argCount) {
+		return switch (action) {
+			case "start", "stop", "restart", "loadperso", "sendapdu" -> argCount == 2;
+			case "reset" -> argCount == 1;
+			default -> true;
+		};
+	}
+
+	private boolean execute(String action) {
+		return switch (action) {
+			case "start" -> handleStart();
+			case "stop" -> handleStop();
+			case "restart" -> handleRestart();
+			case "loadperso" -> loadPerso(params);
+			case "sendapdu" -> sendApdu(params);
+			case "reset" -> reset();
+			case "help" -> {
+				usage();
+				yield true;
+			}
+			default -> {
+				BasicLogger.log("Invalid command: " + action, LogLevel.ERROR,
+						new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+				usage();
+				yield false;
+			}
+		};
+	}
+
+	private boolean handleStart() {
+		if (isProcessAvailable()) {
+			BasicLogger.log("Process already running.", LogLevel.INFO,
+					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			return true;
 		}
+		return startProcess();
+	}
+
+	private boolean handleStop() {
+		if (!isProcessAvailable()) {
+			BasicLogger.log("Process not running. Nothing to do.", LogLevel.INFO,
+					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			return true;
+		}
+		return stopProcess();
+	}
+
+	private boolean handleRestart() {
+		if (isProcessAvailable()) {
+			return restartProcess();
+		}
+		BasicLogger.log("Process not running yet. Starting it.", LogLevel.INFO,
+				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+		return startProcess();
 	}
 
 	public static void main(String[] args)
 	{
 		BasicLogger.log("Start PersoSimController (main)...", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		PersoSimController controller = new PersoSimController();
-		controller.doWork(args);
+		// The same outcome the OSGi application hands back, so both entry points can be used in a script.
+		System.exit(controller.doWork(args) ? 0 : 1);
 	}
 }

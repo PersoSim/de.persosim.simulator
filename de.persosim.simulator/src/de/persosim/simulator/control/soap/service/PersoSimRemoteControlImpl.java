@@ -3,7 +3,6 @@ package de.persosim.simulator.control.soap.service;
 import static org.globaltester.logging.BasicLogger.log;
 import static org.globaltester.logging.BasicLogger.logException;
 
-import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -34,6 +33,10 @@ import de.persosim.simulator.utils.HexString;
 @SOAPBinding(style = SOAPBinding.Style.RPC)
 public class PersoSimRemoteControlImpl extends AbstractRemoteControlHandler implements JaxWsSoapAdapter
 {
+	private static final String NOT_OK_PERSO_PREFIX = "NOT OK. Perso '";
+	/** Whether the application may open dialogs. See {@link #enterNonInteractiveMode()}. */
+	private static final String PREF_NON_INTERACTIVE = "PREF_NON_INTERACTIVE";
+
 	@Override
 	public String getIdentifier()
 	{
@@ -45,10 +48,19 @@ public class PersoSimRemoteControlImpl extends AbstractRemoteControlHandler impl
 	@Action(input = "http://service.soap.control.simulator.persosim.de/PersoSimRemoteControl/loadPersoRequest", output = "http://service.soap.control.simulator.persosim.de/PersoSimRemoteControl/loadPersoResponse")
 	public PersoSimRemoteControlResult loadPerso(String filePath)
 	{
+		String previousMode = enterNonInteractiveMode();
+		try {
+			return loadPersoInNonInteractiveMode(filePath);
+		}
+		finally {
+			leaveNonInteractiveMode(previousMode);
+		}
+	}
+
+	private PersoSimRemoteControlResult loadPersoInNonInteractiveMode(String filePath)
+	{
 		String command = CommandParser.CMD_LOAD_PERSONALIZATION + " " + filePath;
 		log("Executing command: '" + command + "'", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-
-		PersoSimPreferenceManager.storePreference("PREF_NON_INTERACTIVE", Boolean.TRUE.toString());
 
 		String[] commands = CommandParser.parseCommand(command);
 
@@ -56,11 +68,14 @@ public class PersoSimRemoteControlImpl extends AbstractRemoteControlHandler impl
 		if (rootPathPersoFiles != null)
 			log("Root path Perso files: '" + rootPathPersoFiles.toAbsolutePath().toString() + "'", LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 
-		int lastUnixSep = filePath.lastIndexOf('/');
-		int lastWinSep = filePath.lastIndexOf('\\');
-		int lastIndex = Math.max(lastUnixSep, lastWinSep);
-		if (lastIndex == -1 && filePath.startsWith("Profile") && filePath.endsWith(".perso")) {
-			filePath = rootPathPersoFiles + File.separator + filePath;
+		// A name that is no path may mean one of the shipped profiles. ProfileHelper resolves it through
+		// ProfileId, so the id, the file name, the personalization class and the profile number all work,
+		// the same set CommandParser accepts at the console. An unresolved name would be looked for relative
+		// to the working directory of this process, and the profile's overlay would not be applied either,
+		// because the path does not start below the profiles root.
+		Path shippedProfile = ProfileHelper.resolveShippedProfile(filePath);
+		if (shippedProfile != null) {
+			filePath = shippedProfile.toString();
 			log("Standard Profile file path: '" + filePath + "'", LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 			commands[1] = filePath;
 		}
@@ -72,22 +87,19 @@ public class PersoSimRemoteControlImpl extends AbstractRemoteControlHandler impl
 		}
 		catch (IllegalArgumentException e) {
 			logException("Invalid file path: '" + filePath + "'", e, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-			String resultMessage = "NOT OK. Perso '" + filePath + "' could not be loaded. Invalid file path: '" + filePath + "'.";
+			String resultMessage = NOT_OK_PERSO_PREFIX + filePath + "' could not be loaded. Invalid file path: '" + filePath + "'.";
 			log(resultMessage, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-			PersoSimPreferenceManager.storePreference("PREF_NON_INTERACTIVE", Boolean.FALSE.toString());
 			return createResult(1, resultMessage);
 		}
 
 		if (!Files.exists(pathPerso)) {
-			String resultMessage = "NOT OK. Perso '" + filePath + "' could not be loaded. File does not exist.";
+			String resultMessage = NOT_OK_PERSO_PREFIX + filePath + "' could not be loaded. File does not exist.";
 			log(resultMessage, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-			PersoSimPreferenceManager.storePreference("PREF_NON_INTERACTIVE", Boolean.FALSE.toString());
 			return createResult(1, resultMessage);
 		}
 		if (Files.isDirectory(pathPerso)) {
-			String resultMessage = "NOT OK. Perso '" + filePath + "' could not be loaded. Path is a directory.";
+			String resultMessage = NOT_OK_PERSO_PREFIX + filePath + "' could not be loaded. Path is a directory.";
 			log(resultMessage, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-			PersoSimPreferenceManager.storePreference("PREF_NON_INTERACTIVE", Boolean.FALSE.toString());
 			return createResult(1, resultMessage);
 		}
 
@@ -122,11 +134,10 @@ public class PersoSimRemoteControlImpl extends AbstractRemoteControlHandler impl
 		}
 		else {
 			resultCode = 1;
-			resultMessage = "NOT OK. Perso '" + filePath + "' could not be loaded. " + commandParserResult.getMessage();
+			resultMessage = NOT_OK_PERSO_PREFIX + filePath + "' could not be loaded. " + commandParserResult.getMessage();
 			log(resultMessage, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		}
 
-		PersoSimPreferenceManager.storePreference("PREF_NON_INTERACTIVE", Boolean.FALSE.toString());
 		return createResult(resultCode, resultMessage);
 	}
 
@@ -135,10 +146,19 @@ public class PersoSimRemoteControlImpl extends AbstractRemoteControlHandler impl
 	@Action(input = "http://service.soap.control.simulator.persosim.de/PersoSimRemoteControl/sendApduRequest", output = "http://service.soap.control.simulator.persosim.de/PersoSimRemoteControl/sendApduResponse")
 	public PersoSimRemoteControlResult sendApdu(String apduAsHexString)
 	{
+		String previousMode = enterNonInteractiveMode();
+		try {
+			return sendApduInNonInteractiveMode(apduAsHexString);
+		}
+		finally {
+			leaveNonInteractiveMode(previousMode);
+		}
+	}
+
+	private PersoSimRemoteControlResult sendApduInNonInteractiveMode(String apduAsHexString)
+	{
 		String command = CommandParser.CMD_SEND_APDU + " " + apduAsHexString;
 		log("Executing command: '" + command + "'", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-
-		PersoSimPreferenceManager.storePreference("PREF_NON_INTERACTIVE", Boolean.TRUE.toString());
 
 		PersoSim persoSim = de.persosim.simulator.Activator.getDefault().getSim();
 		if (persoSim != null && !persoSim.isRunning()) {
@@ -165,7 +185,6 @@ public class PersoSimRemoteControlImpl extends AbstractRemoteControlHandler impl
 			log(resultMessage, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		}
 
-		PersoSimPreferenceManager.storePreference("PREF_NON_INTERACTIVE", Boolean.FALSE.toString());
 		return createResult(resultCode, resultMessage, resultAsHex, resultPrettyPrint);
 	}
 
@@ -174,9 +193,18 @@ public class PersoSimRemoteControlImpl extends AbstractRemoteControlHandler impl
 	@Action(input = "http://service.soap.control.simulator.persosim.de/PersoSimRemoteControl/resetRequest", output = "http://service.soap.control.simulator.persosim.de/PersoSimRemoteControl/resetResponse")
 	public PersoSimRemoteControlResult reset()
 	{
-		log("Executing reset card", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+		String previousMode = enterNonInteractiveMode();
+		try {
+			return resetInNonInteractiveMode();
+		}
+		finally {
+			leaveNonInteractiveMode(previousMode);
+		}
+	}
 
-		PersoSimPreferenceManager.storePreference("PREF_NON_INTERACTIVE", Boolean.TRUE.toString());
+	private PersoSimRemoteControlResult resetInNonInteractiveMode()
+	{
+		log("Executing reset card", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 
 		PersoSim persoSim = de.persosim.simulator.Activator.getDefault().getSim();
 		int resultCode = 0;
@@ -190,13 +218,43 @@ public class PersoSimRemoteControlImpl extends AbstractRemoteControlHandler impl
 			resultMessage = "OK. Card reset done (ATR: '" + resultPrettyPrint + "').";
 		}
 		else {
-			// resultCode = 1;
 			resultMessage = "OK. PersoSim is not running. Nothing to reset.";
 		}
 		log(resultMessage, LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 
-		PersoSimPreferenceManager.storePreference("PREF_NON_INTERACTIVE", Boolean.FALSE.toString());
 		return createResult(resultCode, resultMessage, resultHex, resultPrettyPrint);
+	}
+
+	/**
+	 * Switches PersoSim into non-interactive mode for the duration of a remote call and remembers what
+	 * it was.
+	 * <p>
+	 * The mode decides whether a failed command opens a modal error dialog
+	 * ({@code de.persosim.simulator.ui.Activator.executeUserCommands}, the path behind the log window's
+	 * "Load Profile"): a dialog nobody is there to click would leave the application waiting. Until
+	 * 2026-09-09 every method wrote the flag at its entry and again before each of its {@code return}s, but
+	 * without a {@code finally}, so an exception in between left PersoSim in non-interactive mode for
+	 * the rest of the session, silently swallowing those dialogs. And it was always restored to
+	 * {@code false}, not to what it had been.
+	 *
+	 * @return the mode to restore, for {@link #leaveNonInteractiveMode(String)}
+	 */
+	private static String enterNonInteractiveMode()
+	{
+		String previousMode = PersoSimPreferenceManager.getPreference(PREF_NON_INTERACTIVE);
+		PersoSimPreferenceManager.storePreference(PREF_NON_INTERACTIVE, Boolean.TRUE.toString());
+		return previousMode;
+	}
+
+	/**
+	 * @param previousMode what {@link #enterNonInteractiveMode()} found, {@code null} if the preference
+	 *                     was not set at all. That is restored as the interactive mode, the value the
+	 *                     application sets at startup
+	 */
+	private static void leaveNonInteractiveMode(String previousMode)
+	{
+		PersoSimPreferenceManager.storePreference(PREF_NON_INTERACTIVE,
+				previousMode == null ? Boolean.FALSE.toString() : previousMode);
 	}
 
 	@Override
