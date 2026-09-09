@@ -32,7 +32,7 @@ import de.persosim.simulator.utils.HexString;
  */
 public class PukUsageTest extends PersoSimTestCase {
 
-	/** What the profiles that carry one start with, e.g. Profile12 or the five eAT profiles. */
+	/** What the profiles that carry one start with, e.g. ProfileNPA12 or the five eAT profiles. */
 	private static final int PUK_USES = 10;
 	private static final String PUK = "9876543210";
 	/** The command a Standard Reader sends: PACE with the PUK (tag 83 = 4) and the entered value. */

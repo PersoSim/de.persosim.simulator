@@ -9,9 +9,9 @@ import de.persosim.simulator.checkers.FieldCheckResult.State;
  * belongs to, in the restriction of the XhD schema of BSI TR-03123 part 3 (see {@link Din91379CharacterSet}).
  * <p>
  * A finding is a {@link State#WARNING} by default: such a value can be personalized and is written back as entered.
- * It just does not conform to the norm, as the profile of non-permitted characters ({@code ProfileSpecial01}) is
- * meant to show. Combine it as the last checker of an {@link AndChecker}, so the more specific findings
- * (length, digits, uppercase) are reported first.
+ * It just does not conform to the norm, as the profile of non-permitted characters ({@code ProfileSP01}) is meant
+ * to show. Combine it as the last checker of an {@link AndChecker}, so the more specific findings (length,
+ * digits, uppercase) are reported first.
  */
 public class Din91379Checker implements ValueChecker {
 

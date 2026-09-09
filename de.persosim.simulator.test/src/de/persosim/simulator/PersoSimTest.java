@@ -14,7 +14,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import de.persosim.simulator.perso.Personalization;
-import de.persosim.simulator.perso.Profile01;
+import de.persosim.simulator.perso.ProfileNPA01;
 import de.persosim.simulator.platform.Iso7816;
 import de.persosim.simulator.test.PersoSimTestCase;
 import de.persosim.simulator.utils.HexString;
@@ -47,14 +47,14 @@ public class PersoSimTest extends PersoSimTestCase {
 
 	/**
 	 * This method returns the default personalization. Currently we use
-	 * Profile01 as no specific requirements are known. This might change in the
+	 * ProfileNPA01 as no specific requirements are known. This might change in the
 	 * future.
 	 *
 	 * @return the default personalization
 	 * @throws FileNotFoundException
 	 */
 	public Personalization getDefaultPerso() throws FileNotFoundException {
-		return new Profile01();
+		return new ProfileNPA01();
 	}
 
 	/**

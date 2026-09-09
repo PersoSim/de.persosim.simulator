@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import org.junit.Before;
 import org.junit.Test;
 
+import de.persosim.simulator.perso.ProfileId;
 import de.persosim.simulator.test.PersoSimTestCase;
 
 /**
@@ -23,9 +24,23 @@ import de.persosim.simulator.test.PersoSimTestCase;
  */
 public class OverlayProfileCreationTest extends PersoSimTestCase {
 
+	/** The profile that is copied around here. */
+	private static final ProfileId PROFILE = ProfileId.NPA_01;
+
 	/** A shipped profile to copy, relative to this bundle (the working directory of a test run). */
 	private static final Path SHIPPED_PROFILE = Path
-			.of("../de.persosim.simulator/personalization/profiles/nPA_01_E-MUSTERMANN.perso");
+			.of("../de.persosim.simulator/personalization/profiles/" + PROFILE.fileName());
+
+	/** The name that profile's overlay has: its id, not the name of its class. */
+	private static final String OVERLAY = PROFILE.id() + ProfileHelper.OVERLAY_PROFILE_FILE_SUFFIX;
+
+	/**
+	 * The name of its overlay before the profiles had ids: named after the personalization class, under the name
+	 * that class had before the rename of 2026-09-09. An overlay store written by an older PersoSim carries this
+	 * name.
+	 */
+	private static final String OVERLAY_BEFORE_IDS = PROFILE.classNameBeforeTheRename()
+			+ ProfileHelper.OVERLAY_PROFILE_FILE_SUFFIX;
 
 	private Path profiles;
 	private Path overlays;
@@ -40,11 +55,11 @@ public class OverlayProfileCreationTest extends PersoSimTestCase {
 	/** A readable profile gets its overlay profile. */
 	@Test
 	public void testOverlayProfileIsCreated() throws IOException {
-		copyShippedProfile("nPA_01_E-MUSTERMANN.perso");
+		copyShippedProfile(PROFILE.fileName());
 
 		ProfileHelper.createAllMissingOverlayProfileFiles(profiles, overlays, false);
 
-		assertTrue("no overlay profile was created", Files.exists(overlays.resolve("Profile01.json")));
+		assertTrue("no overlay profile was created", Files.exists(overlays.resolve(OVERLAY)));
 	}
 
 	/** An unreadable profile is skipped and does not keep the others from being processed. */
@@ -54,21 +69,21 @@ public class OverlayProfileCreationTest extends PersoSimTestCase {
 		// build looks to the deserialization.
 		Files.writeString(profiles.resolve("Broken.perso"),
 				"<de.persosim.simulator.perso.ProfileDoesNotExist id=\"1\"/>\n", StandardCharsets.UTF_8);
-		copyShippedProfile("nPA_01_E-MUSTERMANN.perso");
+		copyShippedProfile(PROFILE.fileName());
 
 		ProfileHelper.createAllMissingOverlayProfileFiles(profiles, overlays, false);
 
 		assertFalse("the unreadable profile must not get an overlay profile",
 				Files.exists(overlays.resolve("Broken.json")));
-		assertTrue("the readable profile was skipped as well", Files.exists(overlays.resolve("Profile01.json")));
+		assertTrue("the readable profile was skipped as well", Files.exists(overlays.resolve(OVERLAY)));
 	}
 
 	/** An existing overlay profile is kept: only the missing ones are created. */
 	@Test
 	public void testExistingOverlayProfileIsKept() throws IOException {
-		copyShippedProfile("nPA_01_E-MUSTERMANN.perso");
+		copyShippedProfile(PROFILE.fileName());
 		Files.createDirectories(overlays);
-		Path existing = overlays.resolve("Profile01.json");
+		Path existing = overlays.resolve(OVERLAY);
 		Files.writeString(existing, "{}", StandardCharsets.UTF_8);
 
 		ProfileHelper.createAllMissingOverlayProfileFiles(profiles, overlays, false);
@@ -80,12 +95,33 @@ public class OverlayProfileCreationTest extends PersoSimTestCase {
 	@Test
 	public void testSubDirectoriesAreMirrored() throws IOException {
 		Path subDirectory = Files.createDirectories(profiles.resolve("special"));
-		Files.copy(SHIPPED_PROFILE, subDirectory.resolve("nPA_01_E-MUSTERMANN.perso"));
+		Files.copy(SHIPPED_PROFILE, subDirectory.resolve(PROFILE.fileName()));
 
 		ProfileHelper.createAllMissingOverlayProfileFiles(profiles, overlays, false);
 
 		assertTrue("the overlay profile is not below the mirrored sub-directory",
-				Files.exists(overlays.resolve("special").resolve("Profile01.json")));
+				Files.exists(overlays.resolve("special").resolve(OVERLAY)));
+	}
+
+	/**
+	 * An overlay written before the profiles had ids is named after the personalization class, under the name that
+	 * class had at the time ({@code Profile01.json}). It has to count as the profile's overlay. Otherwise a fresh
+	 * one would be created next to it, with newly generated RI keys, and the persisted keys would silently stop
+	 * being used.
+	 */
+	@Test
+	public void testAnOverlayFromBeforeTheIdsIsKept() throws IOException {
+		copyShippedProfile(PROFILE.fileName());
+		Files.createDirectories(overlays);
+		Path fromBeforeTheIds = overlays.resolve(OVERLAY_BEFORE_IDS);
+		Files.writeString(fromBeforeTheIds, "{}", StandardCharsets.UTF_8);
+
+		ProfileHelper.createAllMissingOverlayProfileFiles(profiles, overlays, false);
+
+		assertTrue("the overlay from before the ids was overwritten",
+				"{}".equals(Files.readString(fromBeforeTheIds)));
+		assertFalse("a second overlay was created next to the existing one",
+				Files.exists(overlays.resolve(OVERLAY)));
 	}
 
 	private void copyShippedProfile(String name) throws IOException {

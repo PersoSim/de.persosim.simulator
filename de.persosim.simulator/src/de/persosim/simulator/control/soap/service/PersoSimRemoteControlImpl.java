@@ -61,7 +61,7 @@ public class PersoSimRemoteControlImpl extends AbstractRemoteControlHandler impl
 		int lastIndex = Math.max(lastUnixSep, lastWinSep);
 		if (lastIndex == -1 && filePath.startsWith("Profile") && filePath.endsWith(".perso")) {
 			filePath = rootPathPersoFiles + File.separator + filePath;
-			log("Perso template file path: '" + filePath + "'", LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			log("Standard Profile file path: '" + filePath + "'", LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 			commands[1] = filePath;
 		}
 

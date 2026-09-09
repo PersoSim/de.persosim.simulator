@@ -20,7 +20,7 @@ import de.persosim.simulator.tlv.ConstructedTlvDataObject;
  * @author amay
  *
  */
-public class DefaultPersoGt extends Profile01 {
+public class DefaultPersoGt extends ProfileNPA01 {
 
 	@Override
 	protected void addTaTrustPoints(MasterFile mf) throws CertificateNotParseableException, AccessDeniedException {

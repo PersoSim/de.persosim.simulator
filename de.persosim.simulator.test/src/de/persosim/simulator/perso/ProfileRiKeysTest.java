@@ -33,7 +33,7 @@ import de.persosim.simulator.utils.HexString;
  * brings its keys along, so every profile needs a pair of its own.
  * <p>
  * The only shared pair is `DefaultPersoGt`, the reference card the simulator loads itself: it has
- * `Profile01`'s data, keys included.
+ * `ProfileNPA01`'s data, keys included.
  */
 public class ProfileRiKeysTest extends PersoSimTestCase {
 

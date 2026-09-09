@@ -21,7 +21,7 @@ public class Din91379CheckerTest extends PersoSimTestCase {
 
 	/** A character only datatype B permits: the name datatypes carry no digits. */
 	private static final String DIGIT = "1";
-	/** A character the norm does not contain at all, like those in {@code ProfileSpecial01}. */
+	/** A character the norm does not contain at all, like those in {@code ProfileSP01}. */
 	private static final String GREEK_OMEGA = "Ω";
 	/** Part of DIN 91379 datatype C, but not of the datatypes the XhD schema admits. It is also invisible. */
 	private static final String NO_BREAK_SPACE = "\u00A0";

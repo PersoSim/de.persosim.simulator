@@ -58,7 +58,7 @@ public class PersoSimController implements IApplication
 	{
 		this.params = params;
 		if (params != null)
-			processName = getProcessNameFromPath(params);
+			processName = processNameFromPath(params);
 	}
 
 	/**
@@ -118,29 +118,20 @@ public class PersoSimController implements IApplication
 	private boolean isProcessAvailable()
 	{
 		try {
-			Process checkProc;
-			String commandToCheck;
-			if (os.contains("win")) {
-				// Windows: use tasklist and filter by image name
-				commandToCheck = "tasklist /FI \"IMAGENAME eq " + processName + "\" /NH";
-			}
-			else if (os.contains("mac") || os.contains("nix") || os.contains("nux")) {
-				// Linux/macOS: use pgrep with -x for exact match and -l to list PID and process name
-				commandToCheck = "pgrep -x -l " + processName;
-			}
-			else {
+			String commandToCheck = checkCommand(os, processName);
+			if (commandToCheck == null) {
 				// Unknown OS, assume not running
 				BasicLogger.log("Unknown operating system: '" + os + "'.", LogLevel.WARN, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 				return false;
 			}
 
 			BasicLogger.log("OS-specific ('" + os + "') command to check: " + commandToCheck, LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-			checkProc = Runtime.getRuntime().exec(commandToCheck);
+			Process checkProc = Runtime.getRuntime().exec(commandToCheck);
 
 			try (BufferedReader reader = new BufferedReader(new InputStreamReader(checkProc.getInputStream()))) {
 				String line;
 				while ((line = reader.readLine()) != null) {
-					if (!line.trim().isEmpty() && line.trim().contains(processName)) {
+					if (namesProcess(line, processName)) {
 						// At least one matching process found
 						return true;
 					}
@@ -157,10 +148,67 @@ public class PersoSimController implements IApplication
 	}
 
 	/**
+	 * The command that asks the operating system whether a process of that name is running. It is the
+	 * decision alone, so it can be checked for every operating system and not only for the one the test
+	 * happens to run on.
+	 *
+	 * @param os          the operating system, lower case, as {@code os.name} gives it
+	 * @param processName the name of the executable, see {@link #processNameFromPath(String)}
+	 * @return the command to run, or {@code null} for an operating system this controller does not know
+	 */
+	static String checkCommand(String os, String processName)
+	{
+		if (os.contains("win")) {
+			// Windows: use tasklist and filter by image name
+			return "tasklist /FI \"IMAGENAME eq " + processName + "\" /NH";
+		}
+		if (os.contains("mac") || os.contains("nix") || os.contains("nux")) {
+			// Linux/macOS: use pgrep with -x for exact match and -l to list PID and process name
+			return "pgrep -x -l " + processName;
+		}
+		return null;
+	}
+
+	/**
+	 * The command that ends a running process by its name.
+	 *
+	 * @param os          the operating system, lower case, as {@code os.name} gives it
+	 * @param processName the name of the executable
+	 * @return the command to run, or {@code null} for an operating system this controller does not know
+	 */
+	static String killCommand(String os, String processName)
+	{
+		if (os.contains("win")) {
+			return "taskkill /F /IM " + (processName.endsWith(".exe") ? processName : processName + ".exe");
+		}
+		if (os.contains("nix") || os.contains("nux")) {
+			return "killall -g " + processName;
+		}
+		if (os.contains("mac")) {
+			return "killall " + processName;
+		}
+		return null;
+	}
+
+	/**
+	 * Whether a line of the check command's output is about the process being looked for. The output carries a
+	 * header, blank lines and, on Windows, a line saying that nothing was found, so a line counts only if it names
+	 * the process.
+	 *
+	 * @param line        one line of the command's output
+	 * @param processName the name of the executable
+	 * @return whether that line reports a running process of that name
+	 */
+	static boolean namesProcess(String line, String processName)
+	{
+		return !line.trim().isEmpty() && line.trim().contains(processName);
+	}
+
+	/**
 	 * Extracts the executable name from the full path.
 	 * E.g., "C:\PersoSimDir\PersoSim.exe" --> "PersoSim.exe"
 	 */
-	private String getProcessNameFromPath(String path)
+	static String processNameFromPath(String path)
 	{
 		int lastUnixSep = path.lastIndexOf('/');
 		int lastWinSep = path.lastIndexOf('\\');
@@ -173,29 +221,28 @@ public class PersoSimController implements IApplication
 	}
 
 	/**
+	 * @param os the operating system, lower case, as {@code os.name} gives it
+	 * @return the name of this controller's executable, as the usage information spells it
+	 */
+	static String usageExecutable(String os)
+	{
+		return "PersoSimController" + (os.contains("win") ? "c.exe" : "");
+	}
+
+	/**
 	 * Attempts to kill an externally running process by name, using OS-specific commands.
 	 */
 	private boolean killByName(String processName)
 	{
 		try {
-			Process killProc = null;
-			String killCommand = null;
-			if (os.contains("win")) {
-				killCommand = "taskkill /F /IM " + (processName.endsWith(".exe") ? processName : processName + ".exe");
-			}
-			else if (os.contains("nix") || os.contains("nux")) {
-				killCommand = "killall -g " + processName;
-			}
-			else if (os.contains("mac")) {
-				killCommand = "killall " + processName;
-			}
-			else {
+			String commandToKill = killCommand(os, processName);
+			if (commandToKill == null) {
 				BasicLogger.log("Kill by name is not supported on this operating system.", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 				return false;
 			}
 
-			// BasicLogger.log("OS-specific ('" + os + "') command to kill: " + killCommand, LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-			killProc = Runtime.getRuntime().exec(killCommand);
+			// BasicLogger.log("OS-specific ('" + os + "') command to kill: " + commandToKill, LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			Process killProc = Runtime.getRuntime().exec(commandToKill);
 
 			int exitCode = killProc.waitFor();
 			if (exitCode == 0) {
@@ -282,11 +329,9 @@ public class PersoSimController implements IApplication
 	private void usage()
 	{
 		String nameExePrefix = "PersoSimController";
-		String nameExeSuffix = "";
-		if (os.contains("win")) {
-			nameExeSuffix = "c.exe";
-		}
-		String nameExe = nameExePrefix + nameExeSuffix;
+		String nameExe = usageExecutable(os);
+		// The Windows examples name the console build, which carries the same suffix as this controller.
+		String nameExeSuffix = nameExe.substring(nameExePrefix.length());
 		BasicLogger.log("Usage:", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 
 		BasicLogger.log(nameExe + " <start|stop|restart> <fullPathToExecutable>", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
@@ -298,10 +343,10 @@ public class PersoSimController implements IApplication
 				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 
 		BasicLogger.log("or:", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-		BasicLogger.log(nameExe + " loadperso <absolutePathToPersoFile>|<nameOfPredefinedPersoTemplate>", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+		BasicLogger.log(nameExe + " loadperso <absolutePathToPersoFile>|<nameOfPredefinedStandardProfile>", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		BasicLogger.log("\t--> Load a personalization file into PersoSim.", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		BasicLogger.log("\tExample (Absolute Path, Windows): " + nameExe + " loadperso \"C:\\\\PersoSimDir\\profiledir\\nPA_02_A-MUSTERMANN.perso\"", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-		BasicLogger.log("\tExample (Perso Template)        : " + nameExe + " loadperso nPA_03_J-MUSTERMANN.perso", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+		BasicLogger.log("\tExample (Standard Profile)      : " + nameExe + " loadperso nPA_03_J-MUSTERMANN.perso", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 
 		BasicLogger.log("or:", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		BasicLogger.log(nameExe + " sendapdu <apduAsHexString>", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));

@@ -1,4 +1,4 @@
-<de.persosim.simulator.perso.ProfileAT02 id="1">
+<Profile class="eAT_02" id="1">
   <layers id="2">
     <de.persosim.simulator.platform.IoManager id="3"/>
     <de.persosim.simulator.platform.Enveloping id="4">
@@ -1992,4 +1992,4 @@
       </protocols>
     </de.persosim.simulator.platform.CommandProcessor>
   </layers>
-</de.persosim.simulator.perso.ProfileAT02>
+</Profile>

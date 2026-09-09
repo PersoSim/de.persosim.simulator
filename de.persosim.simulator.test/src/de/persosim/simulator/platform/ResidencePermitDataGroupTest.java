@@ -15,12 +15,12 @@ import de.persosim.simulator.perso.DefaultPersoTestPki;
 import de.persosim.simulator.perso.DefaultPersonalization;
 import de.persosim.simulator.perso.Personalization;
 import de.persosim.simulator.perso.PersonalizationDataContainer;
-import de.persosim.simulator.perso.Profile01;
-import de.persosim.simulator.perso.ProfileAT01;
-import de.persosim.simulator.perso.ProfileAT02;
-import de.persosim.simulator.perso.ProfileAT03;
-import de.persosim.simulator.perso.ProfileAT04;
-import de.persosim.simulator.perso.ProfileAT05;
+import de.persosim.simulator.perso.ProfileNPA01;
+import de.persosim.simulator.perso.ProfileEAT01;
+import de.persosim.simulator.perso.ProfileEAT02;
+import de.persosim.simulator.perso.ProfileEAT03;
+import de.persosim.simulator.perso.ProfileEAT04;
+import de.persosim.simulator.perso.ProfileEAT05;
 import de.persosim.simulator.perso.export.OrderedFileList;
 import de.persosim.simulator.test.PersoSimTestCase;
 import de.persosim.simulator.tlv.TlvDataObject;
@@ -40,11 +40,11 @@ public class ResidencePermitDataGroupTest extends PersoSimTestCase {
 	/** An eAT profile has both data groups, but an nPA profile has neither. */
 	@Test
 	public void testWhoCarriesThem() {
-		Personalization eat = new ProfileAT01();
+		Personalization eat = new ProfileEAT01();
 		assertTrue("the eAT has no DG19", PersonalizationHelper.hasResidencePermitDataGroup(eat, 19));
 		assertTrue("the eAT has no DG20", PersonalizationHelper.hasResidencePermitDataGroup(eat, 20));
 
-		Personalization npa = new Profile01();
+		Personalization npa = new ProfileNPA01();
 		assertFalse("the nPA carries DG19", PersonalizationHelper.hasResidencePermitDataGroup(npa, 19));
 		assertFalse("the nPA carries DG20", PersonalizationHelper.hasResidencePermitDataGroup(npa, 20));
 	}
@@ -82,25 +82,25 @@ public class ResidencePermitDataGroupTest extends PersoSimTestCase {
 	 */
 	@Test
 	public void testEachEatProfileCarriesItsOwnState() throws Exception {
-		assertEquals("Lorem ipsum", textOf(new ProfileAT01(), 19));
-		assertEquals("dolor sit amet", textOf(new ProfileAT01(), 20));
-		assertEquals("Lorem ipsum", textOf(new ProfileAT02(), 19));
-		assertEquals("dolor sit amet", textOf(new ProfileAT02(), 20));
+		assertEquals("Lorem ipsum", textOf(new ProfileEAT01(), 19));
+		assertEquals("dolor sit amet", textOf(new ProfileEAT01(), 20));
+		assertEquals("Lorem ipsum", textOf(new ProfileEAT02(), 19));
+		assertEquals("dolor sit amet", textOf(new ProfileEAT02(), 20));
 
 		// AT03: both there, both empty.
-		Personalization empty = new ProfileAT03();
+		Personalization empty = new ProfileEAT03();
 		assertTrue("AT03 has no DG19", PersonalizationHelper.hasResidencePermitDataGroup(empty, 19));
 		assertTrue("AT03 has no DG20", PersonalizationHelper.hasResidencePermitDataGroup(empty, 20));
 		assertEquals("", textOf(empty, 19));
 		assertEquals("", textOf(empty, 20));
 
 		// AT04: DG19 with a text, no DG20 at all.
-		Personalization one = new ProfileAT04();
+		Personalization one = new ProfileEAT04();
 		assertEquals("Lorem ipsum", textOf(one, 19));
 		assertFalse("AT04 carries a DG20", PersonalizationHelper.hasResidencePermitDataGroup(one, 20));
 
 		// AT05: neither of the two.
-		Personalization none = new ProfileAT05();
+		Personalization none = new ProfileEAT05();
 		assertFalse("AT05 carries a DG19", PersonalizationHelper.hasResidencePermitDataGroup(none, 19));
 		assertFalse("AT05 carries a DG20", PersonalizationHelper.hasResidencePermitDataGroup(none, 20));
 	}
@@ -108,7 +108,7 @@ public class ResidencePermitDataGroupTest extends PersoSimTestCase {
 	/** Writing the text of an existing data group. The content is the free-text structure of the profiles. */
 	@Test
 	public void testTextOfAnExistingDataGroup() throws Exception {
-		Personalization eat = new ProfileAT01();
+		Personalization eat = new ProfileEAT01();
 
 		assertTrue(PersonalizationHelper.setResidencePermitDataGroup(eat, 19, DG19_TEXT));
 		assertTrue(PersonalizationHelper.setResidencePermitDataGroup(eat, 20, DG20_TEXT));
@@ -120,7 +120,7 @@ public class ResidencePermitDataGroupTest extends PersoSimTestCase {
 	/** A profile of another type gets the files created, which turns it into a residence permit. */
 	@Test
 	public void testCreatingThemOnAProfileThatHasNone() throws Exception {
-		Personalization npa = new Profile01();
+		Personalization npa = new ProfileNPA01();
 
 		assertTrue(PersonalizationHelper.setResidencePermitDataGroup(npa, 19, DG19_TEXT));
 		assertTrue(PersonalizationHelper.setResidencePermitDataGroup(npa, 20, ""));
@@ -135,7 +135,7 @@ public class ResidencePermitDataGroupTest extends PersoSimTestCase {
 	/** Removing them again leaves no file behind, so a SELECT reports "not found" as before. */
 	@Test
 	public void testRemovingThem() {
-		Personalization eat = new ProfileAT01();
+		Personalization eat = new ProfileEAT01();
 
 		assertTrue(PersonalizationHelper.removeResidencePermitDataGroup(eat, 19));
 		assertTrue(PersonalizationHelper.removeResidencePermitDataGroup(eat, 20));
@@ -148,7 +148,7 @@ public class ResidencePermitDataGroupTest extends PersoSimTestCase {
 	/** Removing a data group that is not there is not a failure: the caller wants it gone, and it is. */
 	@Test
 	public void testRemovingWhatIsNotThere() {
-		Personalization npa = new Profile01();
+		Personalization npa = new ProfileNPA01();
 
 		assertTrue(PersonalizationHelper.removeResidencePermitDataGroup(npa, 19));
 		assertFalse(PersonalizationHelper.hasResidencePermitDataGroup(npa, 19));
@@ -162,7 +162,7 @@ public class ResidencePermitDataGroupTest extends PersoSimTestCase {
 		assertFalse(PersonalizationHelper.isResidencePermitDataGroup(18));
 		assertFalse(PersonalizationHelper.isResidencePermitDataGroup(21));
 
-		Personalization eat = new ProfileAT01();
+		Personalization eat = new ProfileEAT01();
 		assertFalse(PersonalizationHelper.setResidencePermitDataGroup(eat, 21, "x"));
 		assertFalse(PersonalizationHelper.removeResidencePermitDataGroup(eat, 18));
 	}

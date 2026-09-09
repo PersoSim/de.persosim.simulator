@@ -128,9 +128,12 @@ public abstract class AbstractProfile extends DefaultPersoTestPki {
 		// A profile without a nationality leaves DG10 unset, and concatenating that null would put the four
 		// characters "null" into the MRZ. ICAO 9303 fills a field it has no value for, and everything behind the
 		// nationality is filler up to the check digit anyway, so the filler is both correct and indistinguishable
-		// from a profile that sets an empty string (as Profile05 does).
+		// from a profile that sets an empty string (as ProfileNPA05 does).
 		String nationality = nation == null || nation.isBlank() ? Mrz.Filler.repeat(3) : nation;
-		line2 = dobNew + sex + doeNew + nationality;
+		// The same for the sex: an unspecified one is the filler in ICAO 9303 (ProfileEAT04 ships one), and
+		// concatenating a null would again write the four characters "null".
+		String sexField = sex == null || sex.isBlank() ? Mrz.Filler : sex;
+		line2 = dobNew + sexField + doeNew + nationality;
 
 		while(line2.length() < 29) {
 			line2 += Mrz.Filler;

@@ -19,10 +19,10 @@ import de.persosim.simulator.seccondition.SecCondition;
 import de.persosim.simulator.test.PersoSimTestCase;
 
 /**
- * {@link Profile02} is the only profile shipping a transport PIN: five digits, not six, the value the
- * holder receives by letter and has to change before using the eID function. This relies on the PIN object's allowed
- * length, which {@link AbstractProfile} derives from the PIN the profile actually ships, so a profile with an ordinary
- * PIN keeps 6..6 while this one gets 5..6.
+ * {@link ProfileNPA02} is the only profile shipping a transport PIN: five digits, not six, the value
+ * the holder receives by letter and has to change before using the eID function. This relies on the PIN object's
+ * allowed length, which {@link AbstractProfile} derives from the PIN the profile actually ships, so a profile with an
+ * ordinary PIN keeps 6..6 while this one gets 5..6.
  */
 public class TransportPinTest extends PersoSimTestCase {
 
@@ -35,8 +35,8 @@ public class TransportPinTest extends PersoSimTestCase {
 
 	/** The shipped PIN is five digits and, being at the object's minimum, valid as it is. */
 	@Test
-	public void testProfile02ShipsAFiveDigitTransportPin() {
-		ChangeablePasswordAuthObject pin = pinOf(new Profile02());
+	public void testProfileNPA02ShipsAFiveDigitTransportPin() {
+		ChangeablePasswordAuthObject pin = pinOf(new ProfileNPA02());
 
 		assertEquals("12345", new String(pin.getPassword(), StandardCharsets.UTF_8));
 		assertEquals("minimum length", 5, pin.getMinLength());
@@ -46,8 +46,8 @@ public class TransportPinTest extends PersoSimTestCase {
 	/** Every other profile keeps the six-digit PIN and the unchanged 6..6 range. */
 	@Test
 	public void testTheOtherProfilesAreUntouched() {
-		for (Personalization perso : new Personalization[] { new Profile01(), new Profile03(),
-				new ProfileUB01(), new ProfileAT01() }) {
+		for (Personalization perso : new Personalization[] { new ProfileNPA01(), new ProfileNPA03(),
+				new ProfileUB01(), new ProfileEAT01() }) {
 			ChangeablePasswordAuthObject pin = pinOf(perso);
 			assertEquals(perso.getClass().getSimpleName() + ": PIN", "123456",
 					new String(pin.getPassword(), StandardCharsets.UTF_8));

@@ -37,8 +37,8 @@ import de.persosim.simulator.tlv.TlvTag;
 import de.persosim.simulator.utils.HexString;
 
 /**
- * Checks the two profiles with the permitted character set: {@link Profile12} and
- * {@link Profile13} together have to contain every character permitted for the eID data
+ * Checks the two profiles with the permitted character set: {@link ProfileNPA12} and
+ * {@link ProfileNPA13} together have to contain every character permitted for the eID data
  * groups, and each data group has to contain only such characters, in ascending order. These are the
  * requirements behind those two profiles.
  * <p>
@@ -83,8 +83,8 @@ public class ProfileCharacterSetTest extends PersoSimTestCase {
 
 	/** The profiles that carry a character set, each with the resource holding its own set. */
 	private enum CharacterSetProfile {
-		PERMITTED_FIRST_HALF("Profile12", true), PERMITTED_SECOND_HALF("Profile13", true),
-		NOT_PERMITTED("ProfileSpecial01", false);
+		PERMITTED_FIRST_HALF("ProfileNPA12", true), PERMITTED_SECOND_HALF("ProfileNPA13", true),
+		NOT_PERMITTED("ProfileSP01", false);
 
 		private final String name;
 		private final boolean permitted;

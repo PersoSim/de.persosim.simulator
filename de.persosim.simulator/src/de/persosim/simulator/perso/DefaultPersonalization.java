@@ -625,8 +625,8 @@ public abstract class DefaultPersonalization extends PersonalizationImpl impleme
 	 * <p>
 	 * Only a residence permit (eAT) has this data group (BSI TR-03127). On an identity card or a union-citizen card
 	 * it must not exist at all, so a SELECT is answered with 6A82 and not with empty content, since a terminal has
-	 * to distinguish those two states. {@link perso.AbstractProfileAT} creates DG19 and DG20 from the profile's own
-	 * text. Creating them here with fixed content would give every card built on this base,
+	 * to distinguish those two states. {@link perso.AbstractProfileEAT} creates DG19 and DG20 from the profile's
+	 * own text. Creating them here with fixed content would give every card built on this base,
 	 * {@link DefaultPersoTestPki} among them, a data group that does not belong to the document.
 	 */
 	protected void addEidDg19(DedicatedFile eIdAppl) throws AccessDeniedException {

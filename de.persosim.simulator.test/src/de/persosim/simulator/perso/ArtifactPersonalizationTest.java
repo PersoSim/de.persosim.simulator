@@ -71,11 +71,17 @@ public abstract class ArtifactPersonalizationTest extends PersonalizationTest {
 	}
 
 	/**
+	 * The artifact of a profile is the file {@link ProfileId} names for it, the single place where profile class
+	 * and file name are linked. A personalization the table does not know (one created by a test) falls back to its
+	 * class name.
+	 *
 	 * @return the name of the artifact file
 	 * @throws AccessDeniedException
 	 */
 	protected String getArtifactName() throws AccessDeniedException {
-		return getPerso().getClass().getSimpleName() + ".perso";
+		Class<?> persoClass = getPerso().getClass();
+		ProfileId profile = ProfileId.of(persoClass);
+		return profile != null ? profile.fileName() : persoClass.getSimpleName() + ".perso";
 	}
 
 	/**

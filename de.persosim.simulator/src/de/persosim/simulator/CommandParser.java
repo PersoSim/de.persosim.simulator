@@ -3,7 +3,6 @@ package de.persosim.simulator;
 import static org.globaltester.logging.BasicLogger.log;
 import static org.globaltester.logging.BasicLogger.logException;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
@@ -26,6 +25,7 @@ import com.thoughtworks.xstream.XStreamException;
 import de.persosim.simulator.log.PersoSimLogTags;
 import de.persosim.simulator.perso.Personalization;
 import de.persosim.simulator.perso.PersonalizationFactory;
+import de.persosim.simulator.perso.ProfileId;
 import de.persosim.simulator.perso.export.ProfileHelper;
 import de.persosim.simulator.utils.HexString;
 
@@ -61,7 +61,6 @@ public class CommandParser
 	private static boolean processingCommandLineArguments = false;
 
 	public static final String PERSO_PATH = "personalization/profiles/";
-	public static final String PERSO_FILE_PREFIX = "Profile";
 	public static final String PERSO_FILE_POSTFIX = ".perso";
 
 	private CommandParser()
@@ -282,7 +281,6 @@ public class CommandParser
 
 		InputStream stream = null;
 
-		int personalizationNumber = 0;
 		if (Files.exists(Paths.get(identifier))) {
 			try {
 				stream = Files.newInputStream(Paths.get(identifier));
@@ -291,31 +289,31 @@ public class CommandParser
 			}
 		}
 		else {
-			// try to parse the given identifier as profile number
+			// No path, so the identifier names one of the shipped profiles: its id, its file name or (the historic
+			// form of this command) its profile number. ProfileId is the single table that resolves all of them, so
+			// none of the three can drift away from the files.
 
 			if (Activator.getContext() == null) {
-				throw new IllegalArgumentException("Loading profiles by profile number is supported only when running within an OSGi environment!");
+				throw new IllegalArgumentException("Loading a shipped profile by id, name or number is supported only when running within an OSGi environment!");
 			}
 
-			try {
-			personalizationNumber = Integer.parseInt(identifier);
-			} catch (NumberFormatException e) {
-				throw new IllegalArgumentException("Identifier '" + identifier + "' is no valid path or profile number!", e);
+			ProfileId profile = ProfileId.of(identifier);
+			if (profile == null) {
+				throw new IllegalArgumentException("Identifier '" + identifier + "' is no existing path and names none of the shipped profiles!");
 			}
 
-			if (personalizationNumber > 11) {
-				throw new IllegalArgumentException("Personalization profile no: " + personalizationNumber + " does not exist!");
-			}
-
-			log("trying to load personalization profile no: " + personalizationNumber, LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			log("trying to load the shipped profile '" + profile.id() + "' (" + profile.fileName() + ")", LogLevel.INFO,
+					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 
 			Bundle plugin = Activator.getContext().getBundle();
 
-			if (personalizationNumber < 10) {
-				identifier = "0" + personalizationNumber;
+			// PERSO_PATH ends with the separator a bundle entry uses. A File.separator here would be a
+			// backslash on Windows, which is not what Bundle.getEntry expects.
+			String entry = PERSO_PATH + profile.fileName();
+			URL url = plugin.getEntry(entry);
+			if (url == null) {
+				throw new IllegalArgumentException("The shipped profile '" + profile.id() + "' was not found at '" + entry + "'!");
 			}
-
-			URL url = plugin.getEntry(PERSO_PATH + File.separator + PERSO_FILE_PREFIX + identifier + PERSO_FILE_POSTFIX);
 
 			try {
 				stream = url.openConnection().getInputStream();

@@ -36,26 +36,26 @@ public class ProfileHistoryTest extends PersoSimTestCase {
 	/** Profiles from all sources land in one list, most recently selected first. */
 	@Test
 	public void testSelectionsAcrossAllSourcesAreKeptNewestFirst() {
-		ProfileHistory.remember(BUNDLED + "Profile01.perso");
+		ProfileHistory.remember(BUNDLED + "ProfileNPA01.perso");
 		ProfileHistory.remember(BUNDLED + "ProfileUB01.perso");
 		ProfileHistory.remember(OWN + "Testcard.perso");
-		ProfileHistory.remember(BUNDLED + "Profile05.perso");
+		ProfileHistory.remember(BUNDLED + "ProfileNPA05.perso");
 
-		assertEquals(List.of(BUNDLED + "Profile05.perso", OWN + "Testcard.perso", BUNDLED + "ProfileUB01.perso",
-				BUNDLED + "Profile01.perso"), ProfileHistory.get());
+		assertEquals(List.of(BUNDLED + "ProfileNPA05.perso", OWN + "Testcard.perso", BUNDLED + "ProfileUB01.perso",
+				BUNDLED + "ProfileNPA01.perso"), ProfileHistory.get());
 		// What the dropdown lists.
-		assertEquals(List.of("Profile05.perso", "Testcard.perso", "ProfileUB01.perso", "Profile01.perso"),
+		assertEquals(List.of("ProfileNPA05.perso", "Testcard.perso", "ProfileUB01.perso", "ProfileNPA01.perso"),
 				fileNames());
 	}
 
 	/** Selecting a profile again moves it back to the top without duplicating it. */
 	@Test
 	public void testKnownProfileMovesToTheTop() {
-		ProfileHistory.remember(BUNDLED + "Profile01.perso");
+		ProfileHistory.remember(BUNDLED + "ProfileNPA01.perso");
 		ProfileHistory.remember(BUNDLED + "ProfileUB01.perso");
-		ProfileHistory.remember(BUNDLED + "Profile01.perso");
+		ProfileHistory.remember(BUNDLED + "ProfileNPA01.perso");
 
-		assertEquals(List.of(BUNDLED + "Profile01.perso", BUNDLED + "ProfileUB01.perso"), ProfileHistory.get());
+		assertEquals(List.of(BUNDLED + "ProfileNPA01.perso", BUNDLED + "ProfileUB01.perso"), ProfileHistory.get());
 	}
 
 	/** Beyond the limit the oldest entries drop out. */
@@ -69,8 +69,8 @@ public class ProfileHistoryTest extends PersoSimTestCase {
 		assertEquals(ProfileHistory.MAX_ENTRIES, entries.size());
 		assertEquals(BUNDLED + String.format("Profile%02d.perso", ProfileHistory.MAX_ENTRIES + 3), entries.get(0));
 		assertTrue("the first selections must have dropped out",
-				entries.stream().noneMatch(entry -> entry.endsWith("Profile01.perso")
-						|| entry.endsWith("Profile02.perso") || entry.endsWith("Profile03.perso")));
+				entries.stream().noneMatch(entry -> entry.endsWith("ProfileNPA01.perso")
+						|| entry.endsWith("ProfileNPA02.perso") || entry.endsWith("ProfileNPA03.perso")));
 	}
 
 	/**
@@ -79,22 +79,22 @@ public class ProfileHistoryTest extends PersoSimTestCase {
 	 */
 	@Test
 	public void testSameFileNameFromDifferentFolders() {
-		ProfileHistory.remember(BUNDLED + "Profile01.perso");
-		ProfileHistory.remember(OWN + "Profile01.perso");
+		ProfileHistory.remember(BUNDLED + "ProfileNPA01.perso");
+		ProfileHistory.remember(OWN + "ProfileNPA01.perso");
 
-		assertEquals(List.of(OWN + "Profile01.perso", BUNDLED + "Profile01.perso"), ProfileHistory.get());
-		assertEquals(List.of("Profile01.perso", "Profile01.perso"), fileNames());
+		assertEquals(List.of(OWN + "ProfileNPA01.perso", BUNDLED + "ProfileNPA01.perso"), ProfileHistory.get());
+		assertEquals(List.of("ProfileNPA01.perso", "ProfileNPA01.perso"), fileNames());
 	}
 
 	/** An entry can be removed again, e.g. because the profile file was deleted. */
 	@Test
 	public void testRemove() {
-		ProfileHistory.remember(BUNDLED + "Profile01.perso");
+		ProfileHistory.remember(BUNDLED + "ProfileNPA01.perso");
 		ProfileHistory.remember(OWN + "Testcard.perso");
 
 		ProfileHistory.remove(OWN + "Testcard.perso");
 
-		assertEquals(List.of(BUNDLED + "Profile01.perso"), ProfileHistory.get());
+		assertEquals(List.of(BUNDLED + "ProfileNPA01.perso"), ProfileHistory.get());
 	}
 
 	/** Nothing to remember: an empty history offers nothing, blank paths are ignored. */

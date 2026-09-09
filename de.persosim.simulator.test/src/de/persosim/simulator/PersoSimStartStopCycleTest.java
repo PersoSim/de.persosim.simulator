@@ -23,8 +23,8 @@ import de.persosim.simulator.exception.AccessDeniedException;
 import de.persosim.simulator.exception.ProcessingException;
 import de.persosim.simulator.perso.Personalization;
 import de.persosim.simulator.perso.PersonalizationFactory;
-import de.persosim.simulator.perso.Profile01;
-import de.persosim.simulator.perso.Profile12;
+import de.persosim.simulator.perso.ProfileNPA01;
+import de.persosim.simulator.perso.ProfileNPA12;
 import de.persosim.simulator.perso.export.ProfileHelper;
 import de.persosim.simulator.platform.PersonalizationHelper;
 import de.persosim.simulator.protocols.Tr03110;
@@ -70,7 +70,7 @@ public class PersoSimStartStopCycleTest extends PersoSimTestCase {
 	 */
 	@Test
 	public void testStartStopCyclesWithFreshCopyPerStart() {
-		Personalization shown = new Profile01();
+		Personalization shown = new ProfileNPA01();
 		// The card state every cycle has to start from, read while the profile is untouched.
 		String expectedPin = PersonalizationHelper.getPasswordFromMasterFile(shown, Tr03110.ID_PIN);
 		Integer expectedRetryCounter = PersonalizationHelper.getRetryCounterFromMasterFile(shown, Tr03110.ID_PIN);
@@ -108,7 +108,7 @@ public class PersoSimStartStopCycleTest extends PersoSimTestCase {
 	 */
 	@Test
 	public void testUnsavedEditsAreCarriedIntoEveryRun() throws AccessDeniedException {
-		Personalization shown = new Profile01();
+		Personalization shown = new ProfileNPA01();
 		Integer defaultRetryCounter = PersonalizationHelper.getRetryCounterFromMasterFile(shown, Tr03110.ID_PIN);
 		assertTrue("the PIN was not changed on the shown profile",
 				PersonalizationHelper.setPasswordInMasterFile(shown, Tr03110.ID_PIN, EDITED_PIN.getBytes()));
@@ -139,7 +139,7 @@ public class PersoSimStartStopCycleTest extends PersoSimTestCase {
 	 */
 	@Test
 	public void testPukResetCounterOfTheRunningCardIsReadable() {
-		assertTrue(persoSim.loadPersonalization(new Profile12()));
+		assertTrue(persoSim.loadPersonalization(new ProfileNPA12()));
 
 		MasterFile live = persoSim.getMasterFile();
 		assertNotNull("no MasterFile of the running card", live);
@@ -160,7 +160,7 @@ public class PersoSimStartStopCycleTest extends PersoSimTestCase {
 	 */
 	@Test
 	public void testTheSimulationDoesNotChangeTheProfilesValues() {
-		Personalization shown = new Profile12();
+		Personalization shown = new ProfileNPA12();
 		assertTrue(persoSim.loadPersonalization(copyForSimulator(shown)));
 		MasterFile live = persoSim.getMasterFile();
 
@@ -184,7 +184,7 @@ public class PersoSimStartStopCycleTest extends PersoSimTestCase {
 	/** After stopping there is no card: no MasterFile for the status view, no answered APDU. */
 	@Test
 	public void testStoppedSimulatorHasNoCard() {
-		assertTrue(persoSim.loadPersonalization(new Profile01()));
+		assertTrue(persoSim.loadPersonalization(new ProfileNPA01()));
 		assertNotNull(persoSim.getMasterFile());
 
 		assertTrue(persoSim.stopSimulator());
@@ -202,7 +202,7 @@ public class PersoSimStartStopCycleTest extends PersoSimTestCase {
 	 */
 	@Test
 	public void testLoadingTheSameInstanceTwiceFails() {
-		Personalization perso = new Profile01();
+		Personalization perso = new ProfileNPA01();
 
 		assertTrue(persoSim.loadPersonalization(perso));
 		persoSim.stopSimulator();
@@ -219,7 +219,7 @@ public class PersoSimStartStopCycleTest extends PersoSimTestCase {
 	/** The copy must be lossless, otherwise a start would silently change the profile. */
 	@Test
 	public void testCopyForSimulatorIsLossless() {
-		Personalization perso = new Profile01();
+		Personalization perso = new ProfileNPA01();
 
 		assertEquals(marshal(perso), marshal(copyForSimulator(perso)));
 	}

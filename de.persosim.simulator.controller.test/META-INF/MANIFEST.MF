@@ -1,0 +1,15 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: PersoSim Simulator Controller Test
+Bundle-SymbolicName: de.persosim.simulator.controller.test
+Bundle-Version: 1.6.6.qualifier
+Bundle-Vendor: secunet Security Networks AG
+Fragment-Host: de.persosim.simulator.controller
+Require-Bundle: org.junit,
+ de.persosim.simulator,
+ org.globaltester.cryptoprovider,
+ org.globaltester.cryptoprovider.bc
+Bundle-RequiredExecutionEnvironment: JavaSE-17
+Automatic-Module-Name: de.persosim.simulator.controller.test
+Import-Package: javax.jws,
+ javax.xml.ws
