@@ -238,19 +238,21 @@ public class PersonalizationFactory
 	private static String decodeElementName(String name)
 	{
 		StringBuilder decoded = new StringBuilder(name.length());
-		for (int i = 0; i < name.length(); i++) {
+		int i = 0;
+		while (i < name.length()) {
 			char current = name.charAt(i);
 			char next = i + 1 < name.length() ? name.charAt(i + 1) : 0;
 			if (current == '_' && next == '_') {
 				decoded.append('_');
-				i++;
+				i += 2;
 			}
 			else if (current == '_' && next == '-') {
 				decoded.append('$');
-				i++;
+				i += 2;
 			}
 			else {
 				decoded.append(current);
+				i++;
 			}
 		}
 		return decoded.toString();
@@ -297,7 +299,7 @@ public class PersonalizationFactory
 			if (allServiceReferences != null) {
 				for (ServiceReference<Converter> serviceReference : allServiceReferences) {
 					Converter service = serviceTracker.getService(serviceReference);
-					availableConverters.append("\n " + service.getClass() + " from bundle: " + serviceReference.getBundle().getSymbolicName());
+					availableConverters.append("\n ").append(service.getClass()).append(" from bundle: ").append(serviceReference.getBundle().getSymbolicName());
 					((CompositeClassLoader) xstream.getClassLoader()).add(service.getClass().getClassLoader());
 					xstream.registerConverter(service, 10);
 				}

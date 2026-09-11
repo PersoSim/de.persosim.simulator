@@ -24,7 +24,7 @@ import de.persosim.simulator.cardobjects.ShortFileIdentifier;
 import de.persosim.simulator.exception.AccessDeniedException;
 import de.persosim.simulator.exception.ProcessingException;
 import de.persosim.simulator.log.PersoSimLogTags;
-import de.persosim.simulator.perso.DefaultPersoGt;
+import de.persosim.simulator.perso.DefaultPersonalization;
 import de.persosim.simulator.platform.CardStateAccessor;
 import de.persosim.simulator.platform.Iso7816;
 import de.persosim.simulator.processing.ProcessingData;
@@ -34,6 +34,7 @@ import de.persosim.simulator.tlv.TlvConstants;
 import de.persosim.simulator.tlv.TlvDataObject;
 import de.persosim.simulator.utils.HexString;
 import de.persosim.simulator.utils.Utils;
+import jakarta.annotation.Nullable;
 
 public class NpaProtocol implements Protocol, Iso7816, InfoSource, TlvConstants {
 	@Override
@@ -89,7 +90,7 @@ public class NpaProtocol implements Protocol, Iso7816, InfoSource, TlvConstants 
 		//add the concrete hashes
 
 		DedicatedFileIdentifier eidAppIdentifier = new DedicatedFileIdentifier(
-				HexString.toByteArray(DefaultPersoGt.AID_EID));
+				HexString.toByteArray(DefaultPersonalization.AID_EID));
 		Collection<CardObject> apps = mf.findChildren(eidAppIdentifier);
 		DedicatedFile eidApp = (DedicatedFile) apps.iterator().next();
 
@@ -104,52 +105,70 @@ public class NpaProtocol implements Protocol, Iso7816, InfoSource, TlvConstants 
 		return eidSecInfo;
 	}
 
-	public static void createDgHashes(MessageDigest md, ConstructedTlvDataObject dgHashes, DedicatedFile dedicatedFile, Collection<Integer> dgs) {
+	public static void createDgHashes(MessageDigest md, ConstructedTlvDataObject dgHashes,
+			DedicatedFile dedicatedFile, Collection<Integer> dgs) {
 		try {
-
-
-			Collection<CardObject> eidObjects = dedicatedFile.getChildren();
-			for (CardObject curObject : eidObjects) {
-				if (!(curObject instanceof ElementaryFile)) continue;
-				ElementaryFile curFile = (ElementaryFile) curObject;
-
-				//get DG number
-				Integer dgNumber = null;
-				for (CardObjectIdentifier curIdentifier : curFile.getAllIdentifiers()) {
-					if (curIdentifier instanceof FileIdentifier) {
-						int fidInteger = ((FileIdentifier) curIdentifier).getFileIdentifier();
-						String fidHex = HexString.encode(Utils.removeLeadingZeroBytes(Utils.toUnsignedByteArray(fidInteger)));
-						dgNumber = Integer.parseInt(fidHex.substring(fidHex.length()-2), 16);
-						break;
-					} else if (curIdentifier instanceof ShortFileIdentifier) {
-						dgNumber = ((ShortFileIdentifier) curIdentifier).getShortFileIdentifier();
-						break;
-					}
+			for (CardObject curObject : dedicatedFile.getChildren()) {
+				if (curObject instanceof ElementaryFile curFile) {
+					addDgHash(md, dgHashes, curFile, dgs);
 				}
-				if (dgNumber == null || (dgs != null && !dgs.contains(dgNumber))) continue;
-
-				//read fileContent (bypassing access control enforcement)
-				byte[] fileContent = null;
-				try {
-					fileContent = curFile.getContent();
-				} catch (AccessDeniedException e1) {
-					throw new ProcessingException(SW_6982_SECURITY_STATUS_NOT_SATISFIED, "access denied to "+curFile);
-				}
-				if (fileContent == null) continue;
-
-				//calculate hash
-				md.reset();
-				byte[] digest = md.digest(fileContent);
-
-				ConstructedTlvDataObject currentDgHash = new ConstructedTlvDataObject(TAG_SEQUENCE);
-				currentDgHash.addTlvDataObject(new PrimitiveTlvDataObject(TAG_INTEGER, Utils.removeLeadingZeroBytes(Utils.toUnsignedByteArray(dgNumber))));
-				currentDgHash.addTlvDataObject(new PrimitiveTlvDataObject(TAG_OCTET_STRING, digest));
-				dgHashes.addTlvDataObject(currentDgHash);
 			}
-		} catch (NullPointerException e) {
-			//abort adding DG hashes if not possible
-			logException(e.getMessage(), e, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
+		} catch (Exception e) {
+			// abort adding DG hashes if not possible
+			logException(e.getMessage(), e, LogLevel.ERROR,
+					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 		}
+	}
+
+	/** Hashes one elementary file and appends its DigestInfo-style entry, if the file is a selected DG with content. */
+	private static void addDgHash(MessageDigest md, ConstructedTlvDataObject dgHashes,
+			ElementaryFile curFile, Collection<Integer> dgs) {
+		Integer dgNumber = determineDgNumber(curFile.getAllIdentifiers());
+		if (dgNumber == null || (dgs != null && !dgs.contains(dgNumber))) {
+			return;
+		}
+		byte[] fileContent = getFileContent(curFile);
+		if (fileContent == null) {
+			return;
+		}
+
+		md.reset();
+		byte[] digest = md.digest(fileContent);
+
+		ConstructedTlvDataObject currentDgHash = new ConstructedTlvDataObject(TAG_SEQUENCE);
+		currentDgHash.addTlvDataObject(new PrimitiveTlvDataObject(TAG_INTEGER,
+				Utils.removeLeadingZeroBytes(Utils.toUnsignedByteArray(dgNumber))));
+		currentDgHash.addTlvDataObject(new PrimitiveTlvDataObject(TAG_OCTET_STRING, digest));
+		dgHashes.addTlvDataObject(currentDgHash);
+	}
+
+	/**
+	 * The DG number derived from a file's identifiers: the low byte of the FID or the SFI,
+	 * whichever identifier is encountered first, or the fallback when the file has neither.
+	 */
+	@Nullable
+	private static Integer determineDgNumber(Collection<CardObjectIdentifier> identifiers) {
+		for (CardObjectIdentifier identifier : identifiers) {
+			if (identifier instanceof FileIdentifier fid) {
+				return fid.getFileIdentifier() & 0xFF;
+			}
+			if (identifier instanceof ShortFileIdentifier sfi) {
+				return sfi.getShortFileIdentifier();
+			}
+		}
+		return null;
+	}
+
+	/** read fileContent (bypassing access control enforcement) */
+	@Nullable
+	private static byte[] getFileContent(ElementaryFile curFile) {
+		byte[] fileContent = null;
+		try {
+			fileContent = curFile.getContent();
+		} catch (AccessDeniedException e1) {
+			throw new ProcessingException(SW_6982_SECURITY_STATUS_NOT_SATISFIED, "access denied to " + curFile);
+		}
+		return fileContent;
 	}
 
 	@Override

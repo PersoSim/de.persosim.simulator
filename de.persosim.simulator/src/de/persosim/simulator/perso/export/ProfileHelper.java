@@ -61,6 +61,10 @@ import jakarta.annotation.Nullable;
 
 public abstract class ProfileHelper
 {
+	private static final String OVERLAY_PROFILE_FILE_PREFIX = "Overlay Profile file '";
+	private static final String WILL_NOT_BE_OVERLAID_SUFFIX = "' will NOT be overlaid.";
+	private static final String HOME_DIR = "$HOME";
+	private static final String FALSE = "false";
 	public static final String PERSO_FILES_PARENT_DIR = "profiles";
 	public static final String PERSO_FILE_SUFFIX = ".perso";
 	/**
@@ -169,11 +173,11 @@ public abstract class ProfileHelper
 		String rootPathOverlaysCfg = getPreferenceStoreAccessorInstance().get(ProfileHelper.OVERLAY_PROFILES_FILES_ROOT_PATH);
 		if (rootPathOverlaysCfg != null) {
 			rootPathOverlaysCfg = rootPathOverlaysCfg.trim();
-			if (rootPathOverlaysCfg.contains("$HOME")) {
+			if (rootPathOverlaysCfg.contains(HOME_DIR)) {
 				String userHome = System.getProperty("user.home");
 				if (userHome == null)
 					BasicLogger.log("$HOME configured, but not set (user.home = null)", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-				rootPathOverlaysCfg = rootPathOverlaysCfg.replace("$HOME", userHome);
+				rootPathOverlaysCfg = rootPathOverlaysCfg.replace(HOME_DIR, userHome);
 			}
 			rootPathOverlays = Path.of(rootPathOverlaysCfg);
 			try {
@@ -226,12 +230,12 @@ public abstract class ProfileHelper
 		String cfg = prefs == null ? null : prefs.get(TRUSTANCHORS_FILES_ROOT_PATH);
 		if (cfg != null && !cfg.isBlank()) {
 			cfg = cfg.trim();
-			if (cfg.contains("$HOME")) {
+			if (cfg.contains(HOME_DIR)) {
 				String userHome = System.getProperty("user.home");
 				if (userHome == null)
 					BasicLogger.log("$HOME configured, but not set (user.home = null)", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 				else
-					cfg = cfg.replace("$HOME", userHome);
+					cfg = cfg.replace(HOME_DIR, userHome);
 			}
 			base = Path.of(cfg);
 		}
@@ -304,7 +308,7 @@ public abstract class ProfileHelper
 		if (!Files.exists(Path.of(rootDirPathToDelete)))
 			return;
 		try (var dirStream = Files.walk(Paths.get(rootDirPathToDelete))) {
-			dirStream.map(Path::toFile).sorted(Comparator.reverseOrder()).forEach(java.io.File::delete);
+			dirStream.map(Path::toFile).sorted(Comparator.reverseOrder()).forEach(File::delete);
 		}
 	}
 
@@ -428,7 +432,7 @@ public abstract class ProfileHelper
 	{
 		String overlayFilePath = getOverlayProfileFilePathForPerso(perso);
 		if (overlayFilePath == null) {
-			overlayFilePath = getRootPathProfileOverlays().toAbsolutePath().toString() + java.io.File.separator
+			overlayFilePath = getRootPathProfileOverlays().toAbsolutePath().toString() + File.separator
 					+ overlayNameOf(perso);
 		}
 
@@ -506,15 +510,15 @@ public abstract class ProfileHelper
 
 	private static String createMissingOverlayProfileDirectories(String pathPersoAbsFilePath, String pathPersoFileName)
 	{
-		String pathAfterRootPathProfiles = pathPersoAbsFilePath.substring(pathPersoAbsFilePath.lastIndexOf(PERSO_FILES_PARENT_DIR) + PERSO_FILES_PARENT_DIR.length() + java.io.File.separator.length());
+		String pathAfterRootPathProfiles = pathPersoAbsFilePath.substring(pathPersoAbsFilePath.lastIndexOf(PERSO_FILES_PARENT_DIR) + PERSO_FILES_PARENT_DIR.length() + File.separator.length());
 		int pathAfterRootPathProfilesLength = pathAfterRootPathProfiles.length() - pathPersoFileName.length();
 
 		// Create related overlays directories (if not available)
 		String overlayPath = rootPathProfileOverlays.toAbsolutePath().toString();
 		String pathAfterRootPathProfilesWithoutFileName = "";
 		if (pathAfterRootPathProfilesLength > 0) {
-			pathAfterRootPathProfilesWithoutFileName = pathAfterRootPathProfiles.substring(0, pathAfterRootPathProfilesLength - java.io.File.separator.length());
-			overlayPath = overlayPath + java.io.File.separator;
+			pathAfterRootPathProfilesWithoutFileName = pathAfterRootPathProfiles.substring(0, pathAfterRootPathProfilesLength - File.separator.length());
+			overlayPath = overlayPath + File.separator;
 		}
 		try {
 			Files.createDirectories(Path.of(overlayPath + pathAfterRootPathProfilesWithoutFileName));
@@ -543,7 +547,7 @@ public abstract class ProfileHelper
 	{
 		IniPreferenceStoreAccessor preferenceStoreAccessor = ProfileHelper.getPreferenceStoreAccessorInstance();
 		String createMissing = preferenceStoreAccessor.get(OVERLAY_PROFILES_PREF_CREATE_MISSING_PROFILES_OVERLAYS);
-		if (createMissing != null && ("false".equalsIgnoreCase(createMissing.trim()) || "no".equalsIgnoreCase(createMissing.trim()))) {
+		if (createMissing != null && (FALSE.equalsIgnoreCase(createMissing.trim()) || "no".equalsIgnoreCase(createMissing.trim()))) {
 			BasicLogger.log("Creating of Profiles Overlays is disabled. Missing Profiles Overlays files will NOT be created.", LogLevel.INFO,
 					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 			return;
@@ -715,11 +719,11 @@ public abstract class ProfileHelper
 			String currentAbsFilePathOverlay = overlayPathOf.apply(currentPath);
 			String existing = existingOverlayOf(currentPath, currentAbsFilePathOverlay);
 			if (existing != null) {
-				log("Overlay Profile file '" + existing + "' already exists.", LogLevel.DEBUG,
+				log(OVERLAY_PROFILE_FILE_PREFIX + existing + "' already exists.", LogLevel.DEBUG,
 						new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 				continue;
 			}
-			log("Overlay Profile file '" + currentAbsFilePathOverlay + "' does not exist and will be created.",
+			log(OVERLAY_PROFILE_FILE_PREFIX + currentAbsFilePathOverlay + "' does not exist and will be created.",
 					LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 			try {
 				Path overlayDirectory = Path.of(currentAbsFilePathOverlay).getParent();
@@ -727,7 +731,7 @@ public abstract class ProfileHelper
 					Files.createDirectories(overlayDirectory);
 				}
 				ProfileHelper.createMissingOverlayProfileFile(currentAbsFilePath, currentAbsFilePathOverlay, prettyPrint);
-				log("Overlay Profile file '" + currentAbsFilePathOverlay + "' created successfully.", LogLevel.INFO,
+				log(OVERLAY_PROFILE_FILE_PREFIX + currentAbsFilePathOverlay + "' created successfully.", LogLevel.INFO,
 						new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 			}
 			catch (IOException | RuntimeException e) {
@@ -816,20 +820,20 @@ public abstract class ProfileHelper
 			// No personalization root path configured (yet): there is no overlay store to read, so the
 			// profile is used as it is instead of failing.
 			BasicLogger.log("No Profiles Overlays store configured. Profile '" + perso.getClass().getSimpleName()
-					+ "' will NOT be overlaid.", LogLevel.DEBUG,
+					+ WILL_NOT_BE_OVERLAID_SUFFIX, LogLevel.DEBUG,
 					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 			return;
 		}
 		String createMissing = preferenceStoreAccessor.get(OVERLAY_PROFILES_PREF_CREATE_MISSING_PROFILES_OVERLAYS);
-		if (createMissing != null && ("false".equalsIgnoreCase(createMissing.trim()) || "no".equalsIgnoreCase(createMissing.trim()))) {
-			BasicLogger.log("Creating of Profiles Overlays is disabled. Profile '" + perso.getClass().getSimpleName() + "' will NOT be overlaid.", LogLevel.INFO,
+		if (createMissing != null && (FALSE.equalsIgnoreCase(createMissing.trim()) || "no".equalsIgnoreCase(createMissing.trim()))) {
+			BasicLogger.log("Creating of Profiles Overlays is disabled. Profile '" + perso.getClass().getSimpleName() + WILL_NOT_BE_OVERLAID_SUFFIX, LogLevel.INFO,
 					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 			return;
 		}
-		// preferenceStoreAccessor.set(OVERLAY_PROFILES_PREF_OVERLAY_ALL, "true");
+
 		String overlayAll = preferenceStoreAccessor.get(OVERLAY_PROFILES_PREF_OVERLAY_ALL);
-		if (overlayAll != null && ("false".equalsIgnoreCase(overlayAll.trim()) || "no".equalsIgnoreCase(overlayAll.trim()))) {
-			BasicLogger.log("Profiles Overlaying is disabled. Profile '" + perso.getClass().getSimpleName() + "' will NOT be overlaid.", LogLevel.INFO,
+		if (overlayAll != null && (FALSE.equalsIgnoreCase(overlayAll.trim()) || "no".equalsIgnoreCase(overlayAll.trim()))) {
+			BasicLogger.log("Profiles Overlaying is disabled. Profile '" + perso.getClass().getSimpleName() + WILL_NOT_BE_OVERLAID_SUFFIX, LogLevel.INFO,
 					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 			return;
 		}

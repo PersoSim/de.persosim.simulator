@@ -44,6 +44,8 @@ import de.persosim.simulator.utils.Utils;
  */
 public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine {
 
+	private static final String BINARY_FILE_NOT_FOUND_FOR_SELECTION = "binary file not found for selection";
+	private static final String FILE_MANAGEMENT_PROTOCOL_IS_NOT_SUPPOSED_TO_STAY_ON_THE_STACK = "FileManagement protocol is not supposed to stay on the stack";
 	static final byte P1_MASK_EF_IN_P1_P2 = (byte) 0b10000000;
 	static final byte INS_MASK_ODDINS = (byte) 0x01;
 	static final byte P1_MASK_SHORT_FILE_IDENTIFIER = (byte) 0b10000000;
@@ -55,7 +57,7 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 	static final short P1P2_MASK_SFI = 0b0000000000011111;
 	static final byte P1_MASK_SFI = 0b00011111;
 
-	public AbstractFileProtocol() {
+	protected AbstractFileProtocol() {
 		super("FM");
 	}
 
@@ -74,8 +76,8 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 				case P1_SELECT_FILE_MF_DF_EF:
 					if ((p2 & P2_SELECT_OCCURRENCE_MASK) == P2_SELECT_OCCURRENCE_FIRST) {
 						if ((cmdApdu.getCommandData().isEmpty())
-								|| ((cmdApdu.getNc() == 2 && Arrays.equals(cmdApdu.getCommandData().toByteArray(),
-										new byte[] { 0x3F, 0x00 })))) {
+								|| (cmdApdu.getNc() == 2 && Arrays.equals(cmdApdu.getCommandData().toByteArray(),
+										new byte[] { 0x3F, 0x00 }))) {
 							// special file identifier for the master file (absent or 3f00)
 							file = handleSelectMf();
 						} else {
@@ -102,7 +104,6 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 						throw new FileNotFoundException();
 					}
 					file = (CardFile) x.iterator().next();
-
 					break;
 				case P1_SELECT_FILE_DF_BY_NAME:
 					file = getFileForName(cardState.getMasterFile(),
@@ -110,7 +111,8 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 					// IMPL support multiple calls selecting files successively (ISO7816-4
 					// 7.1.1)
 					break;
-
+				default:
+					break;
 				}
 
 				if (file != null){
@@ -119,8 +121,8 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 					// Due to missing access rights for selecting files this workaround currently
 					// applies "READ" access rights instead by transparently reading a file on its
 					// selection
-					if(file instanceof ElementaryFile) {
-						ElementaryFile binaryFile = (ElementaryFile) file;
+					if(file instanceof ElementaryFile instance) {
+						ElementaryFile binaryFile = instance;
 						binaryFile.getContent();
 					}
 
@@ -135,14 +137,14 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 				ResponseApdu resp = new ResponseApdu(SW_6A82_FILE_NOT_FOUND);
 				this.processingData.updateResponseAPDU(this,
 						"file not selected (not found)", resp);
-			} catch (NullPointerException e) {
-				ResponseApdu resp = new ResponseApdu(SW_6700_WRONG_LENGTH);
-				this.processingData.updateResponseAPDU(this,
-						"file identifier required in command datafield", resp);
 			} catch (AccessDeniedException e) {
 				ResponseApdu resp = new ResponseApdu(SW_6982_SECURITY_STATUS_NOT_SATISFIED);
 				this.processingData.updateResponseAPDU(this,
 						"file selection denied due to unsatisfied security status", resp);
+			} catch (Exception e) {
+				ResponseApdu resp = new ResponseApdu(SW_6700_WRONG_LENGTH);
+				this.processingData.updateResponseAPDU(this,
+						"file identifier required in command datafield", resp);
 			}
 		} else {
 			ResponseApdu resp = new ResponseApdu(SW_6A81_FUNC_NOT_SUPPORTED);
@@ -151,7 +153,7 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 		}
 
 		processingData.addUpdatePropagation(this,
-				"FileManagement protocol is not supposed to stay on the stack",
+				FILE_MANAGEMENT_PROTOCOL_IS_NOT_SUPPOSED_TO_STAY_ON_THE_STACK,
 				new ProtocolUpdate(true));
 	}
 
@@ -173,12 +175,9 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 		}
 
 		for (CardObject curChild : df.getChildren()) {
-			if (curChild instanceof DedicatedFile) {
-				CardFile candidate = getFileForName((DedicatedFile) curChild, dfIdentifier);
-				if (candidate == null) {
-					//no matching DF found here, continue search with next element
-					continue;
-				} else {
+			if (curChild instanceof DedicatedFile instance) {
+				CardFile candidate = getFileForName(instance, dfIdentifier);
+				if (candidate != null) {
 					return candidate;
 				}
 			}
@@ -205,9 +204,9 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 			return new TlvDataObjectContainer(file.getFileManagementDataObject());
 		case P2_SELECT_NO_OR_PROPRIETARY:
 			return new TlvDataObjectContainer();
+		default:
+			return null;
 		}
-
-		return null;
 	}
 
 	protected void processCommandEraseBinary(){
@@ -218,15 +217,15 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 			ResponseApdu resp = new ResponseApdu(
 					Iso7816.SW_6A82_FILE_NOT_FOUND);
 			this.processingData.updateResponseAPDU(this,
-					"binary file not found for selection", resp);
+					BINARY_FILE_NOT_FOUND_FOR_SELECTION, resp);
 			return;
 		}
 
 		ElementaryFile ef;
-		if (!(file instanceof ElementaryFile)){
+		if (!(file instanceof ElementaryFile instance)){
 			throw new ProcessingException(Iso7816.SW_6986_COMMAND_NOT_ALLOWED_NO_EF, "The used file is not an EF and can note be erased.");
 		} else {
-			ef = (ElementaryFile) file;
+			ef = instance;
 		}
 
 		int startingOffset = getOffset(processingData.getCommandApdu());
@@ -245,7 +244,7 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 			this.processingData.updateResponseAPDU(this,
 					"binary file updated successfully", resp);
 			processingData.addUpdatePropagation(this,
-					"FileManagement protocol is not supposed to stay on the stack",
+					FILE_MANAGEMENT_PROTOCOL_IS_NOT_SUPPOSED_TO_STAY_ON_THE_STACK,
 					new ProtocolUpdate(true));
 		} catch (AccessDeniedException e) {
 			throw new ProcessingException(Iso7816.SW_6982_SECURITY_STATUS_NOT_SATISFIED,
@@ -266,10 +265,10 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 		}
 
 		ElementaryFile ef;
-		if (!(file instanceof ElementaryFile)){
+		if (!(file instanceof ElementaryFile instance)){
 			throw new ProcessingException(Iso7816.SW_6986_COMMAND_NOT_ALLOWED_NO_EF, "The used file is not an EF and can not be erased.");
 		} else {
-			ef = (ElementaryFile) file;
+			ef = instance;
 		}
 
 		try {
@@ -297,7 +296,7 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 			this.processingData.updateResponseAPDU(this,
 					"binary file erased successfully", resp);
 			processingData.addUpdatePropagation(this,
-					"FileManagement protocol is not supposed to stay on the stack",
+					FILE_MANAGEMENT_PROTOCOL_IS_NOT_SUPPOSED_TO_STAY_ON_THE_STACK,
 					new ProtocolUpdate(true));
 
 		} catch (AccessDeniedException e) {
@@ -319,7 +318,7 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 			ResponseApdu resp = new ResponseApdu(
 					Iso7816.SW_6A82_FILE_NOT_FOUND);
 			this.processingData.updateResponseAPDU(this,
-					"binary file not found for selection", resp);
+					BINARY_FILE_NOT_FOUND_FOR_SELECTION, resp);
 			return;
 		}
 
@@ -336,10 +335,10 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 						.getCommandData().toByteArray();
 			}
 
-			if (file instanceof ElementaryFile) {
+			if (file instanceof ElementaryFile elementaryFile) {
 				try {
-					((ElementaryFile) file).update(updateOffset, updateData);
-					selectFile((CardFile) file);
+					elementaryFile.update(updateOffset, updateData);
+					selectFile(elementaryFile);
 					ResponseApdu resp = new ResponseApdu(
 							Iso7816.SW_9000_NO_ERROR);
 					this.processingData.updateResponseAPDU(this,
@@ -365,7 +364,7 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 		}
 
 		processingData.addUpdatePropagation(this,
-				"FileManagement protocol is not supposed to stay on the stack",
+				FILE_MANAGEMENT_PROTOCOL_IS_NOT_SUPPOSED_TO_STAY_ON_THE_STACK,
 				new ProtocolUpdate(true));
 	}
 
@@ -478,22 +477,22 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 
 		//check the immediate children of the current DF
 		for (CardObject curChild : currentDf.getChildren()){
-			if (identifier.matches(curChild) && curChild instanceof CardFile){
-				return (CardFile) curChild;
+			if (identifier.matches(curChild) && curChild instanceof CardFile instance){
+				return instance;
 			}
 		}
 
 		//check the parentDF
-		if (currentDf.getParent() instanceof DedicatedFile) {
-			DedicatedFile parentDf = (DedicatedFile) currentDf.getParent();
+		if (currentDf.getParent() instanceof DedicatedFile instance) {
+			DedicatedFile parentDf = instance;
 			if (identifier.matches(parentDf)){
 				return parentDf;
 			}
 
 			//check for parent DF immediate children
 			for (CardObject curChild : parentDf.getChildren()){
-				if (identifier.matches(curChild) && curChild instanceof CardFile){
-					return (CardFile) curChild;
+				if (identifier.matches(curChild) && curChild instanceof CardFile curInstance){
+					return curInstance;
 				}
 			}
 		}
@@ -560,14 +559,14 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 			ResponseApdu resp = new ResponseApdu(
 					Iso7816.SW_6A82_FILE_NOT_FOUND);
 			this.processingData.updateResponseAPDU(this,
-					"binary file not found for selection", resp);
+					BINARY_FILE_NOT_FOUND_FOR_SELECTION, resp);
 		}
 
 		if (file != null) {
-			if (file instanceof ElementaryFile) {
+			if (file instanceof ElementaryFile instance) {
 
 				try {
-					ElementaryFile binaryFile = (ElementaryFile) file;
+					ElementaryFile binaryFile = instance;
 					byte [] rawFileContents = binaryFile.getContent();
 
 					if (offset < rawFileContents.length) {
@@ -631,7 +630,7 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 		}
 
 		processingData.addUpdatePropagation(this,
-				"FileManagement protocol is not supposed to stay on the stack",
+				FILE_MANAGEMENT_PROTOCOL_IS_NOT_SUPPOSED_TO_STAY_ON_THE_STACK,
 				new ProtocolUpdate(true));
 	}
 

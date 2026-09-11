@@ -4,8 +4,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.security.NoSuchAlgorithmException;
-import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 import de.persosim.simulator.cardobjects.AuthObjectIdentifier;
 import de.persosim.simulator.cardobjects.ByteDataAuxObject;
@@ -145,10 +145,18 @@ public abstract class AbstractProfile extends DefaultPersoTestPki {
 		return line2;
 	}
 
-	public static String getMrz(String documentType, String issuingCountry, String documentNumber, String dob, String sex, String doe, String nation, String mrzLine3) {
-		String mrzLine1 = getMrzLine1of3(documentType, issuingCountry, documentNumber);
-		String mrzLine2 = getMrzLine2of3(mrzLine1, dob, sex, doe, nation);
+	/** The document-side MRZ input: line 1 plus the expiry date in line 2. */
+	public record MrzDocumentData(String documentType, String issuingCountry,
+			String documentNumber, String dateOfExpiry) {}
 
+	/** The holder-side MRZ input of line 2. */
+	public record MrzHolderData(String dateOfBirth, String sex, String nationality) {}
+
+	public static String getMrz(MrzDocumentData document, MrzHolderData holder, String mrzLine3) {
+		String mrzLine1 = getMrzLine1of3(document.documentType(), document.issuingCountry(),
+				document.documentNumber());
+		String mrzLine2 = getMrzLine2of3(mrzLine1, holder.dateOfBirth(), holder.sex(),
+				document.dateOfExpiry(), holder.nationality());
 		return mrzLine1 + mrzLine2 + mrzLine3;
 	}
 
@@ -652,9 +660,9 @@ public abstract class AbstractProfile extends DefaultPersoTestPki {
 	protected void addCaKeys(MasterFile mf) throws AccessDeniedException {
 		initPersonalizationDataContainer();
 
-		ArrayList<KeyPair> caKeys = persoDataContainer.getCaKeys();
-		ArrayList<Integer> caKeyIds = persoDataContainer.getCaKeyIds();
-		ArrayList<Boolean> caKeyPriv = persoDataContainer.getCaKeyPrivileges();
+		List<KeyPair> caKeys = persoDataContainer.getCaKeys();
+		List<Integer> caKeyIds = persoDataContainer.getCaKeyIds();
+		List<Boolean> caKeyPriv = persoDataContainer.getCaKeyPrivileges();
 
 		// CA static key pair PICC
 		KeyPairObject caKey;
@@ -669,9 +677,9 @@ public abstract class AbstractProfile extends DefaultPersoTestPki {
 	protected void addRiKeys(MasterFile mf) throws AccessDeniedException {
 		initPersonalizationDataContainer();
 
-		ArrayList<KeyPair> riKeys = persoDataContainer.getRiKeys();
-		ArrayList<Integer> riKeyIds = persoDataContainer.getRiKeyIds();
-		ArrayList<Boolean> riKeyAuthorizedOnly = persoDataContainer.getRiKeyAuthorizedOnly();
+		List<KeyPair> riKeys = persoDataContainer.getRiKeys();
+		List<Integer> riKeyIds = persoDataContainer.getRiKeyIds();
+		List<Boolean> riKeyAuthorizedOnly = persoDataContainer.getRiKeyAuthorizedOnly();
 
 		// RI static key pair PICC
 		KeyPairObject riKey;

@@ -1,8 +1,6 @@
 package de.persosim.simulator.perso;
 
-import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
-import java.security.KeyPair;
 
 import de.persosim.simulator.cardobjects.CardFile;
 import de.persosim.simulator.cardobjects.DedicatedFile;

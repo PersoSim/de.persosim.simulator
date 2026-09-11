@@ -1,6 +1,6 @@
 package de.persosim.simulator;
 
-import static org.globaltester.logging.BasicLogger.log;
+import java.security.CodeSource;
 
 import org.globaltester.control.RemoteControlHandler;
 import org.globaltester.logging.BasicLogger;
@@ -14,20 +14,24 @@ import org.osgi.framework.ServiceRegistration;
 
 import de.persosim.simulator.control.soap.service.PersoSimRemoteControlImpl;
 import de.persosim.simulator.log.ConsoleErrorLogger;
-import de.persosim.simulator.log.StartupProblemCollector;
 import de.persosim.simulator.log.LinkedListLogListener;
 import de.persosim.simulator.log.PersoSimLogTags;
+import de.persosim.simulator.log.StartupProblemCollector;
 import de.persosim.simulator.preferences.EclipsePreferenceAccessor;
 import de.persosim.simulator.preferences.PersoSimPreferenceManager;
 
 public class Activator implements BundleActivator
 {
-	public static BundleContext context;
+	private static BundleContext context;
+	// Framework-managed singleton: OSGi instantiates the BundleActivator exactly once per bundle
+	// lifecycle, and plugin is bounded by start()/stop() (Eclipse activator convention).
+	@SuppressWarnings({"java:S6548", "all"})
 	private static Activator plugin;
-	private static PersoSim sim = null;
-	private ServiceRegistration<Simulator> simRegistration;
 
-	private ServiceRegistration<RemoteControlHandler> persoSimControlServiceRegistration;
+	private static PersoSim sim = null;
+	private ServiceRegistration<Simulator> simRegistration = null;
+
+	private ServiceRegistration<RemoteControlHandler> persoSimControlServiceRegistration = null;
 
 	@Override
 	public void start(BundleContext context) throws Exception
@@ -42,15 +46,29 @@ public class Activator implements BundleActivator
 
 		BasicLogger.log("START Activator Simulator", LogLevel.TRACE, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
 
-		Activator.context = context;
-		plugin = this;
+		setContext(context);
+		setPlugin(this);
 
 		enablePersoSimRemoteControlService(context);
 
-		BasicLogger.log("Path of running PersoSim Jar/Executable: " + Activator.class.getProtectionDomain().getCodeSource().getLocation().getPath(), LogLevel.TRACE,
-				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
+		logCodeLocation();
 
 		BasicLogger.log("END Activator Simulator", LogLevel.TRACE, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
+	}
+
+	/**
+	 * Logs where the running PersoSim Jar/Executable lives. Diagnostics only: code source and location
+	 * may be {@code null} depending on the class loader, and a missing path must never fail the bundle
+	 * start, so this logs what is available and stays silent otherwise.
+	 */
+	private static void logCodeLocation()
+	{
+		CodeSource codeSource = Activator.class.getProtectionDomain().getCodeSource();
+		if (codeSource == null || codeSource.getLocation() == null) {
+			return;
+		}
+		BasicLogger.log("Path of running PersoSim Jar/Executable: " + codeSource.getLocation().getPath(),
+				LogLevel.TRACE, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
 	}
 
 	private void enablePersoSimRemoteControlService(BundleContext context)
@@ -71,7 +89,9 @@ public class Activator implements BundleActivator
 	{
 		disableService();
 		disablePersoSimRemoteControlService();
-		Activator.context = null;
+		setContext(null);
+		// Last: getDefault() must not hand out an activator whose context is already gone.
+		setPlugin(null);
 	}
 
 	public static BundleContext getContext()
@@ -79,21 +99,37 @@ public class Activator implements BundleActivator
 		return context;
 	}
 
+	// The static state is written from the framework-driven instance methods start()/stop() - the usual
+	// Eclipse activator singleton pattern. Funnelled through private static setters so the writes to the
+	// statics are at least explicit and in one place.
+	private static void setContext(BundleContext newContext)
+	{
+		context = newContext;
+	}
+
+	private static void setPlugin(Activator newPlugin)
+	{
+		plugin = newPlugin;
+	}
+
+	private static void setSim(PersoSim newSim)
+	{
+		sim = newSim;
+	}
+
 	/**
 	 * This enables the {@link Simulator} for PersoSim.
 	 *
-	 * @throws InvalidSyntaxException
+	 * @throws IllegalStateException if a simulator is already running
 	 */
 	public void enableService()
 	{
 		if (isSimulatorRunning()) {
-			log("There is already a simulator running, please stop it before starting another one!", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
-			throw new RuntimeException("There is already a simulator running, please stop it before starting another one!");
+			// Also covers our own earlier registration: enableService() is not idempotent.
+			throw new IllegalStateException("There is already a simulator running, please stop it before starting another one!");
 		}
-		if (sim == null) {
-			sim = new PersoSim();
-			simRegistration = context.registerService(Simulator.class, sim, null);
-		}
+		setSim(new PersoSim());
+		simRegistration = context.registerService(Simulator.class, sim, null);
 	}
 
 	/**
@@ -103,14 +139,14 @@ public class Activator implements BundleActivator
 	 */
 	public boolean isSimulatorRunning()
 	{
-		int simulatorCnt = 0;
 		try {
-			simulatorCnt = context.getServiceReferences(Simulator.class, null).size();
+			return !context.getServiceReferences(Simulator.class, null).isEmpty();
 		}
 		catch (InvalidSyntaxException e) {
-			e.printStackTrace();
+			// Cannot happen with a null filter. If it does, something is badly wrong. Do not silently report "not
+			// running" (which would allow a second simulator).
+			throw new IllegalStateException("Simulator service lookup failed", e);
 		}
-		return simulatorCnt > 0;
 	}
 
 	/**
@@ -121,7 +157,7 @@ public class Activator implements BundleActivator
 		if (sim != null && sim.isRunning()) {
 			sim.stopSimulator();
 		}
-		sim = null;
+		setSim(null);
 		if (simRegistration != null) {
 			simRegistration.unregister();
 			simRegistration = null;
@@ -145,14 +181,10 @@ public class Activator implements BundleActivator
 
 	public Runnable getCleanupHook()
 	{
-		return new Runnable() {
-
-			@Override
-			public void run()
-			{
-				if (plugin != null) {
-					plugin.disableService();
-				}
+		return () -> {
+			Activator current = getDefault();
+			if (current != null) {
+				current.disableService();
 			}
 		};
 	}

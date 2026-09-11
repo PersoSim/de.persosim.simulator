@@ -3,6 +3,7 @@ package de.persosim.simulator.perso;
 import java.security.KeyPair;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 
 import de.persosim.simulator.cardobjects.CardObject;
 
@@ -12,16 +13,44 @@ import de.persosim.simulator.cardobjects.CardObject;
  */
 public class PersonalizationDataContainer {
 
-	protected String dg1PlainData, dg2PlainData, dg3PlainData, dg4PlainData, dg5PlainData,
-						dg6PlainData, dg7PlainData, dg8PlainData, dg9PlainData, dg10PlainData,
-						dg11PlainData, dg12PlainData, dg13PlainData, dg14PlainData, dg15PlainData,
-						dg16PlainData, dg17StreetPlainData, dg17CityPlainData, dg17StatePlainData,
-						dg17CountryPlainData, dg17ZipPlainData, dg18PlainData, dg19PlainData, dg20PlainData,
-						dg21PlainData, dg22PlainData, efCardAccess, efChipSecurity, efCardSecurity, epassDg1PlainData, mrz;
+	protected String dg1PlainData;
+	protected String dg2PlainData;
+	protected String dg3PlainData;
+	protected String dg4PlainData;
+	protected String dg5PlainData;
+	protected String dg6PlainData;
+	protected String dg7PlainData;
+	protected String dg8PlainData;
+	protected String dg9PlainData;
+	protected String dg10PlainData;
+	protected String dg11PlainData;
+	protected String dg12PlainData;
+	protected String dg13PlainData;
+	protected String dg14PlainData;
+	protected String dg15PlainData;
+	protected String dg16PlainData;
+	protected String dg17StreetPlainData;
+	protected String dg17CityPlainData;
+	protected String dg17StatePlainData;
+	protected String dg17CountryPlainData;
+	protected String dg17ZipPlainData;
+	protected String dg18PlainData;
+	protected String dg19PlainData;
+	protected String dg20PlainData;
+	protected String dg21PlainData;
+	protected String dg22PlainData;
+	protected String efCardAccess;
+	protected String efChipSecurity;
+	protected String efCardSecurity;
+	protected String epassDg1PlainData;
+	protected String mrz;
 
-	ArrayList<KeyPair> caKeys, riKeys;
-	ArrayList<Integer> caKeyIds, riKeyIds;
-	ArrayList<Boolean> caKeyPrivileges, riKeyAuthorizedOnly;
+	ArrayList<KeyPair> caKeys;
+	ArrayList<KeyPair> riKeys;
+	ArrayList<Integer> caKeyIds;
+	ArrayList<Integer> riKeyIds;
+	ArrayList<Boolean> caKeyPrivileges;
+	ArrayList<Boolean> riKeyAuthorizedOnly;
 
 	boolean pinEnabled = true;
 
@@ -368,27 +397,27 @@ public class PersonalizationDataContainer {
 		this.epassDg1PlainData = epassDg1PlainData;
 	}
 
-	public ArrayList<KeyPair> getCaKeys() {
+	public List<KeyPair> getCaKeys() {
 		return caKeys;
 	}
 
-	public ArrayList<KeyPair> getRiKeys() {
+	public List<KeyPair> getRiKeys() {
 		return riKeys;
 	}
 
-	public ArrayList<Boolean> getRiKeyAuthorizedOnly() {
+	public List<Boolean> getRiKeyAuthorizedOnly() {
 		return riKeyAuthorizedOnly;
 	}
 
-	public ArrayList<Integer> getCaKeyIds() {
+	public List<Integer> getCaKeyIds() {
 		return caKeyIds;
 	}
 
-	public ArrayList<Boolean> getCaKeyPrivileges() {
+	public List<Boolean> getCaKeyPrivileges() {
 		return caKeyPrivileges;
 	}
 
-	public ArrayList<Integer> getRiKeyIds() {
+	public List<Integer> getRiKeyIds() {
 		return riKeyIds;
 	}
 
@@ -401,14 +430,9 @@ public class PersonalizationDataContainer {
 	 * @return the 3-line 3x30 = 90 characters MRZ
 	 */
 	public String createMrzFromDgs(String documentNumber, String sex, String mrzLine3) {
-		return AbstractProfile.getMrz(dg1PlainData,
-				dg2PlainData,
-				documentNumber,
-				dg8PlainData,
-				sex,
-				dg3PlainData,
-				dg10PlainData,
-				mrzLine3);
+		AbstractProfile.MrzDocumentData document = new AbstractProfile.MrzDocumentData(dg1PlainData, dg2PlainData, documentNumber, dg3PlainData);
+		AbstractProfile.MrzHolderData holder = new AbstractProfile.MrzHolderData(dg8PlainData, sex, dg10PlainData);
+		return AbstractProfile.getMrz(document, holder, mrzLine3);
 	}
 
 	/**
