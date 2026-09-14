@@ -51,8 +51,8 @@ public class Din91379Checker implements ValueChecker {
 
 	/** @return the message naming the datatype and the characters it does not permit */
 	private String reason(List<String> notPermitted) {
-		StringBuilder reason = new StringBuilder("Not permitted by DIN 91379 (type ")
-				.append(characterSet.getDatatypeName()).append("): ");
+		StringBuilder reason = new StringBuilder("Not permitted by DIN 91379 / BSI TR-03123 Teil 3 (type ")
+				.append(characterSet.getDatatypeName()).append(" restricted): ");
 		for (int i = 0; i < Math.min(MAX_REPORTED, notPermitted.size()); i++) {
 			if (i > 0) {
 				reason.append(", ");
