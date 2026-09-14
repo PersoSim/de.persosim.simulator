@@ -1,30 +1,28 @@
 package de.persosim.simulator;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
-import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
-import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 
 import de.persosim.simulator.perso.Personalization;
-import de.persosim.simulator.perso.PersonalizationFactory;
-import de.persosim.simulator.perso.PersonalizationImpl;
+import de.persosim.simulator.perso.ProfileId;
+import de.persosim.simulator.test.PersoSimTestCase;
 
-public class CommandParserTest {
+public class CommandParserTest extends PersoSimTestCase {
 
-	private String DUMMY_PERSONALIZATION_FOLDER = new File("").getAbsolutePath() +  "/tmp";
-	private String DUMMY_PERSONALIZATION_FILE = DUMMY_PERSONALIZATION_FOLDER + "/dummyPerso"+CommandParser.PERSO_FILE_POSTFIX;
-
-	@Before
-	public void setUp(){
-		File folder = new File(DUMMY_PERSONALIZATION_FOLDER);
-		if (!folder.exists()) {
-			folder.mkdirs();
-		}
-	}
+	/**
+	 * A profile that is always there: the shipped artifact of {@link ProfileId#NPA_01}, relative to this bundle
+	 * (the working directory of a test run). Loading a personalization reconstructs its key pairs, so this class
+	 * needs the crypto provider of {@link PersoSimTestCase}.
+	 */
+	private static final Path SHIPPED_PROFILE = Path
+			.of("../de.persosim.simulator/personalization/profiles", ProfileId.NPA_01.fileName());
 
 	/**
 	 * Positive test case: parse arguments from an empty String.
@@ -81,18 +79,38 @@ public class CommandParserTest {
 	}
 
 	/**
-	 * Positive test case: parse personalization from a valid file.
-	 * @throws Exception
+	 * Positive test case: a path to an existing profile file is loaded and yields the profile in that file.
+	 * {@link ProfileId} names the artifact of every profile, so such a file always exists.
+	 *
+	 * @throws Exception if the profile cannot be loaded
 	 */
-	@Test @Ignore
+	@Test
 	public void testGetPerso_ValidFile() throws Exception {
-		// TODO: test with always existing file
-		Personalization perso1 = new PersonalizationImpl() {};
-		PersonalizationFactory.marshal(perso1, DUMMY_PERSONALIZATION_FILE);
+		assertTrue("the shipped profile is not where it is expected: "
+				+ SHIPPED_PROFILE.toAbsolutePath().normalize(), Files.isRegularFile(SHIPPED_PROFILE));
 
-		Personalization perso = CommandParser.getPerso(DUMMY_PERSONALIZATION_FILE, false);
+		Personalization perso = CommandParser.getPerso(SHIPPED_PROFILE.toString(), false);
 
-		assertNotNull(perso);
+		assertNotNull("the profile did not load from its path", perso);
+		assertEquals("the file was loaded as another profile", ProfileId.NPA_01,
+				ProfileId.of(perso.getClass()));
+		assertFalse("the loaded personalization carries no layers", perso.getLayerList().isEmpty());
+	}
+
+	/**
+	 * The same path with the overlay requested: without a configured overlay store there is nothing to overlay, so
+	 * the profile arrives unchanged and the call does not fail. The console command ({@code loadperso <file>})
+	 * takes this path, and it requests the overlay.
+	 *
+	 * @throws Exception if the profile cannot be loaded
+	 */
+	@Test
+	public void testGetPerso_ValidFileAskingForTheOverlay() throws Exception {
+		Personalization perso = CommandParser.getPerso(SHIPPED_PROFILE.toString(), true);
+
+		assertNotNull("the profile did not load when the overlay was asked for", perso);
+		assertEquals("the file was loaded as another profile", ProfileId.NPA_01,
+				ProfileId.of(perso.getClass()));
 	}
 
 	/**
