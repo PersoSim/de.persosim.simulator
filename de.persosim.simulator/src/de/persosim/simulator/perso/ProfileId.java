@@ -49,7 +49,8 @@ public enum ProfileId {
 	UB_04("UB_04", ProfileUB04.class, "UB_04_P-O-RUDAI.perso", "ProfileUB04"),
 	UB_05("UB_05", ProfileUB05.class, "UB_05_A-LAERKE.perso", "ProfileUB05"),
 
-	SP_01("SP_01", ProfileSP01.class, "SP_01_UNSUPPORTED_CHARACTERS.perso", "ProfileSP01"),
+	SP_01("SP_01", ProfileSP01.class, "SP_01_UNSUPPORTED_CHARACTERS_1.perso", "ProfileSP01"),
+	SP_02("SP_02", ProfileSP02.class, "SP_02_UNSUPPORTED_CHARACTERS_2.perso", "ProfileSP02"),
 
 	/** The reference card the simulator loads itself. It carries ProfileNPA01's data and is offered nowhere. */
 	GT_REF("GT_REF", DefaultPersoGt.class, "DefaultPersoGt.perso", "DefaultPersoGt");

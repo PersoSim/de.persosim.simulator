@@ -94,7 +94,7 @@ public class ProfileIdTest extends PersoSimTestCase {
 		assertEquals("a hand-typed identifier is not case-sensitive", ProfileId.NPA_01, ProfileId.of("npa_01"));
 		assertEquals("surrounding blanks do not matter", ProfileId.NPA_01, ProfileId.of("  nPA_01  "));
 		assertEquals(ProfileId.EAT_04, ProfileId.of("eAT_04"));
-		assertEquals(ProfileId.SP_01, ProfileId.of("SP_01_UNSUPPORTED_CHARACTERS.perso"));
+		assertEquals(ProfileId.SP_01, ProfileId.of("SP_01_UNSUPPORTED_CHARACTERS_1.perso"));
 
 		assertNull(ProfileId.of("nPA_99"));
 		assertNull(ProfileId.of("Profile99"));

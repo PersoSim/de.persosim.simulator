@@ -71,9 +71,13 @@ public class Din91379Checker implements ValueChecker {
 	 *         invisible character would only garble the message
 	 */
 	private static String describe(String character) {
-		int codePoint = character.codePointAt(0);
-		String position = String.format("U+%04X", codePoint);
-		return isShowable(codePoint) ? "'" + character + "' (" + position + ")" : position;
+		StringBuilder positions = new StringBuilder();
+		character.codePoints().forEach(codePoint -> positions
+				.append(positions.length() == 0 ? "" : " ").append(String.format("U+%04X", codePoint)));
+		// Shown with its letter where there is one: a character made of a base and a combining mark is readable, a
+		// mark on its own is not, and neither is an invisible character.
+		return isShowable(character.codePointAt(0)) ? "'" + character + "' (" + positions + ")"
+				: positions.toString();
 	}
 
 	/** @return whether the character can be shown as itself, i.e. it is visible and stands on its own */

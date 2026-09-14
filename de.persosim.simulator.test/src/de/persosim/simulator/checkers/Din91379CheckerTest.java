@@ -27,6 +27,12 @@ public class Din91379CheckerTest extends PersoSimTestCase {
 	private static final String NO_BREAK_SPACE = "\u00A0";
 	/** A base character with a combining mark, i.e. an entry of more than one code point. */
 	private static final String A_WITH_DOUBLE_ACUTE = "A̋";
+	/**
+	 * One of the three characters the XhD schema of TR-03123 part 3 excludes from the datatypes A and B:
+	 * a permitted base character (U+0113, which itself is in both sets) carrying U+030D. They are what
+	 * {@code ProfileSP02} is made of.
+	 */
+	private static final String E_MACRON_WITH_VERTICAL_LINE = "\u0113\u030D";
 
 	/** The sets as they are generated from the schema: A is contained in B, both complete. */
 	@Test
@@ -103,6 +109,40 @@ public class Din91379CheckerTest extends PersoSimTestCase {
 		assertTrue("the code point is not named: " + result.getReason(), result.getReason().contains("U+00A0"));
 		assertFalse("the invisible character was put into the message: " + result.getReason(),
 				result.getReason().contains("' '"));
+	}
+
+	/**
+	 * A character made of a permitted base and a combining mark is judged and reported as one
+	 * character. The base alone is permitted (U+0113 is in both sets), so a longest match over the permitted
+	 * entries consumes it and leaves the bare mark behind. Reporting that mark would show a combining mark without
+	 * its letter, and two such characters sharing the same mark would collapse into a single entry. The three
+	 * excluded characters of TR-03123 have this form.
+	 */
+	@Test
+	public void testABaseWithACombiningMarkIsOneCharacter() {
+		String threeExcluded = E_MACRON_WITH_VERTICAL_LINE + "\u014D\u030D\u1E17";
+
+		List<String> notPermitted = Din91379CharacterSet.A.getNotPermitted(threeExcluded);
+
+		assertEquals("the three excluded characters are not reported as three: " + notPermitted,
+				List.of(E_MACRON_WITH_VERTICAL_LINE, "\u014D\u030D", "\u1E17"), notPermitted);
+		assertTrue("the base alone must be permitted",
+				Din91379CharacterSet.A.getNotPermitted("\u0113\u014D").isEmpty());
+
+		String reason = new Din91379Checker(Din91379CharacterSet.A).check(threeExcluded).getReason();
+		assertTrue("the character is not shown with its letter: " + reason,
+				reason.contains("'" + E_MACRON_WITH_VERTICAL_LINE + "'"));
+		assertTrue("both code points of the character are not named: " + reason,
+				reason.contains("U+0113 U+030D"));
+	}
+
+	/** The same holds where the base itself is not permitted: the mark stays with it. */
+	@Test
+	public void testANotPermittedBaseKeepsItsCombiningMark() {
+		List<String> notPermitted = Din91379CharacterSet.A.getNotPermitted(GREEK_OMEGA + "\u030D");
+
+		assertEquals("the mark was separated from its base: " + notPermitted,
+				List.of(GREEK_OMEGA + "\u030D"), notPermitted);
 	}
 
 	/** The state is configurable, in case a field must not carry such a value at all. */

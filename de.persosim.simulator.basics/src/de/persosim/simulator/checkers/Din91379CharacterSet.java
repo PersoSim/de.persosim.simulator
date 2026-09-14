@@ -115,6 +115,28 @@ public enum Din91379CharacterSet {
 	 * @param value the value to check, {@code null} treated as empty
 	 * @return the not permitted characters in the order they appear, without repetition
 	 */
+	/**
+	 * @param value the text
+	 * @param from  where to look
+	 * @return the position behind the combining marks that follow {@code from}, or {@code from} itself where
+	 *         none does. A base character and its marks form one character, which is how DIN 91379 lists
+	 *         them (K with combining macron, e with macron and vertical line, …) and how they have to be
+	 *         judged and reported.
+	 */
+	private static int endOfCombiningMarks(String value, int from) {
+		int position = from;
+		while (position < value.length()) {
+			int codePoint = value.codePointAt(position);
+			int type = Character.getType(codePoint);
+			if (type != Character.NON_SPACING_MARK && type != Character.COMBINING_SPACING_MARK
+					&& type != Character.ENCLOSING_MARK) {
+				return position;
+			}
+			position += Character.charCount(codePoint);
+		}
+		return position;
+	}
+
 	public List<String> getNotPermitted(String value) {
 		load();
 		if (entries.isEmpty()) {
@@ -124,13 +146,21 @@ public enum Din91379CharacterSet {
 		int position = 0;
 		while (value != null && position < value.length()) {
 			String match = longestEntryAt(value, position);
+			int start = position;
 			if (match != null) {
 				position += match.length();
-				continue;
+				if (endOfCombiningMarks(value, position) == position) {
+					continue; // a permitted character, and nothing is added to it
+				}
+				// A permitted character carrying a combining mark is a character of its own, and it is not in the
+				// set. Otherwise the longest match above would have taken the whole of it. The finding is that
+				// character, not the bare mark: TR-03123 excludes 'e with macron and vertical line', and a mark
+				// without its letter means nothing to a reader.
+			} else {
+				position += Character.charCount(value.codePointAt(position));
 			}
-			int codePoint = value.codePointAt(position);
-			notPermitted.add(new String(Character.toChars(codePoint)));
-			position += Character.charCount(codePoint);
+			position = endOfCombiningMarks(value, position);
+			notPermitted.add(value.substring(start, position));
 		}
 		return new ArrayList<>(notPermitted);
 	}
