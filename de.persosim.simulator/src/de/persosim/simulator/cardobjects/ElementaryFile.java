@@ -179,6 +179,15 @@ public class ElementaryFile extends AbstractFile {
 		throw new AccessDeniedException("Updating forbidden");
 	}
 	
+	/**
+	 * @return the condition under which this file may be read, the counterpart of
+	 *         {@link #setReadingConditions(SecCondition)}. Used to check the content of the security EFs against
+	 *         the condition that guards it.
+	 */
+	public SecCondition getReadingConditions() {
+		return readingConditions;
+	}
+
 	public void setReadingConditions(SecCondition readingConditions) throws AccessDeniedException {
 		if (SecStatus.checkAccessConditions(getLifeCycleState())) {
 			this.readingConditions = readingConditions;
