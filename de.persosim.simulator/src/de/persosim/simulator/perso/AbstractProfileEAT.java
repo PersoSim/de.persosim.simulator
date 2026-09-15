@@ -46,7 +46,7 @@ public abstract class AbstractProfileEAT extends AbstractProfile {
      * where all three states a terminal has to distinguish are produced (TR-03110 makes the content free text, so a
      * placeholder is honest here):
      *
-     *   setDg19PlainData("Lorem ipsum")  the data group is there and carries that text
+     *   setDg19PlainData("LOREM IPSUM")  the data group is there and carries that text
      *   setDg19PlainData("")             the data group is there and is empty
      *   not set at all                   the data group does not exist and SELECT is answered with 6A82
      *

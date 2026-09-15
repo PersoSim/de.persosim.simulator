@@ -82,10 +82,10 @@ public class ResidencePermitDataGroupTest extends PersoSimTestCase {
 	 */
 	@Test
 	public void testEachEatProfileCarriesItsOwnState() throws Exception {
-		assertEquals("Lorem ipsum", textOf(new ProfileEAT01(), 19));
-		assertEquals("dolor sit amet", textOf(new ProfileEAT01(), 20));
-		assertEquals("Lorem ipsum", textOf(new ProfileEAT02(), 19));
-		assertEquals("dolor sit amet", textOf(new ProfileEAT02(), 20));
+		assertEquals("LOREM IPSUM", textOf(new ProfileEAT01(), 19));
+		assertEquals("DOLOR SIT AMET", textOf(new ProfileEAT01(), 20));
+		assertEquals("LOREM IPSUM", textOf(new ProfileEAT02(), 19));
+		assertEquals("DOLOR SIT AMET", textOf(new ProfileEAT02(), 20));
 
 		// AT03: both there, both empty.
 		Personalization empty = new ProfileEAT03();
@@ -96,7 +96,7 @@ public class ResidencePermitDataGroupTest extends PersoSimTestCase {
 
 		// AT04: DG19 with a text, no DG20 at all.
 		Personalization one = new ProfileEAT04();
-		assertEquals("Lorem ipsum", textOf(one, 19));
+		assertEquals("LOREM IPSUM", textOf(one, 19));
 		assertFalse("AT04 carries a DG20", PersonalizationHelper.hasResidencePermitDataGroup(one, 20));
 
 		// AT05: neither of the two.
