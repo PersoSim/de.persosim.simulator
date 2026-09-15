@@ -51,6 +51,10 @@ public enum ProfileId {
 
 	SP_01("SP_01", ProfileSP01.class, "SP_01_UNSUPPORTED_CHARACTERS_1.perso", "ProfileSP01"),
 	SP_02("SP_02", ProfileSP02.class, "SP_02_UNSUPPORTED_CHARACTERS_2.perso", "ProfileSP02"),
+	SP_03("SP_03", ProfileSP03.class, "SP_03_PROTOCOL_CAV2_ONLY.perso", "ProfileSP03"),
+	SP_04("SP_04", ProfileSP04.class, "SP_04_PROTOCOL_CAV3_ONLY.perso", "ProfileSP04"),
+	SP_05("SP_05", ProfileSP05.class, "SP_05_PROTOCOL_CA_NOT_SUPPORTED.perso", "ProfileSP05"),
+	SP_06("SP_06", ProfileSP06.class, "SP_06_PROTOCOL_TA_NOT_SUPPORTED.perso", "ProfileSP06"),
 
 	/** The reference card the simulator loads itself. It carries ProfileNPA01's data and is offered nowhere. */
 	GT_REF("GT_REF", DefaultPersoGt.class, "DefaultPersoGt.perso", "DefaultPersoGt");

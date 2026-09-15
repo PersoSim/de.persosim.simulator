@@ -1,5 +1,6 @@
 package de.persosim.simulator.perso;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -8,6 +9,7 @@ import static org.junit.Assert.assertTrue;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.security.MessageDigest;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -15,6 +17,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
+import org.globaltester.cryptoprovider.Crypto;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -77,7 +80,23 @@ public class SecurityEfPublicityTest extends PersoSimTestCase {
 	 */
 	private static final String OID_PUBLIC_KEY = HexString.encode(Tr03110.id_PK.toByteArray());
 
+	/**
+	 * {@code id-PT}: the container that holds the privileged chip authentication key. It is already in the
+	 * PUBLIC set. Only the key inside it appears at PRIVILEGED.
+	 */
+	private static final String OID_PRIVILEGED_TERMINAL = "04007F0007020208";
+
+	/** {@code id-messageDigest}, 1.2.840.113549.1.9.4: the CMS attribute that binds signature to content. */
+	private static final String OID_MESSAGE_DIGEST = "2A864886F70D010904";
+
+	private static final TlvTag TAG_CONTEXT_0 = new TlvTag((byte) 0xA0);
+	private static final TlvTag TAG_SEQUENCE = new TlvTag((byte) 0x30);
+	private static final TlvTag TAG_SET = new TlvTag((byte) 0x31);
+	private static final TlvTag TAG_OID = new TlvTag((byte) 0x06);
+	private static final TlvTag TAG_OCTET_STRING = new TlvTag((byte) 0x04);
+
 	private static final Path PROFILES = Path.of("../de.persosim.simulator/personalization/profiles");
+
 
 	/** No security mechanism at all: the state a condition is checked against when nothing has run yet. */
 	private static final Set<SecMechanism> NOTHING_SHOWN = Set.of();
@@ -135,8 +154,15 @@ public class SecurityEfPublicityTest extends PersoSimTestCase {
 	}
 
 	/**
-	 * The privileged chip authentication key is published in EF.ChipSecurity only. The unprivileged one is in both
-	 * signed files and the privileged one adds a second key, so the counts are 0 / 1 / 2, and a swap reverses them.
+	 * The privileged chip authentication key is published in EF.ChipSecurity only. For an ordinary card the counts are
+	 * 0 / 1 / 2 (no key in EF.CardAccess, the unprivileged one in EF.CardSecurity, both in EF.ChipSecurity), and a swap
+	 * reverses them.
+	 * <p>
+	 * The numbers are derived, not hard-coded, because they differ per card: a profile that offers only CA v3
+	 * has no static chip key to publish (v3 agrees on two ephemeral keys), so it publishes none and carries no
+	 * PrivilegedTerminalInfo either. This applies to SP_04 and SP_05. The rule holds for every profile: EF.CardAccess
+	 * publishes no key, and EF.ChipSecurity publishes exactly the privileged key more than EF.CardSecurity, i.e. one
+	 * more where the card has a privileged key and the same number where it has none.
 	 */
 	@Test
 	public void testOnlyChipSecurityPublishesThePrivilegedKey() {
@@ -147,13 +173,17 @@ public class SecurityEfPublicityTest extends PersoSimTestCase {
 			ConstructedTlvDataObject open = storedSet(perso, FID_CARD_ACCESS);
 			ConstructedTlvDataObject authenticated = storedSet(perso, FID_CARD_SECURITY);
 			ConstructedTlvDataObject privileged = storedSet(perso, FID_CHIP_SECURITY);
+			// The privileged key is published inside this container, so its presence says whether the card
+			// has one at all.
+			boolean hasPrivilegedKey = stored(perso, FID_CHIP_SECURITY).containsKey(OID_PRIVILEGED_TERMINAL);
 
 			assertEquals(profile + ": EF.CardAccess publishes a chip authentication key - "
 					+ oidsOf(open), 0, publicKeys(open));
-			assertEquals(profile + ": EF.CardSecurity does not publish exactly the unprivileged key - "
-					+ oidsOf(authenticated), 1, publicKeys(authenticated));
-			assertEquals(profile + ": EF.ChipSecurity does not publish both keys, the privileged one inside"
-					+ " the PrivilegedTerminalInfo - " + oidsOf(privileged), 2, publicKeys(privileged));
+			assertEquals(profile + ": EF.ChipSecurity does not publish exactly the privileged key more than"
+					+ " EF.CardSecurity - " + oidsOf(privileged),
+					publicKeys(authenticated) + (hasPrivilegedKey ? 1 : 0), publicKeys(privileged));
+			assertTrue(profile + ": a card with a privileged terminal info must publish a key for it",
+					!hasPrivilegedKey || publicKeys(privileged) > 0);
 		}
 	}
 
@@ -226,6 +256,65 @@ public class SecurityEfPublicityTest extends PersoSimTestCase {
 	/** @return the SecInfos the file actually carries, as a map from OID to count */
 	private static Map<String, Integer> stored(Personalization perso, int fileIdentifier) {
 		return oidsOf(storedSet(perso, fileIdentifier));
+	}
+
+	/**
+	 * A signed file is consistent with itself: the messageDigest attribute of the signedAttrs is the digest
+	 * of the eContent stored next to it.
+	 * <p>
+	 * This is what stays true while the signature does not: the private DS key belongs to the
+	 * issuer and is never in this checkout, so a profile whose content was regenerated keeps the DS
+	 * certificate and the signature value of the file it was built from until the issuer signs it. The
+	 * content is what has to be right beforehand, and everything the checkout can keep right, it keeps.
+	 * This test is that line.
+	 */
+	@Test
+	public void testTheMessageDigestBelongsToTheStoredContent() throws Exception {
+		for (Path file : profiles) {
+			Personalization perso = load(file);
+			String profile = file.getFileName().toString();
+
+			for (int fid : new int[] { FID_CARD_SECURITY, FID_CHIP_SECURITY }) {
+				ConstructedTlvDataObject outer = new ConstructedTlvDataObject(fileOf(perso, fid).getContent());
+				assertTrue(profile + ": " + name(fid) + " is not signed at all", isSigned(outer));
+
+				byte[] eContent = eContentOf(outer).toByteArray();
+				byte[] attribute = messageDigestAttribute(outer);
+				String algorithm = attribute.length == 32 ? "SHA-256" : attribute.length == 48 ? "SHA-384"
+						: "SHA-512";
+				assertArrayEquals(profile + ": the messageDigest of " + name(fid) + " does not belong to the"
+						+ " content stored next to it",
+						MessageDigest.getInstance(algorithm, Crypto.getCryptoProvider()).digest(eContent),
+						attribute);
+			}
+		}
+	}
+
+	/** @return the value of the messageDigest attribute (1.2.840.113549.1.9.4) of the single signerInfo */
+	private static byte[] messageDigestAttribute(ConstructedTlvDataObject wrapper) {
+		ConstructedTlvDataObject signedData = (ConstructedTlvDataObject)
+				((ConstructedTlvDataObject) wrapper.getTlvDataObject(TAG_CONTEXT_0)).getTlvDataObject(TAG_SEQUENCE);
+		ConstructedTlvDataObject signerInfos = null;
+		int position = 0;
+		for (TlvDataObject part : signedData) {
+			position++;
+			// version, digestAlgorithms, encapContentInfo, [0] certificates, signerInfos: the SET that is not the
+			// second element is the signerInfos.
+			if (position > 2 && part.getTlvTag().equals(TAG_SET)) {
+				signerInfos = (ConstructedTlvDataObject) part;
+			}
+		}
+		ConstructedTlvDataObject signerInfo = (ConstructedTlvDataObject) signerInfos.iterator().next();
+		ConstructedTlvDataObject signedAttrs = (ConstructedTlvDataObject) signerInfo
+				.getTlvDataObject(TAG_CONTEXT_0);
+		for (TlvDataObject attribute : signedAttrs) {
+			ConstructedTlvDataObject attr = (ConstructedTlvDataObject) attribute;
+			if (OID_MESSAGE_DIGEST.equals(HexString.encode(attr.getTlvDataObject(TAG_OID).getValueField()))) {
+				return ((ConstructedTlvDataObject) attr.getTlvDataObject(TAG_SET))
+						.getTlvDataObject(TAG_OCTET_STRING).getValueField();
+			}
+		}
+		throw new IllegalStateException("the signed attributes carry no messageDigest");
 	}
 
 	/** @return the SET of SecInfos the file carries, unwrapped from the CMS for a signed file */

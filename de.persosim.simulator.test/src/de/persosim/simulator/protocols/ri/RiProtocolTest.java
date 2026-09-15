@@ -43,12 +43,12 @@ import de.persosim.simulator.utils.HexString;
 import de.persosim.simulator.utils.Utils;
 
 /**
- * Restricted Identification as a terminal drives it: MSE:Set AT selects the card's RI key, General Authenticate hands
- * over the sector's public key and gets the sector-specific identifier back.
+ * Restricted Identification as a terminal drives it: MSE:Set AT selects the card's RI key, General
+ * Authenticate hands over the sector's public key and gets the sector-specific identifier back.
  * <p>
- * The test uses real crypto: the card's key pair is generated, the sector key is the one the command carries, and the
- * expected identifier is computed here with plain JCE ({@code SHA-256(ECDH(card private key, sector public key))}), so
- * the test states what the protocol has to compute independently of the implementation.
+ * What this test does: The card's key pair is generated, the sector key is the one the command carries,
+ * and the expected identifier is computed here with plain JCE - {@code SHA-256(ECDH(card private key, sector public key))} -
+ * so the test says what the protocol has to compute.
  */
 public class RiProtocolTest extends PersoSimTestCase {
 
