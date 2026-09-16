@@ -1,11 +1,14 @@
 package de.persosim.simulator.perso;
 
 import java.io.IOException;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.security.NoSuchAlgorithmException;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 import de.persosim.simulator.cardobjects.AuthObjectIdentifier;
 import de.persosim.simulator.cardobjects.ByteDataAuxObject;
@@ -54,6 +57,19 @@ import de.persosim.simulator.utils.Utils;
 
 public abstract class AbstractProfile extends DefaultPersoTestPki {
 
+	/** Fixed text written into the {@code A2} "no place info" variant when persisted to a file. */
+	public static final String NO_PLACE_INFO_MARKER = "keine Wohnung in Deutschland";
+
+	/** GeneralPlace CHOICE tags (TR-03110-4): the address sequence, free text, no place info. */
+	private static final byte TAG_FREE_TEXT_PLACE = (byte) 0xA1;
+	private static final byte TAG_NO_PLACE_INFO = (byte) 0xA2;
+	/** Context tags of the optional fields within the GeneralPlace sequence. */
+	private static final byte TAG_STREET = (byte) 0xAA;
+	private static final byte TAG_CITY = (byte) 0xAB;
+	private static final byte TAG_STATE = (byte) 0xAC;
+	private static final byte TAG_COUNTRY = (byte) 0xAD;
+	private static final byte TAG_ZIP = (byte) 0xAE;
+
 	private static final String DEFAULT_PUK = "9876543210";
 	private static final String DEFAULT_CAN = "500540";
 	private static final String DEFAULT_PIN = "123456";
@@ -86,44 +102,64 @@ public abstract class AbstractProfile extends DefaultPersoTestPki {
 	}
 
 	public static String getMrzLine1of3(String documentType, String issuingCountry, String documentNumber) {
-		String line1;
-
-		if(documentType == null || documentType.isEmpty() || (documentType.length() > 2)) {throw new IllegalArgumentException("document type must be 1 or 2 characters long");}
-
-		line1 = documentType;
-
-		if(documentType.length() == 1) {
-			line1 += Mrz.Filler;
+		if (documentType == null || documentType.isEmpty() || documentType.length() > 2) {
+			throw new IllegalArgumentException("document type must be 1 or 2 characters long");
+		}
+		if (issuingCountry == null || issuingCountry.isEmpty() || issuingCountry.length() > 3) {
+			throw new IllegalArgumentException("issuing country must be between 1 and 3 characters long");
+		}
+		if (documentNumber == null || documentNumber.length() != 9) {
+			throw new IllegalArgumentException("document number must be exactly 9 characters long");
 		}
 
-		if(issuingCountry == null || issuingCountry.isEmpty() || (documentType.length() > 3)) {throw new IllegalArgumentException("issuing country must be between 1 or 3 characters long");}
+		StringBuilder line1 = new StringBuilder(30);
 
-		line1 += issuingCountry;
-
-		for(int i = issuingCountry.length(); i < 3; i++) {
-			line1 += Mrz.Filler;
+		line1.append(documentType);
+		if (documentType.length() == 1) {
+			line1.append(Mrz.Filler);
 		}
 
-		if(documentNumber == null || documentNumber.length() != 9) {throw new IllegalArgumentException("document number must be exactly 9 characters long");}
-
-		line1 += documentNumber;
-		line1 += String.valueOf((char) Mrz.computeChecksum(documentNumber.getBytes(), 0, documentNumber.length()));
-
-		for(int i = 0; i < 15; i++) {
-			line1 += Mrz.Filler;
+		line1.append(issuingCountry);
+		for (int i = issuingCountry.length(); i < 3; i++) {
+			line1.append(Mrz.Filler);
 		}
 
-		return line1;
+		line1.append(documentNumber);
+		line1.append(checkDigit(documentNumber));
+
+		for (int i = 0; i < 15; i++) {
+			line1.append(Mrz.Filler);
+		}
+
+		return line1.toString();
 	}
 
+	/**
+	 * Builds line 2 of a TD1 MRZ. Expects the full dates as YYYYMMDD (spaces for unknown parts of the
+	 * date of birth), the already built line 1, and tolerates missing sex/nationality (filler per
+	 * ICAO 9303).
+	 */
 	public static String getMrzLine2of3(String mrzLine1, String dob, String sex, String doe, String nation) {
-		String line2;
+		if (mrzLine1 == null || mrzLine1.length() != 30) {
+			throw new IllegalArgumentException("MRZ line 1 must be exactly 30 characters long");
+		}
+		if (dob == null || dob.length() != 8) {
+			throw new IllegalArgumentException("date of birth must be exactly 8 characters long (YYYYMMDD)");
+		}
+		if (doe == null || doe.length() != 8) {
+			throw new IllegalArgumentException("date of expiry must be exactly 8 characters long (YYYYMMDD)");
+		}
+		if (sex != null && sex.length() > 1) {
+			throw new IllegalArgumentException("sex must be a single character");
+		}
+		if (nation != null && nation.length() > 3) {
+			throw new IllegalArgumentException("nationality must be at most 3 characters long");
+		}
 
-		String dobNew = dob.substring(2).replace(" ", Mrz.Filler);
-		dobNew += String.valueOf((char) Mrz.computeChecksum(dobNew.getBytes(), 0, dobNew.length()));
-
-		String doeNew = doe.substring(2);
-		doeNew += String.valueOf((char) Mrz.computeChecksum(doeNew.getBytes(), 0, doeNew.length()));
+		// YYMMDD from YYYYMMDD. An incompletely known date of birth carries spaces, which are filler in
+		// the MRZ (see the comparison-date handling for age verification).
+		String dobField = dob.substring(2).replace(" ", Mrz.Filler);
+		String doeField = doe.substring(2);
 
 		// A profile without a nationality leaves DG10 unset, and concatenating that null would put the four
 		// characters "null" into the MRZ. ICAO 9303 fills a field it has no value for, and everything behind the
@@ -133,16 +169,30 @@ public abstract class AbstractProfile extends DefaultPersoTestPki {
 		// The same for the sex: an unspecified one is the filler in ICAO 9303 (ProfileEAT04 ships one), and
 		// concatenating a null would again write the four characters "null".
 		String sexField = sex == null || sex.isBlank() ? Mrz.Filler : sex;
-		line2 = dobNew + sexField + doeNew + nationality;
 
-		while(line2.length() < 29) {
-			line2 += Mrz.Filler;
-		}
+		StringBuilder line2 = new StringBuilder(30);
+		line2.append(dobField).append(checkDigit(dobField))
+				.append(sexField)
+				.append(doeField).append(checkDigit(doeField))
+				.append(nationality);
+		// Optional data: filler up to position 29, built with a single repeat.
+		line2.append(Mrz.Filler.repeat(29 - line2.length()));
 
-		String lines12 = mrzLine1.substring(5) + dobNew + doeNew;
-		line2 += String.valueOf((char) Mrz.computeChecksum(lines12.getBytes(), 0, lines12.length()));
+		// Composite check digit, taken from the built lines at the positions ICAO 9303 names for TD1: line 1
+		// positions 6-30, line 2 positions 1-7, 9-15 and 19-29. Reading the ranges from the final lines keeps the
+		// computation correct even if the optional data stops being all filler.
+		String composite = mrzLine1.substring(5)
+				+ line2.substring(0, 7)
+				+ line2.substring(8, 15)
+				+ line2.substring(18, 29);
+		line2.append(checkDigit(composite));
 
-		return line2;
+		return line2.toString();
+	}
+
+	/** The ICAO 9303 check digit of the given field, as the character to append. */
+	private static char checkDigit(String field) {
+		return (char) Mrz.computeChecksum(field.getBytes(), 0, field.length());
 	}
 
 	/** The document-side MRZ input: line 1 plus the expiry date in line 2. */
@@ -512,77 +562,61 @@ public abstract class AbstractProfile extends DefaultPersoTestPki {
 
 	/**
 	 * This method returns the TLV structure for a data group containing an ASN.1 type GeneralPlace.
+	 * The GeneralPlace is a CHOICE: with several fields set it is the address sequence (fields that
+	 * are {@code null} are omitted), with exactly one field set it is a freeTextPlace, with none it
+	 * is the noPlaceInfo marker.
+	 *
 	 * @param tlvTag the tag to be used for this data group
-	 * @param content the content to be placed in the ASN.1 type GeneralPlace
 	 * @return the TLV structure for a data group containing an ASN.1 type GeneralPlace
 	 */
-	public static ConstructedTlvDataObject getGeneralPlaceDgTlv(TlvTag tlvTag, String streetString, String cityString, String stateString, String countryString, String zipString) {
+	public static ConstructedTlvDataObject getGeneralPlaceDgTlv(TlvTag tlvTag, String streetString,
+			String cityString, String stateString, String countryString, String zipString) {
 		ConstructedTlvDataObject generalPlaceDgTlv = new ConstructedTlvDataObject(tlvTag);
-		ConstructedTlvDataObject generalPlace;
+		generalPlaceDgTlv.addTlvDataObject(
+				buildGeneralPlace(streetString, cityString, stateString, countryString, zipString));
+		return generalPlaceDgTlv;
+	}
 
-		int nullCounter = 0;
-		String place = "";
-		if (streetString == null) {nullCounter++;} else {place = streetString;}
-		if(cityString == null) {nullCounter++;} else {place = cityString;}
-		if(stateString == null) {nullCounter++;} else {place = stateString;}
-		if(countryString == null) {nullCounter++;} else {place = countryString;}
-		if(zipString == null) {nullCounter++;} else {place = zipString;}
+	private static ConstructedTlvDataObject buildGeneralPlace(String street, String city, String state,
+			String country, String zip) {
+		List<String> present = Stream.of(street, city, state, country, zip)
+				.filter(Objects::nonNull)
+				.toList();
 
-		if(nullCounter == 5) {
-			generalPlace = new ConstructedTlvDataObject(new TlvTag((byte) 0xA2));
-			PrimitiveTlvDataObject noPlace = new PrimitiveTlvDataObject(new TlvTag((byte) 0x0C), ("keine Wohnung in Deutschland").getBytes(StandardCharsets.UTF_8));
-			generalPlace.addTlvDataObject(noPlace);
-		} else{
-			if(nullCounter == 4) {
-				generalPlace = new ConstructedTlvDataObject(new TlvTag((byte) 0xA1));
-				PrimitiveTlvDataObject freeText = new PrimitiveTlvDataObject(new TlvTag(Asn1.UNIVERSAL_UTF8String), place.getBytes(StandardCharsets.UTF_8));
-				generalPlace.addTlvDataObject(freeText);
-			} else{
-				generalPlace = new ConstructedTlvDataObject(new TlvTag((byte) 0x30));
-
-				ConstructedTlvDataObject sequenceElement;
-				PrimitiveTlvDataObject content;
-
-				if(streetString != null) {
-					sequenceElement = new ConstructedTlvDataObject(new TlvTag((byte) 0xAA));
-					generalPlace.addTlvDataObject(sequenceElement);
-					content = new PrimitiveTlvDataObject(new TlvTag((byte) 0x0C), streetString.getBytes(StandardCharsets.UTF_8));
-					sequenceElement.addTlvDataObject(content);
-				}
-
-				if(cityString != null) {
-					sequenceElement = new ConstructedTlvDataObject(new TlvTag((byte) 0xAB));
-					generalPlace.addTlvDataObject(sequenceElement);
-					content = new PrimitiveTlvDataObject(new TlvTag((byte) 0x0C), cityString.getBytes(StandardCharsets.UTF_8));
-					sequenceElement.addTlvDataObject(content);
-				}
-
-				if(stateString != null) {
-					sequenceElement = new ConstructedTlvDataObject(new TlvTag((byte) 0xAC));
-					generalPlace.addTlvDataObject(sequenceElement);
-					content = new PrimitiveTlvDataObject(new TlvTag((byte) 0x0C), stateString.getBytes(StandardCharsets.UTF_8));
-					sequenceElement.addTlvDataObject(content);
-				}
-
-				if(countryString != null) {
-					sequenceElement = new ConstructedTlvDataObject(new TlvTag((byte) 0xAD));
-					generalPlace.addTlvDataObject(sequenceElement);
-					content = new PrimitiveTlvDataObject(new TlvTag((byte) 0x13), countryString.getBytes(StandardCharsets.US_ASCII));
-					sequenceElement.addTlvDataObject(content);
-				}
-
-				if(zipString != null) {
-					sequenceElement = new ConstructedTlvDataObject(new TlvTag((byte) 0xAE));
-					generalPlace.addTlvDataObject(sequenceElement);
-					content = new PrimitiveTlvDataObject(new TlvTag((byte) 0x13), zipString.getBytes(StandardCharsets.US_ASCII));
-					sequenceElement.addTlvDataObject(content);
-				}
-			}
+		if (present.isEmpty()) {
+			return textChoice(TAG_NO_PLACE_INFO, NO_PLACE_INFO_MARKER);
+		}
+		if (present.size() == 1) {
+			return textChoice(TAG_FREE_TEXT_PLACE, present.get(0));
 		}
 
-		generalPlaceDgTlv.addTlvDataObject(generalPlace);
+		ConstructedTlvDataObject sequence = new ConstructedTlvDataObject(new TlvTag((byte) 0x30));
+		// Street, city and state are UTF8Strings, country and zip are PrintableStrings (ASCII).
+		addPlaceField(sequence, TAG_STREET, street, Asn1.UNIVERSAL_UTF8String, StandardCharsets.UTF_8);
+		addPlaceField(sequence, TAG_CITY, city, Asn1.UNIVERSAL_UTF8String, StandardCharsets.UTF_8);
+		addPlaceField(sequence, TAG_STATE, state, Asn1.UNIVERSAL_UTF8String, StandardCharsets.UTF_8);
+		addPlaceField(sequence, TAG_COUNTRY, country, (byte) 0x13, StandardCharsets.US_ASCII);
+		addPlaceField(sequence, TAG_ZIP, zip, (byte) 0x13, StandardCharsets.US_ASCII);
+		return sequence;
+	}
 
-		return generalPlaceDgTlv;
+	/** One CHOICE alternative that carries just a UTF8String: freeTextPlace or noPlaceInfo. */
+	private static ConstructedTlvDataObject textChoice(byte choiceTag, String text) {
+		ConstructedTlvDataObject choice = new ConstructedTlvDataObject(new TlvTag(choiceTag));
+		choice.addTlvDataObject(new PrimitiveTlvDataObject(new TlvTag(Asn1.UNIVERSAL_UTF8String),
+				text.getBytes(StandardCharsets.UTF_8)));
+		return choice;
+	}
+
+	/** Appends one optional field of the GeneralPlace sequence; {@code null} values are omitted. */
+	private static void addPlaceField(ConstructedTlvDataObject sequence, byte contextTag, String value,
+			byte stringTag, Charset charset) {
+		if (value == null) {
+			return;
+		}
+		ConstructedTlvDataObject element = new ConstructedTlvDataObject(new TlvTag(contextTag));
+		element.addTlvDataObject(new PrimitiveTlvDataObject(new TlvTag(stringTag), value.getBytes(charset)));
+		sequence.addTlvDataObject(element);
 	}
 
 	@Override
