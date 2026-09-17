@@ -4,3 +4,4 @@
 /target
 /coverage-report
 /tmp
+**/.settings/org.sonarlint.eclipse.core.prefs

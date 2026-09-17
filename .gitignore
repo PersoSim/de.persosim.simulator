@@ -2,3 +2,4 @@ bin/
 target/
 tmp/
 **/.tycho-consumer-pom.xml
+**/.settings/org.sonarlint.eclipse.core.prefs
