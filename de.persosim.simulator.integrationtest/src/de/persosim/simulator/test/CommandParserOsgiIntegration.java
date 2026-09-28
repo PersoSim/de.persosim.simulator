@@ -15,7 +15,7 @@ import de.persosim.simulator.CommandParserTest;
 import de.persosim.simulator.perso.Personalization;
 import de.persosim.simulator.perso.export.ProfileHelper;
 
-public class CommandParserOsgiTest extends CommandParserTest {
+public class CommandParserOsgiIntegration extends CommandParserTest {
 
 	private static Path pathProfiles = Path.of("../de.persosim.simulator/personalization/profiles");
 
