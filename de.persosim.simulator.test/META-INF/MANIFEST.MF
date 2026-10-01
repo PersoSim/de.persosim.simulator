@@ -17,7 +17,10 @@ Require-Bundle:
  org.globaltester.lib.xstream,
  org.globaltester.base,
  org.hamcrest.library,
- org.globaltester.base.test
+ org.globaltester.base.test,
+ com.fasterxml.jackson.core.jackson-core,
+ com.fasterxml.jackson.core.jackson-databind,
+ com.fasterxml.jackson.core.jackson-annotations
 Export-Package: 
  de.persosim.simulator,
  de.persosim.simulator.perso,
