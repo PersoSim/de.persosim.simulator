@@ -9,6 +9,7 @@ import java.lang.ProcessBuilder.Redirect;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -205,26 +206,89 @@ public class PersoSimControllerTest {
 		assertEquals(Integer.valueOf(1), PersoSimController.exitCode(false));
 	}
 
+	/**
+	 * Which command lines end in a non-zero exit code. The caller reports that code back, as a window
+	 * where the launcher has no console. Only a command that tried and failed gets one. Every misuse of
+	 * the command line shows the usage and counts as a success.
+	 */
+	@Test
+	public void testWhichCommandLinesCountAsAFailure() {
+		assertTrue("no arguments", new PersoSimController().doWork(new String[0]));
+		assertTrue("a null argument list", new PersoSimController().doWork(null));
+		assertTrue("help", new PersoSimController().doWork(new String[] { "help" }));
+		assertTrue("a known command with too few arguments",
+				new PersoSimController().doWork(new String[] { "start" }));
+		assertTrue("nothing to stop", new PersoSimController().doWork(new String[] { "stop", MISSING_EXECUTABLE }));
+		assertTrue("an unknown command is misuse, not a failure",
+				new PersoSimController().doWork(new String[] { "frobnicate", "x" }));
+
+		assertFalse("an executable that cannot be started",
+				new PersoSimController().doWork(new String[] { "start", MISSING_EXECUTABLE }));
+
+		// A remote command without a PersoSim to talk to is no failure either. See
+		// testWithoutARunningServiceTheRemoteCommandsReportIt, which needs the port to be free.
+		if (!somethingListensOnSoapPort()) {
+			assertTrue("reset without a running PersoSim", new PersoSimController().doWork(new String[] { "reset" }));
+		}
+	}
+
 	// ---------------------------------------------------------------- the command line
 
-	/** Without arguments the controller explains itself and does nothing else. */
+	/**
+	 * Without arguments the controller explains itself and does nothing else. This is no failure: nothing
+	 * was attempted, and a non-zero exit code would make the Eclipse launcher report it, in a message box
+	 * wherever it has no console to write to.
+	 */
 	@Test
 	public void testWithoutArgumentsTheUsageIsShown() {
-		assertFalse("an empty command line is no success", new PersoSimController().doWork(new String[0]));
+		assertTrue("showing the usage is not a failure", new PersoSimController().doWork(new String[0]));
 		assertTrue("no usage information was shown: " + log.all(), log.logged("Usage:"));
 
 		log.clear();
-		assertFalse("a null argument list is no success either", new PersoSimController().doWork(null));
+		assertTrue("a null argument list is answered the same way", new PersoSimController().doWork(null));
 		assertTrue("a null argument list must be answered like an empty one: " + log.all(), log.logged("Usage:"));
 	}
 
-	/** An unknown command is reported by name, and the usage information follows. */
+	/**
+	 * An unknown command is reported by name, and the usage information follows. It is misuse of the
+	 * command line, not a failure: nothing was attempted, so the caller gets a zero exit code and the
+	 * Eclipse launcher has nothing to report. A mistyped command must end in the usage, not in an error
+	 * window.
+	 */
 	@Test
 	public void testAnUnknownCommandIsReported() {
-		assertFalse("an unknown command is no success",
+		assertTrue("an unknown command is misuse and shows the usage, it is not a failure",
 				new PersoSimController().doWork(new String[] { "frobnicate", "something" }));
 		assertTrue("the invalid command was not named: " + log.all(), log.logged("Invalid command: frobnicate"));
 		assertTrue(log.logged("Usage:"));
+	}
+
+	/**
+	 * The rule for every wrong call, whatever its shape: the usage information is shown and the call is no
+	 * failure. A user who does not know the command line gets the command line, never an error report. That
+	 * report is reserved for the case where the controller tried something and failed.
+	 */
+	@Test
+	public void testEveryMisuseOfTheCommandLineShowsTheUsage() {
+		List<String[]> misuse = new ArrayList<>(List.of( //
+				new String[0], //
+				new String[] { "frobnicate" }, //
+				new String[] { "frobnicate", "with an argument" }, //
+				new String[] { "start" }, //
+				new String[] { "stop" }, //
+				new String[] { "restart" }, //
+				new String[] { "loadperso" }, //
+				new String[] { "sendapdu" }, //
+				new String[] { "reset", "one argument too many" }));
+		misuse.add(null);
+
+		for (String[] args : misuse) {
+			log.clear();
+			String what = args == null ? "a null argument list" : args.length + " argument(s): " + String.join(" ", args);
+			assertTrue(what + " was reported as a failure although nothing was attempted",
+					new PersoSimController().doWork(args));
+			assertTrue(what + " showed no usage information: " + log.all(), log.logged("Usage:"));
+		}
 	}
 
 	/** {@code help} is the explicit command for showing the usage information. */
@@ -246,7 +310,8 @@ public class PersoSimControllerTest {
 
 	/**
 	 * A wrong number of arguments shows the usage information and does nothing else: no process is
-	 * started, no service is called.
+	 * started, no service is called. Like an empty command line it is not reported as a failure, because
+	 * nothing was attempted.
 	 */
 	@Test
 	public void testAWrongNumberOfArgumentsDoesNothingElse() {
@@ -260,7 +325,7 @@ public class PersoSimControllerTest {
 			log.clear();
 			boolean success = new PersoSimController().doWork(args);
 			String what = args[0] + " with " + args.length + " argument(s)";
-			assertFalse(what + " was reported as a success", success);
+			assertTrue(what + " was reported as a failure although nothing was attempted", success);
 			assertTrue(what + " showed no usage information: " + log.all(), log.logged("Usage:"));
 			assertFalse(what + " did something: " + log.all(), log.logged("Process started"));
 			assertFalse(what + " did something: " + log.all(), log.logged("Process stopped"));
@@ -299,8 +364,9 @@ public class PersoSimControllerTest {
 	}
 
 	/**
-	 * Without a running PersoSim the three remote commands report that and do not fail: the SOAP client
-	 * cannot even be created, and that is all the controller can tell from here.
+	 * Without a running PersoSim the three remote commands log that there is no service and do
+	 * not report a failure, so no exit code makes the Eclipse launcher repeat it. The SOAP
+	 * client cannot even be created, and that is all the controller can tell from here.
 	 */
 	@Test
 	public void testWithoutARunningServiceTheRemoteCommandsReportIt() {
@@ -312,7 +378,8 @@ public class PersoSimControllerTest {
 				new String[] { "loadperso", "/tmp/whatever.perso" }, //
 				new String[] { "sendapdu", "00A4020C023F00" })) {
 			log.clear();
-			assertFalse(args[0] + " must not be reported as a success without a service",
+			assertTrue(args[0] + " must not be reported as a failure: nothing was attempted because PersoSim is "
+					+ "not running, and the Eclipse launcher repeats a non-zero exit code",
 					new PersoSimController().doWork(args));
 			assertTrue(args[0] + " did not report the missing service: " + log.all(),
 					log.logged("PersoSim Service is not running."));

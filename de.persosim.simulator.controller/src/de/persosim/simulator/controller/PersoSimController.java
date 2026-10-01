@@ -23,7 +23,7 @@ import de.persosim.simulator.log.PersoSimLogTags;
 
 public class PersoSimController implements IApplication
 {
-	private static final String SERVICE_NOT_RUNNING = "PersoSim Service is not running. No respone.";
+	private static final String SERVICE_NOT_RUNNING = "PersoSim Service is not running. No response.";
 	private String os;
 	private String params; // full path including binary
 	private String processName;
@@ -45,19 +45,27 @@ public class PersoSimController implements IApplication
 			}
 		}
 
-		// A caller without arguments is answered like one with an empty command line, with the usage information
-		// and a failure, so the call is not silently ignored.
+		// A caller without arguments is answered like one with an empty command line, with the usage information,
+		// so the call is not silently ignored.
 		return exitCode(new PersoSimController().doWork(args));
 	}
 
 	/**
-	 * What this application hands back to whoever started it, so a script can tell a failed command from
-	 * a successful one.
+	 * What this application hands back to whoever started it, so a script can tell a failed command from a
+	 * successful one.
 	 * <p>
-	 * Until 2026-09-09 it was always {@link IApplication#EXIT_OK}: the outcome of a command appeared in
-	 * the log and nowhere else, and the result code the remote control returns for every call
-	 * ({@code PersoSimRemoteControlResult.getResultCode()}) was read by nobody. Equinox turns a returned
-	 * {@link Integer} into the process' exit code.
+	 * The outcome of a remote call comes from the result code the remote control returns for every call
+	 * ({@code PersoSimRemoteControlResult.getResultCode()}). Equinox turns a returned {@link Integer} into the
+	 * process' exit code.
+	 * <p>
+	 * What is not a failure: any misuse of the command line (no arguments at all, a known
+	 * command with the wrong number of arguments, an unknown command), just like {@code help}. Each of them shows
+	 * the usage information and attempts nothing, so nothing failed, and the Eclipse launcher, which reports every
+	 * non-zero exit code (in a message box where it has no console), stays quiet for every mistyped call.
+	 * <p>
+	 * {@code 1} is reserved for the case the caller's error report is meant for, where the controller tried and got
+	 * nowhere: a failed start, an unsuccessful service call, an exception. A PersoSim that is not running is not
+	 * one of them either. The log says so.
 	 *
 	 * @param success whether the command did what it was asked to do
 	 * @return {@code 0} on success, {@code 1} otherwise
@@ -251,6 +259,7 @@ public class PersoSimController implements IApplication
 		return builder;
 	}
 
+
 	/** How long a stopped process is given to disappear before it is started again. */
 	static final long STOP_TIMEOUT_MS = 5000;
 
@@ -424,7 +433,11 @@ public class PersoSimController implements IApplication
 			service = new PersoSimRemoteControlService();
 		}
 		catch (WebServiceException e) {
-			BasicLogger.logException(e.getMessage(), e, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			// An unreachable remote control is not an error here. It means PersoSim is not running (see
+			// reportServiceNotRunning). One line with the reason and no stack: "connection refused" says it all,
+			// and the stack would only be noise in front of the plain sentence that follows. A listener-less
+			// BasicLogger prints every level, so a second entry at DEBUG would repeat the same text.
+			BasicLogger.log(e.getMessage(), LogLevel.WARN, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		}
 		return service;
 	}
@@ -434,9 +447,7 @@ public class PersoSimController implements IApplication
 		BasicLogger.log("Try calling loadPerso from PersoSimRemoteControl...", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		PersoSimRemoteControlService service = getService();
 		if (service == null) {
-			String response = SERVICE_NOT_RUNNING;
-			BasicLogger.log(response, LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-			return false;
+			return reportServiceNotRunning();
 		}
 		PersoSimRemoteControl port = service.getPersoSimRemoteControlPort();
 		PersoSimRemoteControlResult result = port.loadPerso(fullPathToPersoFile);
@@ -449,9 +460,7 @@ public class PersoSimController implements IApplication
 		BasicLogger.log("Try calling sendApdu from PersoSimRemoteControl...", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		PersoSimRemoteControlService service = getService();
 		if (service == null) {
-			String response = SERVICE_NOT_RUNNING;
-			BasicLogger.log(response, LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-			return false;
+			return reportServiceNotRunning();
 		}
 		PersoSimRemoteControl port = service.getPersoSimRemoteControlPort();
 		PersoSimRemoteControlResult result = port.sendApdu(apduAsHexString);
@@ -464,14 +473,34 @@ public class PersoSimController implements IApplication
 		BasicLogger.log("Try calling reset from PersoSimRemoteControl...", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		PersoSimRemoteControlService service = getService();
 		if (service == null) {
-			String response = SERVICE_NOT_RUNNING;
-			BasicLogger.log(response, LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-			return false;
+			return reportServiceNotRunning();
 		}
 		PersoSimRemoteControl port = service.getPersoSimRemoteControlPort();
 		PersoSimRemoteControlResult result = port.reset();
 		logServiceResponse(result.getResultMessage());
 		return result.getResultCode() == 0;
+	}
+
+	/**
+	 * Reports that there is no PersoSim to talk to, and returns that this is no failure of the
+	 * command (2026-09-28, on request).
+	 * <p>
+	 * The command attempted nothing: the remote control could not even be reached, which is the same kind of answer
+	 * as "there is nothing to stop". Reporting it as a failure would give the command a non-zero exit code, and the
+	 * Eclipse launcher repeats every non-zero exit code, as a block of text with the whole argument list or as a
+	 * message box where it has no console. The message below is enough for a reader, and it is a {@code WARN} so it
+	 * stands out without that block.
+	 * <p>
+	 * The price: a script cannot tell "the command reached PersoSim" from "PersoSim was not running" by the exit
+	 * code. It has to read this line. A command that did reach the remote control and came back with a
+	 * failure still returns {@code 1}.
+	 *
+	 * @return always {@code true}
+	 */
+	private boolean reportServiceNotRunning()
+	{
+		BasicLogger.log(SERVICE_NOT_RUNNING, LogLevel.WARN, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+		return true;
 	}
 
 	/**
@@ -488,13 +517,11 @@ public class PersoSimController implements IApplication
 	{
 		String nameExePrefix = "PersoSimController";
 		String nameExe = usageExecutable(os);
-		// The Windows examples name the console build, which carries the same suffix as this controller.
-		String nameExeSuffix = nameExe.substring(nameExePrefix.length());
 		BasicLogger.log("Usage:", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 
 		BasicLogger.log(nameExe + " <start|stop|restart> <fullPathToExecutable>", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		BasicLogger.log("\t--> Start, stop or restart PersoSim.", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-		BasicLogger.log("\tExample (Windows): " + nameExe + " start \"C:\\PersoSimDir\\PersoSim" + nameExeSuffix + "\"", LogLevel.INFO,
+		BasicLogger.log("\tExample (Windows): " + nameExe + " start \"C:\\PersoSimDir\\PersoSim.exe\"", LogLevel.INFO,
 				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		BasicLogger.log("\tExample (Linux)  : " + nameExePrefix + " stop \"/home/someuser/PersoSimDir/PersoSim\"", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		BasicLogger.log("\tExample (MacOS)  : cd /home/someuser/PersoSimDir/PersoSim.app/Contents/Eclipse; ../MacOS/" + nameExePrefix + " restart ../MacOS/PersoSim", LogLevel.INFO,
@@ -505,7 +532,7 @@ public class PersoSimController implements IApplication
 		BasicLogger.log("\t--> Load a personalization file into PersoSim.", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		BasicLogger.log("\t    A standard profile is named by its id, its file name (with or without '.perso'),", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		BasicLogger.log("\t    its personalization class or its profile number.", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-		BasicLogger.log("\tExample (Absolute Path, Windows): " + nameExe + " loadperso \"C:\\\\PersoSimDir\\profiledir\\nPA_02_A-MUSTERMANN.perso\"", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+		BasicLogger.log("\tExample (Absolute Path, Windows): " + nameExe + " loadperso \"C:\\PersoSimDir\\profiledir\\nPA_02_A-MUSTERMANN.perso\"", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		BasicLogger.log("\tExample (Standard Profile)      : " + nameExe + " loadperso nPA_03_J-MUSTERMANN.perso", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		BasicLogger.log("\tExample (by its id)             : " + nameExe + " loadperso nPA_03", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 
@@ -527,22 +554,31 @@ public class PersoSimController implements IApplication
 	 * Executes one command line.
 	 *
 	 * @param args the command and its argument, may be {@code null} or empty
-	 * @return whether the command did what it was asked to do. A wrong command line, a failed start, an
-	 *         unsuccessful call of the remote control and an exception all count as "no". Showing the usage
-	 *         information on request ({@code help}) is a success.
+	 * @return whether the command did what it was asked to do. A failed start, an unsuccessful call of
+	 *         the remote control and an exception count as "no", which is the case the caller's error
+	 *         report is meant for. Every misuse of the command line counts as "yes": no
+	 *         arguments, an unknown command and a wrong argument count all show the usage information
+	 *         and attempt nothing, exactly like {@code help}.
 	 */
 	public boolean doWork(String[] args) {
 		if (args == null || args.length == 0) {
+			// The usage was requested here, so showing it is no failure, the same as "help". It also keeps the
+			// Eclipse launcher quiet: it reports every non-zero exit code, and where it has no console it does so
+			// in a message box (2026-09-24, reported with a screenshot of "Java was started but returned exit
+			// code=1"). The controller has no user interface, and a call that only prints its usage must not open
+			// one.
 			usage();
-			return false;
+			return true;
 		}
 		String action = args[0].toLowerCase(Locale.ENGLISH);
 		setParams(args.length > 1 ? args[1] : null);
 
 		try {
 			if (!hasExpectedArgCount(action, args.length)) {
+				// A known command with the wrong number of arguments: the usage says what it needs, and nothing was
+				// attempted, so this is not reported as a failure either (see above).
 				usage();
-				return false;
+				return true;
 			}
 			return execute(action);
 		} catch (Exception e) {
@@ -574,10 +610,15 @@ public class PersoSimController implements IApplication
 				yield true;
 			}
 			default -> {
+				// Misuse of the command line, like an empty one or a wrong argument count: the command is
+				// named and the usage says what the controller understands. Nothing was attempted, so
+				// this is no failure either (2026-09-29) - a non-zero exit code is what the Eclipse
+				// launcher reports back, and that report is meant for the case where nothing works at
+				// all, not for a mistyped command.
 				BasicLogger.log("Invalid command: " + action, LogLevel.ERROR,
 						new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 				usage();
-				yield false;
+				yield true;
 			}
 		};
 	}
