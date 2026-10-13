@@ -73,6 +73,8 @@ public abstract class AbstractProfile extends DefaultPersoTestPki {
 	private static final String DEFAULT_PUK = "9876543210";
 	private static final String DEFAULT_CAN = "500540";
 	private static final String DEFAULT_PIN = "123456";
+	/** Initial value of the PUK's own reset retry counter: how often the PUK may be used. */
+	protected static final int PUK_RESET_RETRY_COUNTER = 10;
 	/**
 	 * How long the PIN of a card in the field is. A transport PIN is one digit shorter and has to be
 	 * changed into a full-length one before the eID function is used, so the PIN object of a profile that ships one
@@ -285,14 +287,15 @@ public abstract class AbstractProfile extends DefaultPersoTestPki {
 	}
 
 	/**
-	 * The PUK's own reset retry counter, i.e. how often the PUK itself may still be used. Most profiles
-	 * build the PUK without one (the "Reset Counter" of the Credentials view stays empty then). A profile
-	 * that wants to show the counter overrides this with a value {@code >= 0}.
+	 * The PUK's own reset retry counter, i.e. how often the PUK itself may still be used: every profile offered on
+	 * the Profile Selection page ships it with {@link #PUK_RESET_RETRY_COUNTER}. A profile may override this with
+	 * {@code -1} for a PUK without a reset retry counter (the "Reset Counter" of the Credentials view then stays
+	 * empty), as the reference card {@link DefaultPersoGt} does.
 	 *
 	 * @return the counter's initial value, or {@code -1} for a PUK without a reset retry counter
 	 */
 	protected int getPukResetRetryCounter() {
-		return -1;
+		return PUK_RESET_RETRY_COUNTER;
 	}
 
 	@Override

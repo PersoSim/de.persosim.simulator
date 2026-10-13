@@ -82,8 +82,10 @@ public final class ProfilePurpose {
 				"Second half of the permitted character set. With nPA_12 it makes up the complete set, "
 				+ "including the characters only places and titles may carry.");
 		purpose.put("SP_01_UNSUPPORTED_CHARACTERS_1.perso",
-				"Only characters that are not permitted (DIN 91379 characters the eID datatypes exclude, "
-				+ "plus the three the TR-03123 schema excludes) - the rejection case.");
+				"Only characters that are not permitted in the text fields (DIN 91379 characters the eID "
+				+ "datatypes exclude, plus the three the TR-03123 schema excludes) - the rejection case. The "
+				+ "structural data stay valid: document type, nationality, dates, country and ZIP of the "
+				+ "address.");
 		purpose.put("SP_02_UNSUPPORTED_CHARACTERS_2.perso",
 				"nPA_01 carrying the three characters the TR-03123 schema excludes from the datatypes A "
 				+ "and B (U+0113/U+014D with U+030D, U+1E17) - appended to the given name in DG4 and as the "
@@ -103,15 +105,15 @@ public final class ProfilePurpose {
 				+ "while CAv2 and CAv3 are both offered as in nPA_01.");
 		purpose.put("SP_07_DG_ALL_EMPTY.perso",
 				"nPA_01 with every field of every data group empty. The data groups are present but carry "
-				+ "nothing, which a terminal has to tell apart from an absent data group. The MRZ is "
-				+ "nPA_01's, so PACE with the MRZ still works.");
+				+ "nothing, which a terminal has to tell apart from an absent data group. The MRZ carries "
+				+ "nPA_01's data with the profile's own document number, so PACE with the MRZ still works.");
 		purpose.put("SP_08_DG_SHIFTED.perso",
 				"nPA_01 with the content of every data group moved one field on, in the order the "
 				+ "Retrieved Data view shows them (DG5, DG13, DG4, DG7, ..., DG18, back to DG5). "
-				+ "Every field is filled, and every field is wrong.");
+				+ "Every field is wrong. All but DG2 and DG8 are filled, as they receive nPA_01's empty DG6 and DG7.");
 		purpose.put("SP_09_DG_DG5_TAG_REMOVED.perso",
 				"nPA_01 with DG5 stored without its data group tag. The file holds the bare UTF8String "
-				+ "instead of tag 65 wrapping it. Everything else is nPA_01's.");
+				+ "instead of tag 65 wrapping it. All other data groups are nPA_01's.");
 		purpose.put("UB_01_M-MUSTERMANN.perso",
 				"eID card for union citizens, Finnish nationality, German address.");
 		purpose.put("UB_02_T-MARTINIK.perso",

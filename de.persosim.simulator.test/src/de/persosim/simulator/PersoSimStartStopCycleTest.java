@@ -45,7 +45,7 @@ public class PersoSimStartStopCycleTest extends PersoSimTestCase {
 	private static final String SW_NO_ERROR = "9000";
 	/** A PIN as the user would type it into the Credentials section before starting the simulation. */
 	private static final String EDITED_PIN = "654321";
-	/** The PUK reset counter the character-set profiles ship. */
+	/** The PUK reset counter every profile offered on the Profile Selection page ships. */
 	private static final int PUK_USES = 10;
 
 	private PersoSim persoSim;

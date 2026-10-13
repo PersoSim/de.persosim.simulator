@@ -32,6 +32,7 @@ import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Font;
 import org.eclipse.swt.graphics.FontData;
 import org.eclipse.swt.graphics.Point;
+import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
@@ -408,9 +409,16 @@ public class PersoSimPart
 				}
 			}
 			if (isSelected) {
-				event.gc.setBackground(ThemeColors.color(display, ThemeColors.Key.ACCENT));
-				event.gc.setForeground(ThemeColors.color(display, ThemeColors.Key.PANEL));
-				event.gc.fillRectangle(event.getBounds());
+				// A tint the coloured log texts stay readable on (the accent blue made a green INFO entry
+				// nearly invisible), and a line above and below the row in the accent colour to mark it as
+				// selected. Both come from the stylesheet (Label.logSelection/.logSelectionBorder).
+				Rectangle bounds = event.getBounds();
+				event.gc.setBackground(ThemeColors.color(display, ThemeColors.Key.LOG_SELECTION));
+				event.gc.fillRectangle(bounds);
+				event.gc.setForeground(ThemeColors.color(display, ThemeColors.Key.LOG_SELECTION_BORDER));
+				event.gc.drawLine(bounds.x, bounds.y, bounds.x + bounds.width - 1, bounds.y);
+				int bottom = bounds.y + bounds.height - 1;
+				event.gc.drawLine(bounds.x, bottom, bounds.x + bounds.width - 1, bottom);
 				event.detail &= ~SWT.SELECTED;
 			} else {
 				// The rows are painted by us as well (the entries are owner-drawn, and a multi-line row is

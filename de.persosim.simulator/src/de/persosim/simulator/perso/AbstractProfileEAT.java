@@ -35,9 +35,6 @@ import de.persosim.simulator.utils.HexString;
  */
 public abstract class AbstractProfileEAT extends AbstractProfile {
 
-    /** Initial value of the PUK's own reset retry counter. */
-    private static final int PUK_RESET_RETRY_COUNTER = 10;
-
     /** Until when the documents are valid (expiry date) */
     private static final String VALID_UNTIL = "20350630";
 
@@ -126,11 +123,6 @@ public abstract class AbstractProfileEAT extends AbstractProfile {
     protected void addEidDg20(DedicatedFile eIdAppl) throws AccessDeniedException {
         initPersonalizationDataContainer();
         addResidencePermit(eIdAppl, 20, 0x0114, 0x14, (byte) 0x74, persoDataContainer.getDg20PlainData());
-    }
-
-    @Override
-    protected int getPukResetRetryCounter() {
-        return PUK_RESET_RETRY_COUNTER;
     }
 
     /**

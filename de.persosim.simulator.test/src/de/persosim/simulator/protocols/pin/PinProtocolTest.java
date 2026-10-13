@@ -360,7 +360,8 @@ public class PinProtocolTest extends PersoSimTestCase implements Tr03110 {
 
 	/**
 	 * Negative test case. Send apdu to unblock PIN, reset retry counter, but reset
-	 * retry counter equals already 0
+	 * retry counter equals already 0: refused with 6982, which a terminal reads as "PUK used up" (it was 6900,
+	 * an unexpected status word to the AusweisApp, until 2026-10-12).
 	 */
 	@Test
 	public void testProcessCommandUnblockPassword_PasswordBlocked_ResetRetryCounterZero() {
@@ -381,7 +382,7 @@ public class PinProtocolTest extends PersoSimTestCase implements Tr03110 {
 		protocol.process(processingData);
 
 		// check results
-		assertEquals("Statusword", SW_6900_COMMAND_NOT_ALLOWED, processingData.getResponseApdu().getStatusWord());
+		assertEquals("Statusword", SW_6982_SECURITY_STATUS_NOT_SATISFIED, processingData.getResponseApdu().getStatusWord());
 		assertEquals("ResetRetryCounterValue", resetRetryCounter, pinObject.getResetRetryCounterCurrentValue());
 		pinObject.setResetRetryCounterCurrentValue(10);
 	}
@@ -411,8 +412,8 @@ public class PinProtocolTest extends PersoSimTestCase implements Tr03110 {
 
 
 	/**
-	 * Unblocking uses up the PUK, so its own reset retry counter goes down with it. The Credential Status
-	 * of the running simulation shows this counter.
+	 * A successful unblocking counts the reset counter down by one. The Credential Status of the running
+	 * simulation shows this counter (BSI TR-03127, 3.5.5).
 	 */
 	@Test
 	public void testUnblockPasswordConsumesOnePukUse() {
@@ -431,7 +432,31 @@ public class PinProtocolTest extends PersoSimTestCase implements Tr03110 {
 		assertEquals("RetryCounterValue", 3, pinObject.getRetryCounterCurrentValue());
 	}
 
-	/** A used-up PUK cannot unblock: the command is refused and the PIN stays blocked. */
+	/**
+	 * An unblocking that is refused costs nothing: here the terminal lacks the right to manage the PIN, so the
+	 * card answers 6982, and the reset counter must stay where it was. Counting it down before the
+	 * unblocking is attempted would let a refused unblocking use one up.
+	 */
+	@Test
+	public void testARefusedUnblockingCostsNothing() {
+		pinObject.setRetryCounterCurrentValue(0);
+		ProcessingData processingData = new ProcessingData();
+		processingData.updateCommandApdu(this, "unblock PIN APDU",
+				CommandApduFactory.createCommandApdu(HexString.toByteArray("002C0303")));
+
+		protocol.process(processingData);
+
+		assertEquals("Statusword", SW_6982_SECURITY_STATUS_NOT_SATISFIED, processingData.getResponseApdu().getStatusWord());
+		assertEquals("a refused unblocking must not be counted", PUK_USES, pukObject.getResetRetryCounterCurrentValue());
+		assertEquals("nor on the PIN's own reset counter", 10, pinObject.getResetRetryCounterCurrentValue());
+		assertEquals("the PIN stays blocked", 0, pinObject.getRetryCounterCurrentValue());
+	}
+
+	/**
+	 * A used-up PUK cannot unblock: the command is refused with 6982 and the PIN stays blocked. The
+	 * AusweisApp recognises 6982 as "PUK used up" (it accepts 6982 and 6984 there; 6900 is an unexpected
+	 * status word to it).
+	 */
 	@Test
 	public void testUnblockPasswordWithAUsedUpPuk() {
 		pinObject.setRetryCounterCurrentValue(0);
@@ -445,7 +470,7 @@ public class PinProtocolTest extends PersoSimTestCase implements Tr03110 {
 
 		protocol.process(processingData);
 
-		assertEquals("Statusword", SW_6900_COMMAND_NOT_ALLOWED, processingData.getResponseApdu().getStatusWord());
+		assertEquals("Statusword", SW_6982_SECURITY_STATUS_NOT_SATISFIED, processingData.getResponseApdu().getStatusWord());
 		assertEquals("PUK reset retry counter", 0, pukObject.getResetRetryCounterCurrentValue());
 		assertEquals("the PIN was unblocked anyway", 0, pinObject.getRetryCounterCurrentValue());
 	}

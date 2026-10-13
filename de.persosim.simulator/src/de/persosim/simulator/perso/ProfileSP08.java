@@ -26,8 +26,9 @@ import de.persosim.simulator.utils.HexString;
 /**
  * A profile like {@link ProfileNPA01} whose data groups carry each other's content, shifted by one
  * field: every value stands in the data group that follows it in the Retrieved Data view, and the last one
- * wraps around to the first. So every field is filled, and every field is wrong: a terminal that trusts the data group
- * it reads gets a plausible value of the wrong kind.
+ * wraps around to the first. So every field is wrong: a terminal that trusts the data group it reads gets a plausible
+ * value of the wrong kind. All but two are filled: DG2 and DG8 receive the content of ProfileNPA01's DG6 and DG7, which
+ * are empty.
  * <p>
  * The order is the one the user interface shows ({@code EIDPanel.FIELDS} in a three-column grid), read row by row from
  * left to right:

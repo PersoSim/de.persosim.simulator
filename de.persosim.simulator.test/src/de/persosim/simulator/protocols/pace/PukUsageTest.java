@@ -20,10 +20,10 @@ import de.persosim.simulator.test.PersoSimTestCase;
 import de.persosim.simulator.utils.HexString;
 
 /**
- * What using the PUK costs. The PUK's reset retry counter says how often the PUK may still be used (the value the
- * Credential Status of a running simulation shows as "Reset Counter"), and every attempt uses one up, a wrong PUK
- * included. Only this way is the state reached in which the PIN cannot be unblocked, and the panel reports it when the
- * counter arrives at 0.
+ * Entering the PUK at PACE costs nothing. The reset counter (the value the Credential Status of a running simulation
+ * shows as "Reset Counter") says how often the PIN may still be unblocked with the PUK, and only a successful
+ * unblocking counts (BSI TR-03127, 3.5.5: "Der PUK selbst hat keinen Fehlbedienungszähler"). A wrong PUK is therefore
+ * only a mismatch, also when the counter is at 0.
  * <p>
  * The APDUs are the ones a Standard Reader produces: the reader performs PACE itself, so the card sees the pseudo
  * command {@code FF 86} of {@link PaceBypassProtocol} carrying the password identifier (tag 83) and the entered value
@@ -32,7 +32,7 @@ import de.persosim.simulator.utils.HexString;
  */
 public class PukUsageTest extends PersoSimTestCase {
 
-	/** What the profiles that carry one start with, e.g. ProfileNPA12 or the five eAT profiles. */
+	/** What every profile offered on the Profile Selection page starts with. */
 	private static final int PUK_USES = 10;
 	private static final String PUK = "9876543210";
 	/** The command a Standard Reader sends: PACE with the PUK (tag 83 = 4) and the entered value. */
@@ -49,42 +49,44 @@ public class PukUsageTest extends PersoSimTestCase {
 		paceProtocol.setCardStateAccessor(new TestCardStateAccessor(testMf));
 	}
 
-	/** A wrong PUK is answered as a mismatch and uses up one PUK attempt. */
+	/** A wrong PUK is answered as a mismatch and costs nothing. */
 	@Test
-	public void testAWrongPukUsesOneUp() throws Exception {
+	public void testAWrongPukCostsNothing() throws Exception {
 		ChangeablePasswordAuthObject puk = puk(PUK_USES);
 
 		assertEquals("a wrong PUK is a mismatch", "6300", statusWord(WRONG_PUK_APDU));
-		assertEquals("the PUK was not used up", PUK_USES - 1, puk.getResetRetryCounterCurrentValue());
+		assertEquals("a wrong PUK must not be counted", PUK_USES, puk.getResetRetryCounterCurrentValue());
 	}
 
-	/** Attempt by attempt the counter reaches 0, and the card is then at the end of its life. */
+	/** However often the PUK is entered wrongly, nothing is counted: the PUK has no retry counter. */
 	@Test
-	public void testTheCounterCountsDownToZero() throws Exception {
+	public void testAnyNumberOfWrongPuksCostsNothing() throws Exception {
 		ChangeablePasswordAuthObject puk = puk(PUK_USES);
 
-		for (int used = 1; used <= PUK_USES; used++) {
-			assertEquals("attempt " + used + " is a mismatch", "6300", statusWord(WRONG_PUK_APDU));
-			assertEquals("after attempt " + used, PUK_USES - used, puk.getResetRetryCounterCurrentValue());
+		for (int attempt = 1; attempt <= 2 * PUK_USES; attempt++) {
+			assertEquals("attempt " + attempt + " is a mismatch", "6300", statusWord(WRONG_PUK_APDU));
 		}
-		assertEquals("the PUK is used up", 0, puk.getResetRetryCounterCurrentValue());
+		assertEquals("wrong PUKs must not be counted", PUK_USES, puk.getResetRetryCounterCurrentValue());
 	}
 
 	/**
-	 * A used-up PUK cannot be used for anything: the card reports a blocked authentication method, not a mismatch, and
-	 * the counter stays at 0 and does not go below it.
+	 * A wrong PUK once the counter is at 0 is still answered with the plain mismatch, and the counter stays at 0. The
+	 * card does not answer 6983: a terminal running PACE accepts only 9000, 63C2, 63C1, 63C0 and 6300 for Mutual
+	 * Authenticate, and the AusweisApp reported 6983 as a protocol error. A used-up PUK shows in the Reset Retry
+	 * Counter after a successful PACE (PinProtocolTest).
 	 */
 	@Test
-	public void testAnExhaustedPukIsBlocked() throws Exception {
+	public void testAnExhaustedPukIsAnsweredAsAMismatch() throws Exception {
 		ChangeablePasswordAuthObject puk = puk(0);
 
-		assertEquals("an exhausted PUK is blocked", "6983", statusWord(WRONG_PUK_APDU));
+		assertEquals("a wrong PUK is a mismatch, also when the PUK is used up", "6300",
+				statusWord(WRONG_PUK_APDU));
 		assertEquals("the counter must not go below 0", 0, puk.getResetRetryCounterCurrentValue());
 	}
 
 	/**
-	 * Most profiles build the PUK without such a counter. There is then nothing to use up, and the answer is
-	 * the plain mismatch it always was.
+	 * A PUK without such a counter (the reference card DefaultPersoGt keeps one) has nothing to use up, and the answer
+	 * is the plain mismatch.
 	 */
 	@Test
 	public void testAPukWithoutACounterIsUnaffected() throws Exception {
@@ -110,9 +112,8 @@ public class PukUsageTest extends PersoSimTestCase {
 	}
 
 	/**
-	 * The same decision on the other PACE path, where the terminal runs the protocol itself: the shared
-	 * helper decrements while there is something left and reports a blocked authentication method once
-	 * there is not.
+	 * The same decision on the other PACE path, where the terminal runs the protocol itself: the shared helper
+	 * answers the plain mismatch and counts nothing, with uses left as with none.
 	 */
 	@Test
 	public void testTheSharedDecisionOfTheRealPaceProtocol() throws Exception {
@@ -120,10 +121,14 @@ public class PukUsageTest extends PersoSimTestCase {
 
 		assertEquals("the mismatch while a use is left", Iso7816.SW_6300_AUTHENTICATION_FAILED,
 				AbstractPaceProtocol.getMutualAuthenticatePukResponsePaceFailed(puk, "PACE").getStatusWord());
-		assertEquals("the use is gone", 0, puk.getResetRetryCounterCurrentValue());
-		assertEquals("blocked once the PUK is used up", (short) 0x6983,
-				AbstractPaceProtocol.getMutualAuthenticatePukResponsePaceFailed(puk, "PACE").getStatusWord());
-		assertEquals("the counter stays at 0", 0, puk.getResetRetryCounterCurrentValue());
+		assertEquals("nothing is counted", 1, puk.getResetRetryCounterCurrentValue());
+
+		ChangeablePasswordAuthObject usedUp = new ChangeablePasswordAuthObject(
+				new AuthObjectIdentifier(Tr03110.ID_PUK), PUK.getBytes(StandardCharsets.UTF_8), "PUK", 10, 10,
+				SecCondition.DENIED, SecCondition.DENIED, 0);
+		assertEquals("the mismatch with none left", Iso7816.SW_6300_AUTHENTICATION_FAILED,
+				AbstractPaceProtocol.getMutualAuthenticatePukResponsePaceFailed(usedUp, "PACE").getStatusWord());
+		assertEquals("the counter stays at 0", 0, usedUp.getResetRetryCounterCurrentValue());
 	}
 
 	/**

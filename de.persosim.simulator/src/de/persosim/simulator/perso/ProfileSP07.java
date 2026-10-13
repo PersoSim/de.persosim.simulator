@@ -28,12 +28,13 @@ import de.persosim.simulator.utils.HexString;
  * groups exist but carry no content. A terminal therefore reads them successfully and finds nothing, which differs from
  * a data group that is absent (SELECT answered with 6A82) and from one it is not allowed to read.
  * <p>
- * Having no content has two consequences. The MRZ consists of fillers except for the document number
- * and its check digits: it is built from document type, issuing state, both dates and the nationality, and none of them
- * is there. And the card carries no date auxiliary data: {@code AbstractProfile.addAuxData} builds
- * them from DG8 and DG3 through {@code Utils.getDate}, which requires exactly eight characters and rejects an empty
- * string. This profile therefore overrides that method and adds only the (empty) community id. An age or expiry
- * verification then finds no reference value, not a wrong one.
+ * Having no content has two consequences. The MRZ is not built from these data groups, since document
+ * type, issuing state, both dates and the nationality are missing. It is built from ProfileNPA01's values with this
+ * profile's own document number ({@code updateMrz}), so the card keeps a valid MRZ and PACE with the MRZ still works.
+ * And the card carries no date auxiliary data: {@code AbstractProfile.addAuxData} builds them from DG8
+ * and DG3 through {@code Utils.getDate}, which requires exactly eight characters and rejects an empty string. This
+ * profile therefore overrides that method and adds only the (empty) community id. An age or expiry verification then
+ * finds no reference value, not a wrong one.
  * <p>
  * DG17 is empty the way a place can be empty: it is a structure, not a single value, so all five of
  * its parts (street, city, region, country, ZIP) are written as empty strings and the data group holds the complete

@@ -347,24 +347,31 @@ public class PinProtocol implements Protocol, Iso7816, Tr03110, TlvConstants, Ap
 		PasswordAuthObjectWithRetryCounter pinObject = (PasswordAuthObjectWithRetryCounter) object;
 		String passwordName = pinObject.getPasswordName();
 
-		if (pinObject.isResetRetryCounterAvailable()) {
-			try {
-				pinObject.decrementResetRetryCounter();
-			}
-			catch (IllegalStateException e) {
-				ResponseApdu resp = new ResponseApdu(SW_6900_COMMAND_NOT_ALLOWED);
-				this.processingData.updateResponseAPDU(this, e.getMessage(), resp);
-				/* there is nothing more to be done here */
-				return;
-			}
+		/*
+		 * The PIN's own reset counter (BSI TR-03127, 3.5.5: the eID PIN has a reset counter that allows at
+		 * most ten resets of its retry counter with the help of the PUK). When it is exhausted, the unblocking
+		 * is refused with 6982, the status word a terminal reads as "PUK used up" (see the PUK's counter
+		 * below). It is counted down only after the PIN was unblocked, never for a refused attempt.
+		 */
+		if (pinObject.isResetRetryCounterAvailable() && pinObject.getResetRetryCounterCurrentValue() <= 0) {
+			ResponseApdu resp = new ResponseApdu(SW_6982_SECURITY_STATUS_NOT_SATISFIED);
+			this.processingData.updateResponseAPDU(this, passwordName + " reset counter is 0 - it cannot be unblocked any more", resp);
+			/* there is nothing more to be done here */
+			return;
 		}
 
 		/*
-		 * Unblocking uses up the PUK, so its own reset retry counter is consumed as well. The Credential
-		 * Status of the running simulation shows this counter. Profiles that build the PUK without one (most
-		 * of them) are unaffected.
+		 * The reset counter allows at most so many unblockings with the PUK (BSI TR-03127, 3.5.5). That is
+		 * the counter the Credential Status of the running simulation shows. Once it is at 0 the unblocking is
+		 * refused. It is counted down only below, when the PIN really was unblocked.
 		 */
-		if (!decrementPukResetRetryCounter()) {
+		ChangeablePasswordAuthObject pukWithCounter = pukWithResetCounter();
+		if (pukWithCounter != null && pukWithCounter.getResetRetryCounterCurrentValue() <= 0) {
+			// 6982 is what the AusweisApp recognises as "PUK used up": its ResetRetryCounterCommand marks the
+			// PUK inoperative on 6982, and StateResetRetryCounter reports Card_Puk_Blocked on 6982 or 6984. The
+			// 6900 answered before was "an unexpected StatusCode" to it, and the user got no message at all.
+			ResponseApdu resp = new ResponseApdu(SW_6982_SECURITY_STATUS_NOT_SATISFIED);
+			this.processingData.updateResponseAPDU(this, "PUK is used up - its reset counter is 0", resp);
 			/* there is nothing more to be done here */
 			return;
 		}
@@ -395,6 +402,16 @@ public class PinProtocol implements Protocol, Iso7816, Tr03110, TlvConstants, Ap
 
 		log("new " + passwordName + " retry counter is: " + pinObject.getRetryCounterCurrentValue(), LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 
+		// Only now, after the PIN really was unblocked: a failed unblocking must not cost a use.
+		if (pinObject.isResetRetryCounterAvailable()) {
+			pinObject.decrementResetRetryCounter();
+		}
+		if (pukWithCounter != null) {
+			pukWithCounter.decrementResetRetryCounter();
+			log("new PUK reset counter is: " + pukWithCounter.getResetRetryCounterCurrentValue(), LogLevel.DEBUG,
+					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
+		}
+
 		ResponseApdu resp = new ResponseApdu(SW_9000_NO_ERROR);
 		this.processingData.updateResponseAPDU(this, passwordName + " successfully unblocked", resp);
 
@@ -402,30 +419,17 @@ public class PinProtocol implements Protocol, Iso7816, Tr03110, TlvConstants, Ap
 	}
 
 	/**
-	 * Consumes one use of the PUK, i.e. decrements the reset retry counter of the PUK object if it has
-	 * one. An exhausted counter means the PUK cannot be used again. The command is then answered with
-	 * {@link #SW_6900_COMMAND_NOT_ALLOWED}, as for the addressed password's own counter.
-	 *
-	 * @return whether processing may continue
+	 * @return the card's PUK object where it carries a reset counter, {@code null} where it has none (the
+	 *         reference card) - then unblocking is not limited
 	 */
-	private boolean decrementPukResetRetryCounter()
+	private ChangeablePasswordAuthObject pukWithResetCounter()
 	{
 		CardObject pukObject = CardObjectUtils.findObject(cardState.getMasterFile(),
 				new AuthObjectIdentifier(Tr03110.ID_PUK));
-		if (!(pukObject instanceof ChangeablePasswordAuthObject puk) || !puk.isResetRetryCounterAvailable()) {
-			return true;
+		if (pukObject instanceof ChangeablePasswordAuthObject puk && puk.isResetRetryCounterAvailable()) {
+			return puk;
 		}
-		try {
-			puk.decrementResetRetryCounter();
-		}
-		catch (IllegalStateException e) {
-			ResponseApdu resp = new ResponseApdu(SW_6900_COMMAND_NOT_ALLOWED);
-			this.processingData.updateResponseAPDU(this, "PUK is used up: " + e.getMessage(), resp);
-			return false;
-		}
-		log("new PUK reset retry counter is: " + puk.getResetRetryCounterCurrentValue(), LogLevel.DEBUG,
-				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
-		return true;
+		return null;
 	}
 
 	private void processCommandVerifyPassword()

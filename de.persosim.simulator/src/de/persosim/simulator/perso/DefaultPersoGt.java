@@ -22,6 +22,15 @@ import de.persosim.simulator.tlv.ConstructedTlvDataObject;
  */
 public class DefaultPersoGt extends ProfileNPA01 {
 
+	/**
+	 * The reference card keeps a PUK without a reset retry counter: it is not offered on the Profile Selection
+	 * page, and a test run against it must not be able to use up its PUK.
+	 */
+	@Override
+	protected int getPukResetRetryCounter() {
+		return -1;
+	}
+
 	@Override
 	protected void addTaTrustPoints(MasterFile mf) throws CertificateNotParseableException, AccessDeniedException {
 		if (trustPointAtStatic == null) {

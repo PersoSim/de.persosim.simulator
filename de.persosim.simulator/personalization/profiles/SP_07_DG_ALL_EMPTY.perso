@@ -131,8 +131,8 @@
             <maxLengthOfPasswordInBytes>10</maxLengthOfPasswordInBytes>
             <pinManagementCondition class="de.persosim.simulator.seccondition.SecCondition$2" reference="18"/>
             <changePinCondition class="de.persosim.simulator.seccondition.SecCondition$2" reference="18"/>
-            <resetRetryCounterAvailable>false</resetRetryCounterAvailable>
-            <resetRetryCounterCurrentValue>-1</resetRetryCounterCurrentValue>
+            <resetRetryCounterAvailable>true</resetRetryCounterAvailable>
+            <resetRetryCounterCurrentValue>10</resetRetryCounterCurrentValue>
           </de.persosim.simulator.cardobjects.ChangeablePasswordAuthObject>
           <de.persosim.simulator.cardobjects.DomainParameterSetCardObject id="37">
             <parent class="de.persosim.simulator.cardobjects.MasterFile" reference="7"/>
