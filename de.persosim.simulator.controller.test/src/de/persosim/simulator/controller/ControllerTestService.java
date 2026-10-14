@@ -63,16 +63,19 @@ public class ControllerTestService implements PersoSimRemoteControl {
 		if (filePath == null || filePath.isBlank()) {
 			return result(1, "NOT OK. No perso file given.");
 		}
-		// The same first step the real service takes: a name that is no path may mean one of the shipped profiles,
-		// and it is resolved before the file is looked for. Otherwise the id, the file name and the profile number
-		// would arrive here and be reported as missing, and the documented forms of loadperso would not work.
+		// The same first step the real service takes: a name that is no path may mean one of the shipped
+		// profiles, and it is resolved before the file is looked for. Without this the id, the file name
+		// and the profile number would arrive here and be reported as missing, which would make the
+		// documented short forms of loadperso useless.
 		Path shippedProfile = ProfileHelper.resolveShippedProfile(filePath, profilesRoot);
 		if (shippedProfile != null) {
 			filePath = shippedProfile.toString();
 		}
 		Path path = Path.of(filePath);
 		if (!Files.exists(path) || Files.isDirectory(path)) {
-			return result(1, "NOT OK. Perso '" + filePath + "' could not be loaded. File does not exist.");
+			// The code the real service answers with for a file that is not there (RESULT_NO_SUCH_FILE).
+			return result(PersoSimController.RESULT_NO_SUCH_FILE,
+					"NOT OK. Perso '" + filePath + "' could not be loaded. File does not exist.");
 		}
 		try {
 			Personalization perso = CommandParser.getPerso(path.toAbsolutePath().toString(), false);

@@ -135,17 +135,40 @@ public class PersoSimControllerRemoteTest {
 		}
 	}
 
-	/** A profile file that does not exist is reported by the service and passed on by the controller. */
+	/**
+	 * A profile file that does not exist is reported by the service and passed on by the controller as a
+	 * wrong argument, not as a failure: the exit code stays 0, so the launcher reports nothing.
+	 */
 	@Test
 	public void testLoadingAMissingProfileIsReported() {
 		String missing = PROFILE.toAbsolutePath().getParent().resolve("does-not-exist.perso").toString();
 
-		assertFalse("the service's result code 1 has to reach the caller",
+		assertTrue("a file that is not there is a wrong argument, not a failure",
 				new PersoSimController().doWork(new String[] { "loadperso", missing }));
 
 		assertTrue("the failure was not passed on: " + log.all(), log.logged("Response: 'NOT OK."));
 		assertTrue("the reason was not passed on: " + log.all(), log.logged("File does not exist."));
 		assertFalse("no card may be up after a failed load", service.cardIsUp());
+	}
+
+	/**
+	 * A profile file that exists but cannot be loaded is a failure: the service's result code 1 reaches
+	 * the caller over SOAP and makes the command fail, unlike a file that does not exist.
+	 */
+	@Test
+	public void testAProfileThatCannotBeLoadedIsAFailure() throws Exception {
+		Path broken = Files.createTempFile("broken-profile", ".perso");
+		try {
+			Files.writeString(broken, "this is no personalization");
+
+			assertFalse("the service's result code 1 has to reach the caller",
+					new PersoSimController().doWork(new String[] { "loadperso", broken.toString() }));
+
+			assertTrue("the failure was not passed on: " + log.all(), log.logged("Response: 'NOT OK."));
+			assertFalse("no card may be up after a failed load", service.cardIsUp());
+		} finally {
+			Files.deleteIfExists(broken);
+		}
 	}
 
 	/** {@code sendapdu} is answered by the card, the same card a direct call sees. */

@@ -24,6 +24,12 @@ import de.persosim.simulator.log.PersoSimLogTags;
 public class PersoSimController implements IApplication
 {
 	private static final String SERVICE_NOT_RUNNING = "PersoSim Service is not running. No response.";
+	/**
+	 * The result code with which the remote control's {@code loadPerso} says that what was named is no profile
+	 * file (it does not exist, is a directory or no valid path) - {@code PersoSimRemoteControlImpl
+	 * .RESULT_NO_SUCH_FILE}, repeated here because the controller only knows the generated client.
+	 */
+	static final int RESULT_NO_SUCH_FILE = 2;
 	private String os;
 	private String params; // full path including binary
 	private String processName;
@@ -67,13 +73,32 @@ public class PersoSimController implements IApplication
 	 * nowhere: a failed start, an unsuccessful service call, an exception. A PersoSim that is not running is not
 	 * one of them either. The log says so.
 	 *
+	 * <p>
+	 * A failure keeps its exit code, but the launcher reports nothing about it: for every exit
+	 * code but 0 the Eclipse launcher prints a block of its own ("PersoSimController: JVM terminated. Exit code=1"
+	 * resp. "Java was started but returned exit code=1" plus the whole command line of the JVM) on the console, or
+	 * in a message box where there is none. What went wrong is already in the controller's own log lines above it.
+	 * The launcher prints that block only where the application handed it no "exit data". An empty exit
+	 * data makes it print nothing at all ({@code eclipse.c} shows the message only
+	 * {@code if (_tcslen(errorMsg) > 0)}). Equinox's launcher {@code Main.setExitData} hands over the system
+	 * property {@value #PROP_EXITDATA} whenever it is set, so this sets it empty. With the shipped builds on Linux
+	 * (the launcher runs the JVM as a child) and Windows (JVM in-process), both end with exit code 1 and the
+	 * controller's error lines, without the launcher's block. macOS uses the same launcher code but was not tested.
+	 *
 	 * @param success whether the command did what it was asked to do
 	 * @return {@code 0} on success, {@code 1} otherwise
 	 */
 	static Object exitCode(boolean success)
 	{
-		return success ? IApplication.EXIT_OK : Integer.valueOf(1);
+		if (success) {
+			return IApplication.EXIT_OK;
+		}
+		System.setProperty(PROP_EXITDATA, "");
+		return Integer.valueOf(1);
 	}
+
+	/** The system property whose value the Equinox launcher hands to the native launcher as its exit message. */
+	static final String PROP_EXITDATA = "eclipse.exitdata";
 
 	@Override
 	public void stop()
@@ -327,12 +352,12 @@ public class PersoSimController implements IApplication
 			// child running and unreachable by name (pgrep found nothing while the ports stayed taken). Whether the
 			// JVM is a child depends on the installation: with a bundled JRE the launcher loads libjvm and there is
 			// one process, without one it execs java and there are two. The group covers both, and any depth.
-			// Decided on 2026-09-09 to keep it, with its price: the group may hold something else that was meant to
-			// survive, in practice only when PersoSim was started in the foreground of a script, since a shell job
-			// and a process started by this controller have a group of their own. The alternative (resolve the pid,
-			// kill its children, then it) touches only the two processes but needs a strict order, a loop over
-			// several instances and a per-platform mechanism: three new ways to fail for a rare risk. Do not
-			// replace it without checking the process tree of the installation in question.
+			// The price, accepted: the group may hold something else that was meant to survive, in practice only
+			// when PersoSim was started in the foreground of a script, since a shell job and a process started by
+			// this controller have a group of their own. The alternative (resolve the pid, kill its children, then
+			// it) touches only the two processes but needs a strict order, a loop over several instances and a
+			// per-platform mechanism: three new ways to fail for a rare risk. Do not replace it without checking
+			// the process tree of the installation in question.
 			return List.of("killall", "-g", processName);
 		}
 		if (os.contains("mac")) {
@@ -451,6 +476,9 @@ public class PersoSimController implements IApplication
 		}
 		PersoSimRemoteControl port = service.getPersoSimRemoteControlPort();
 		PersoSimRemoteControlResult result = port.loadPerso(fullPathToPersoFile);
+		if (result.getResultCode() == RESULT_NO_SUCH_FILE) {
+			return reportNoSuchFile(result.getResultMessage());
+		}
 		logServiceResponse(result.getResultMessage());
 		return result.getResultCode() == 0;
 	}
@@ -483,7 +511,7 @@ public class PersoSimController implements IApplication
 
 	/**
 	 * Reports that there is no PersoSim to talk to, and returns that this is no failure of the
-	 * command (2026-09-28, on request).
+	 * command.
 	 * <p>
 	 * The command attempted nothing: the remote control could not even be reached, which is the same kind of answer
 	 * as "there is nothing to stop". Reporting it as a failure would give the command a non-zero exit code, and the
@@ -500,6 +528,22 @@ public class PersoSimController implements IApplication
 	private boolean reportServiceNotRunning()
 	{
 		BasicLogger.log(SERVICE_NOT_RUNNING, LogLevel.WARN, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+		return true;
+	}
+
+	/**
+	 * Reports a profile file that does not exist, and returns that this is no failure of the
+	 * command, so a missing file produces no exit code message from the launcher. Nothing was tried, and PersoSim
+	 * and its card are unchanged: it is a wrong argument, which every other wrong call of this controller also
+	 * answers with exit code 0. The answer is logged as a {@code WARN}, so it stands out. A profile that exists and
+	 * cannot be loaded is still a failure.
+	 *
+	 * @param response what the remote control answered
+	 * @return always {@code true}
+	 */
+	private boolean reportNoSuchFile(String response)
+	{
+		BasicLogger.log("Response: '" + response + "'", LogLevel.WARN, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 		return true;
 	}
 
@@ -564,9 +608,8 @@ public class PersoSimController implements IApplication
 		if (args == null || args.length == 0) {
 			// The usage was requested here, so showing it is no failure, the same as "help". It also keeps the
 			// Eclipse launcher quiet: it reports every non-zero exit code, and where it has no console it does so
-			// in a message box (2026-09-24, reported with a screenshot of "Java was started but returned exit
-			// code=1"). The controller has no user interface, and a call that only prints its usage must not open
-			// one.
+			// in a message box ("Java was started but returned exit code=1"). The controller has no user interface,
+			// and a call that only prints its usage must not open one.
 			usage();
 			return true;
 		}
@@ -610,11 +653,10 @@ public class PersoSimController implements IApplication
 				yield true;
 			}
 			default -> {
-				// Misuse of the command line, like an empty one or a wrong argument count: the command is
-				// named and the usage says what the controller understands. Nothing was attempted, so
-				// this is no failure either (2026-09-29) - a non-zero exit code is what the Eclipse
-				// launcher reports back, and that report is meant for the case where nothing works at
-				// all, not for a mistyped command.
+				// Misuse of the command line, like an empty one or a wrong argument count: the command is named and
+				// the usage says what the controller understands. Nothing was attempted, so this is no failure
+				// either: the Eclipse launcher reports a non-zero exit code, and that report is meant for the case
+				// where nothing works at all, not for a mistyped command.
 				BasicLogger.log("Invalid command: " + action, LogLevel.ERROR,
 						new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 				usage();

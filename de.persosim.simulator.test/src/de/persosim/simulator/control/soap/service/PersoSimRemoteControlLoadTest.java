@@ -30,7 +30,7 @@ public class PersoSimRemoteControlLoadTest {
 	public void testANameThatMeansNothingIsReportedAsMissing() {
 		PersoSimRemoteControlResult result = remoteControl.loadPerso("nPA_99");
 
-		assertEquals(1, result.getResultCode());
+		assertEquals(PersoSimRemoteControlImpl.RESULT_NO_SUCH_FILE, result.getResultCode());
 		assertTrue("the answer does not say what is wrong: " + result.getResultMessage(),
 				result.getResultMessage().contains("File does not exist."));
 		assertTrue("the answer does not name what was asked for: " + result.getResultMessage(),
@@ -70,7 +70,7 @@ public class PersoSimRemoteControlLoadTest {
 
 		PersoSimRemoteControlResult result = remoteControl.loadPerso(noPath);
 
-		assertEquals(1, result.getResultCode());
+		assertEquals(PersoSimRemoteControlImpl.RESULT_NO_SUCH_FILE, result.getResultCode());
 		assertTrue("the answer does not say that the path is invalid: " + result.getResultMessage(),
 				result.getResultMessage().contains("Invalid file path"));
 	}
@@ -80,7 +80,7 @@ public class PersoSimRemoteControlLoadTest {
 	public void testADirectoryIsRefused() {
 		PersoSimRemoteControlResult result = remoteControl.loadPerso(System.getProperty("java.io.tmpdir"));
 
-		assertEquals(1, result.getResultCode());
+		assertEquals(PersoSimRemoteControlImpl.RESULT_NO_SUCH_FILE, result.getResultCode());
 		assertTrue("a directory must be refused as one: " + result.getResultMessage(),
 				result.getResultMessage().contains("Path is a directory."));
 	}
@@ -96,7 +96,8 @@ public class PersoSimRemoteControlLoadTest {
 
 		if (ProfileHelper.getRootPathPersoFiles() == null) {
 			PersoSimRemoteControlResult result = remoteControl.loadPerso(identifier);
-			assertEquals("without a profile root there is nothing to resolve with", 1, result.getResultCode());
+			assertEquals("without a profile root there is nothing to resolve with",
+					PersoSimRemoteControlImpl.RESULT_NO_SUCH_FILE, result.getResultCode());
 			assertTrue("the answer does not name the identifier: " + result.getResultMessage(),
 					result.getResultMessage().contains(identifier));
 		}

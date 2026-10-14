@@ -34,6 +34,17 @@ import de.persosim.simulator.utils.HexString;
 public class PersoSimRemoteControlImpl extends AbstractRemoteControlHandler implements JaxWsSoapAdapter
 {
 	private static final String NOT_OK_PERSO_PREFIX = "NOT OK. Perso '";
+
+	/** Result code: the call did what it was asked. */
+	public static final int RESULT_OK = 0;
+	/** Result code: the call was tried and failed (a profile that cannot be loaded, an APDU not processed). */
+	public static final int RESULT_FAILED = 1;
+	/**
+	 * Result code of {@code loadPerso}: what was named is no profile file (it does not exist, is a directory
+	 * or is no valid path). Nothing was tried, so a caller can treat it as a wrong argument rather than as a
+	 * failure (the PersoSimController does: it reports the answer and ends without an error exit code).
+	 */
+	public static final int RESULT_NO_SUCH_FILE = 2;
 	/** Whether the application may open dialogs. See {@link #enterNonInteractiveMode()}. */
 	private static final String PREF_NON_INTERACTIVE = "PREF_NON_INTERACTIVE";
 
@@ -70,9 +81,8 @@ public class PersoSimRemoteControlImpl extends AbstractRemoteControlHandler impl
 
 		// A name that is no path may mean one of the shipped profiles. ProfileHelper resolves it through
 		// ProfileId, so the id, the file name, the personalization class and the profile number all work,
-		// the same set CommandParser accepts at the console. An unresolved name would be looked for relative
-		// to the working directory of this process, and the profile's overlay would not be applied either,
-		// because the path does not start below the profiles root.
+		// the same set CommandParser accepts at the console. It is resolved to the file below the
+		// profiles root, which is also what makes the profile's overlay apply below.
 		Path shippedProfile = ProfileHelper.resolveShippedProfile(filePath);
 		if (shippedProfile != null) {
 			filePath = shippedProfile.toString();
@@ -89,18 +99,18 @@ public class PersoSimRemoteControlImpl extends AbstractRemoteControlHandler impl
 			logException("Invalid file path: '" + filePath + "'", e, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 			String resultMessage = NOT_OK_PERSO_PREFIX + filePath + "' could not be loaded. Invalid file path: '" + filePath + "'.";
 			log(resultMessage, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-			return createResult(1, resultMessage);
+			return createResult(RESULT_NO_SUCH_FILE, resultMessage);
 		}
 
 		if (!Files.exists(pathPerso)) {
 			String resultMessage = NOT_OK_PERSO_PREFIX + filePath + "' could not be loaded. File does not exist.";
 			log(resultMessage, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-			return createResult(1, resultMessage);
+			return createResult(RESULT_NO_SUCH_FILE, resultMessage);
 		}
 		if (Files.isDirectory(pathPerso)) {
 			String resultMessage = NOT_OK_PERSO_PREFIX + filePath + "' could not be loaded. Path is a directory.";
 			log(resultMessage, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
-			return createResult(1, resultMessage);
+			return createResult(RESULT_NO_SUCH_FILE, resultMessage);
 		}
 
 		boolean withOverlay = false;
@@ -231,11 +241,9 @@ public class PersoSimRemoteControlImpl extends AbstractRemoteControlHandler impl
 	 * <p>
 	 * The mode decides whether a failed command opens a modal error dialog
 	 * ({@code de.persosim.simulator.ui.Activator.executeUserCommands}, the path behind the log window's
-	 * "Load Profile"): a dialog nobody is there to click would leave the application waiting. Until
-	 * 2026-09-09 every method wrote the flag at its entry and again before each of its {@code return}s, but
-	 * without a {@code finally}, so an exception in between left PersoSim in non-interactive mode for
-	 * the rest of the session, silently swallowing those dialogs. And it was always restored to
-	 * {@code false}, not to what it had been.
+	 * "Load Profile"): a dialog nobody is there to click would leave the application waiting. The callers
+	 * restore the mode in a {@code finally}, so an exception cannot leave PersoSim non-interactive for the
+	 * rest of the session, and they restore what it had been, not {@code false}.
 	 *
 	 * @return the mode to restore, for {@link #leaveNonInteractiveMode(String)}
 	 */

@@ -202,8 +202,24 @@ public class PersoSimControllerTest {
 	 */
 	@Test
 	public void testTheOutcomeBecomesTheExitCode() {
-		assertEquals(IApplication.EXIT_OK, PersoSimController.exitCode(true));
-		assertEquals(Integer.valueOf(1), PersoSimController.exitCode(false));
+		String before = System.getProperty(PersoSimController.PROP_EXITDATA);
+		try {
+			System.clearProperty(PersoSimController.PROP_EXITDATA);
+			assertEquals(IApplication.EXIT_OK, PersoSimController.exitCode(true));
+			assertEquals("a success hands the launcher nothing", null,
+					System.getProperty(PersoSimController.PROP_EXITDATA));
+
+			assertEquals(Integer.valueOf(1), PersoSimController.exitCode(false));
+			// Empty exit data: the launcher passes the exit code on and prints nothing of its own.
+			assertEquals("a failure must silence the launcher's report", "",
+					System.getProperty(PersoSimController.PROP_EXITDATA));
+		} finally {
+			if (before == null) {
+				System.clearProperty(PersoSimController.PROP_EXITDATA);
+			} else {
+				System.setProperty(PersoSimController.PROP_EXITDATA, before);
+			}
+		}
 	}
 
 	/**
