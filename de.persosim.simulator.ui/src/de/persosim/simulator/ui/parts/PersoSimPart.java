@@ -21,6 +21,7 @@ import org.eclipse.jface.viewers.TableViewer;
 import org.eclipse.jface.viewers.TableViewerColumn;
 import org.eclipse.jface.window.DefaultToolTip;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.SWTException;
 import org.eclipse.swt.dnd.Clipboard;
 import org.eclipse.swt.dnd.TextTransfer;
 import org.eclipse.swt.dnd.Transfer;
@@ -47,6 +48,7 @@ import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableColumn;
 import org.eclipse.swt.widgets.TableItem;
 import org.globaltester.logging.BasicLogger;
+import org.globaltester.logging.tags.LogLevel;
 
 import de.persosim.simulator.log.LinkedListLogListener;
 import de.persosim.driver.connector.ui.dialogs.PersoSimFileDialog;
@@ -103,6 +105,9 @@ public class PersoSimPart
 		tableArea.setLayout(new GridLayout(1, false));
 
 		createTableViewerAndTable();
+		// The log dialog builds this part itself and never calls @PreDestroy. Without this, every opening of
+		// the log window would leave a refresh thread behind, polling a disposed table.
+		loggingArea.addDisposeListener(e -> onDestroy());
 
 		// createConsoleIn();
 	}
@@ -755,9 +760,14 @@ public class PersoSimPart
 		});
 	}
 
+	/**
+	 * Shows the entries logged since the last look. The auto-scroll lock (set when the user selects an entry or
+	 * drags the scroll bar away from the end) only stops the scrolling. New entries are shown either way, so the log
+	 * keeps updating while the user reads further up.
+	 */
 	private void refreshLogTable() {
 		if (table == null || table.isDisposed() || logTableViewer == null || logTableViewer.getControl() == null
-				|| logTableViewer.getControl().isDisposed() || isLocked) {
+				|| logTableViewer.getControl().isDisposed()) {
 			return;
 		}
 
@@ -778,7 +788,7 @@ public class PersoSimPart
 
 		logTableViewer.refresh(false); // Only refresh visible rows
 
-		if (!table.isDisposed() && table.getVerticalBar() != null && table.getVerticalBar().isVisible()) {
+		if (!isLocked && !table.isDisposed() && table.getVerticalBar() != null && table.getVerticalBar().isVisible()) {
 			scrollToEnd();
 		}
 	}
@@ -810,8 +820,16 @@ public class PersoSimPart
 								refreshLogTable();
 							}
 						});
-					} catch (Exception e) {
-						break;
+					} catch (SWTException e) {
+						if (e.code == SWT.ERROR_DEVICE_DISPOSED || e.code == SWT.ERROR_WIDGET_DISPOSED) {
+							// The display or the window is gone: the application is shutting down.
+							break;
+						}
+						BasicLogger.logException(getClass(), e, LogLevel.DEBUG);
+					} catch (RuntimeException e) {
+						// One failed refresh must not end the refreshing for the rest of the session. Otherwise the log
+						// window shows nothing new until it is opened again.
+						BasicLogger.logException(getClass(), e, LogLevel.DEBUG);
 					}
 				}
 
