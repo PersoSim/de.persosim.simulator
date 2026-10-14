@@ -41,11 +41,11 @@ import de.persosim.simulator.tlv.TlvTag;
 import de.persosim.simulator.utils.HexString;
 
 /**
- * Checks the three security EFs of every shipped profile against the publicity each of them stands for. This check
- * would have caught the swap of 2026-09-07, where EF.CardSecurity (readable after any Terminal Authentication)
- * carried the PRIVILEGED set while EF.ChipSecurity, reserved for an IS or an AT holding the privileged bit, carried the
- * AUTHENTICATED one: an ordinary AT could then read the privileged chip authentication key and the hashes of the eID
- * data groups.
+ * Checks the three security EFs of every shipped profile against the publicity each of them stands for. This guards
+ * against a swap of the two signed files, where EF.CardSecurity (readable after any Terminal Authentication)
+ * would carry the PRIVILEGED set while EF.ChipSecurity, reserved for an IS or an AT holding the privileged bit, carried
+ * the AUTHENTICATED one: an ordinary AT could then read the privileged chip authentication key and the hashes of the
+ * eID data groups.
  * <p>
  * Three things have to agree, and all three are asserted against the artifacts, i.e. the shipped bytes:
  * <ul>

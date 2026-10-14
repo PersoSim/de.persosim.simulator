@@ -17,11 +17,11 @@ import de.persosim.simulator.perso.ProfileId;
  * Which name means which shipped profile: the resolution the remote control uses to turn a name a caller wrote into a
  * file it can load.
  * <p>
- * {@code PersoSimRemoteControlImpl.loadPerso} must resolve names through {@link ProfileId}, the same
- * set the console's {@code loadperso} accepts. A literal check for "starts with {@code Profile} and ends with
- * {@code .perso}" matches none of the shipped files, which are called {@code nPA_…}, {@code eAT_…}, {@code UB_…},
- * {@code SP_…}. The documented form {@code loadperso nPA_03_J-MUSTERMANN.perso} was then looked up relative to the
- * working directory of the PersoSim process, reported as missing, and would not have had its overlay applied either.
+ * The shipped files are called {@code nPA_…}, {@code eAT_…}, {@code UB_…}, {@code SP_…}, and a caller may name one by
+ * its id, its file name, its class or its number. The resolution goes through {@link ProfileId}, the same set the
+ * console's {@code loadperso} accepts, so the documented form {@code loadperso nPA_03_J-MUSTERMANN.perso} finds the
+ * file below the profiles root, where its overlay applies, and not relative to the working directory of the PersoSim
+ * process.
  * <p>
  * The resolution is asked with the profile root given explicitly, so the test works against the real profile directory
  * without touching the configured (static, shared) paths.
@@ -66,7 +66,7 @@ public class ShippedProfileResolutionTest {
 	public void testTheClassNameResolves() {
 		assertEquals(expected(),
 				ProfileHelper.resolveShippedProfile(PROFILE.clazz().getSimpleName(), PROFILES_DIR));
-		assertEquals("the name the class had before 2026-09-09", expected(),
+		assertEquals("the name the class had before the rename", expected(),
 				ProfileHelper.resolveShippedProfile(PROFILE.classNameBeforeTheRename(), PROFILES_DIR));
 	}
 

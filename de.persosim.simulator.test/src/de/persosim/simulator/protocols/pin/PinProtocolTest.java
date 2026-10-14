@@ -360,8 +360,8 @@ public class PinProtocolTest extends PersoSimTestCase implements Tr03110 {
 
 	/**
 	 * Negative test case. Send apdu to unblock PIN, reset retry counter, but reset
-	 * retry counter equals already 0: refused with 6982, which a terminal reads as "PUK used up" (it was 6900,
-	 * an unexpected status word to the AusweisApp, until 2026-10-12).
+	 * retry counter equals already 0: refused with 6982, which a terminal reads as "PUK used up" (6900 would be
+	 * an unexpected status word to the AusweisApp).
 	 */
 	@Test
 	public void testProcessCommandUnblockPassword_PasswordBlocked_ResetRetryCounterZero() {

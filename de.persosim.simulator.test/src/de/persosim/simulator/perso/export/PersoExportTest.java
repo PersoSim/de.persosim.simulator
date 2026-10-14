@@ -123,8 +123,8 @@ public class PersoExportTest extends PersoSimTestCase
 	/**
 	 * A fresh instance of the profile, built from its class.
 	 * <p>
-	 * The profiles are taken from {@link ProfileId}, the table that holds id, class and file together, so
-	 * they cannot drift and all profiles are covered.
+	 * {@link ProfileId} is the table that holds id, class and file together, so the profiles are taken
+	 * from there: that cannot drift, and it covers all of them.
 	 */
 	private static DefaultPersonalization personalizationOf(ProfileId profileId)
 	{

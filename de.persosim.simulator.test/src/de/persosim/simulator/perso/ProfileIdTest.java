@@ -21,11 +21,12 @@ import org.junit.Test;
 import de.persosim.simulator.test.PersoSimTestCase;
 
 /**
- * Checks the profile table against the files it describes, and the constant root element against a real
+ * Holds the profile table against the files it describes, and the constant root element against a real
  * profile.
  * <p>
- * {@link ProfileId} is the only place where a profile's id, its personalization class and its shipped
- * file are related. The artifact tests, the overlay naming and {@code loadperso} all depend on it.
+ * {@link ProfileId} is the one place where a profile's id, its personalization class and its shipped
+ * file hang together, so the artifact tests, the overlay naming and {@code loadperso} cannot disagree
+ * about it.
  */
 public class ProfileIdTest extends PersoSimTestCase {
 
@@ -86,7 +87,7 @@ public class ProfileIdTest extends PersoSimTestCase {
 		assertEquals(ProfileId.NPA_01, ProfileId.of("nPA_01_E-MUSTERMANN"));
 		assertEquals(ProfileId.NPA_01, ProfileId.of("ProfileNPA01"));
 		assertEquals(ProfileId.NPA_01, ProfileId.of("de.persosim.simulator.perso.ProfileNPA01"));
-		assertEquals("the name the class had before the rename of 2026-09-09 still resolves",
+		assertEquals("the name the class has in older PersoSim versions still resolves",
 				ProfileId.NPA_01, ProfileId.of("Profile01"));
 		assertEquals(ProfileId.NPA_01, ProfileId.of("de.persosim.simulator.perso.Profile01"));
 		assertEquals(ProfileId.EAT_02, ProfileId.of("ProfileAT02"));
@@ -104,6 +105,7 @@ public class ProfileIdTest extends PersoSimTestCase {
 
 	/**
 	 * A plain number is the historic {@code loadperso 1} form and means the nPA profile of that number.
+	 * It must not be built from a file-name pattern such as {@code ProfileNPA01.perso}, a file that does not exist.
 	 */
 	@Test
 	public void testAPlainNumberIsAnNpaProfile() {
@@ -129,7 +131,7 @@ public class ProfileIdTest extends PersoSimTestCase {
 		assertEquals("nor was the reference card", "DefaultPersoGt", ProfileId.GT_REF.classNameBeforeTheRename());
 
 		for (ProfileId profile : ProfileId.values()) {
-			assertNotNull(profile + " has no name from before the rename", profile.classNameBeforeTheRename());
+			assertNotNull(profile + " has no class name of older PersoSim versions", profile.classNameBeforeTheRename());
 			assertTrue(profile + "'s old name is no Java identifier: " + profile.classNameBeforeTheRename(),
 					profile.classNameBeforeTheRename().matches("[A-Za-z][A-Za-z0-9]*"));
 			assertEquals("the old name has to resolve to the profile again", profile,

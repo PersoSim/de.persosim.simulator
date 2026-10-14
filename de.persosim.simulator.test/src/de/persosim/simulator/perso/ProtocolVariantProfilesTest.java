@@ -40,9 +40,9 @@ import de.persosim.simulator.utils.HexString;
  * (the unsigned file a terminal reads first) announces exactly those and nothing more. Both are read from the shipped
  * artifact, not from the class, so a stale artifact fails here.
  * <p>
- * All three security EFs carry the profile's own set since 2026-09-15, the two signed ones included. The DS certificate
- * and the signature value are taken over from ProfileNPA01 unchanged, because the private DS key is never in this
- * checkout and the files are signed externally afterwards.
+ * All three security EFs carry the profile's own set, the two signed ones included. The DS certificate and the
+ * signature value are taken over from ProfileNPA01 unchanged, because the private DS key is never in this checkout and
+ * the files are signed externally afterwards.
  */
 public class ProtocolVariantProfilesTest extends PersoSimTestCase {
 

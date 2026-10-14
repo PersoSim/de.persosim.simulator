@@ -36,9 +36,8 @@ public class OverlayProfileCreationTest extends PersoSimTestCase {
 	private static final String OVERLAY = PROFILE.id() + ProfileHelper.OVERLAY_PROFILE_FILE_SUFFIX;
 
 	/**
-	 * The name of its overlay before the profiles had ids: named after the personalization class, under the name
-	 * that class had before the rename of 2026-09-09. An overlay store written by an older PersoSim carries this
-	 * name.
+	 * What its overlay is called in an overlay store written by an older PersoSim: after the
+	 * personalization class, under the name that class has in older versions.
 	 */
 	private static final String OVERLAY_BEFORE_IDS = PROFILE.classNameBeforeTheRename()
 			+ ProfileHelper.OVERLAY_PROFILE_FILE_SUFFIX;
