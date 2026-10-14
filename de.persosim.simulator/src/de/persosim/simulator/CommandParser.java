@@ -7,10 +7,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -62,6 +66,14 @@ public class CommandParser
 
 	public static final String PERSO_PATH = "personalization/profiles/";
 	public static final String PERSO_FILE_POSTFIX = ".perso";
+
+	/**
+	 * Told about every personalization a command loaded into the simulator - {@code loadperso} from the
+	 * remote control (PersoSimController), the console or the log window's "Load Profile". The user interface
+	 * registers here to show what the card now is, exactly as if the user had selected that profile. A
+	 * personalization the user interface loads itself does not go through this class and is not reported.
+	 */
+	private static final List<Consumer<Path>> personalizationLoadedListeners = new CopyOnWriteArrayList<>();
 
 	private CommandParser()
 	{
@@ -254,6 +266,7 @@ public class CommandParser
 					PersoSim sim = getPersoSim();
 					if (sim != null) {
 						if (sim.loadPersonalization(perso)){
+							notifyPersonalizationLoaded(arg);
 							return new CommandParserResult(true, null);
 						}
 					} else {
@@ -573,6 +586,67 @@ public class CommandParser
 		log(CommandParser.class, "Exception: " + e.getMessage(), LogLevel.INFO);
 		logException(e.getMessage(), e, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 		e.printStackTrace();
+	}
+
+	/**
+	 * Registers a listener told about every personalization a command loaded, with the file it came from.
+	 * It is called on the thread that ran the command (for the remote control an HTTP thread), so a user
+	 * interface has to hand it over to its own thread.
+	 *
+	 * @param listener receives the absolute path of the loaded file
+	 */
+	public static void addPersonalizationLoadedListener(Consumer<Path> listener) {
+		if (listener != null && !personalizationLoadedListeners.contains(listener)) {
+			personalizationLoadedListeners.add(listener);
+		}
+	}
+
+	/** @param listener a listener registered with {@link #addPersonalizationLoadedListener}. It is told nothing more */
+	public static void removePersonalizationLoadedListener(Consumer<Path> listener) {
+		personalizationLoadedListeners.remove(listener);
+	}
+
+	/**
+	 * Tells the listeners which file a command just loaded. A listener that fails is logged and does not keep the
+	 * others from being told. The personalization is loaded either way.
+	 *
+	 * @param identifier what the command named: a path, or the id, file name or number of a shipped profile
+	 */
+	static void notifyPersonalizationLoaded(String identifier) {
+		Path loaded = loadedProfilePath(identifier);
+		if (loaded == null) {
+			log(CommandParser.class, "Loaded personalization '" + identifier
+					+ "' names no file, so it cannot be shown as the selected profile", LogLevel.DEBUG);
+			return;
+		}
+		for (Consumer<Path> listener : personalizationLoadedListeners) {
+			try {
+				listener.accept(loaded);
+			} catch (RuntimeException e) {
+				logException("A listener failed on the loaded personalization '" + loaded + "'", e, LogLevel.WARN,
+						new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			}
+		}
+	}
+
+	/**
+	 * @param identifier what a {@code loadperso} command named
+	 * @return the file it loaded: the given path where it exists, else the shipped profile it names (by id,
+	 *         file name or number); {@code null} where it names no file
+	 */
+	static Path loadedProfilePath(String identifier) {
+		if (identifier == null || identifier.isBlank()) {
+			return null;
+		}
+		try {
+			Path path = Paths.get(identifier);
+			if (Files.isRegularFile(path)) {
+				return path.toAbsolutePath().normalize();
+			}
+		} catch (InvalidPathException e) {
+			// not a path, but it may still name a shipped profile
+		}
+		return ProfileHelper.resolveShippedProfile(identifier);
 	}
 
 	private static PersoSim getPersoSim()
