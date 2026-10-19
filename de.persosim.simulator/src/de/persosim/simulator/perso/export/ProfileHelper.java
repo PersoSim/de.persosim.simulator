@@ -650,14 +650,14 @@ public abstract class ProfileHelper
 
 	/**
 	 * @param name the id or class name the overlay belongs to
-	 * @return that plus the overlay suffix. The editor's {@code DefaultPerso} keeps the name its
-	 *         overlay has always had
+	 * @return that plus the overlay suffix. The name {@code DefaultPerso} keeps the overlay file
+	 *         {@code DefaultPersoGt.json} it has always had
 	 */
 	private static String overlayFileNameOf(String name)
 	{
 		String fileName = name + OVERLAY_PROFILE_FILE_SUFFIX;
 		if ("DefaultPerso.json".equals(fileName))
-			fileName = "DefaultPersoGt.json"; // special editor case
+			fileName = "DefaultPersoGt.json";
 		return fileName;
 	}
 
