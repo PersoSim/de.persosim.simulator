@@ -154,10 +154,26 @@ public abstract class AbstractPaceProtocol extends AbstractProtocolStateMachine 
 	}
 
 	/**
+	 * Drops what MSE:Set AT sets only when it carries a CHAT. The protocol instance serves every PACE run of the
+	 * card, so without this a run without a CHAT inherits the CHAT of an earlier one: a PACE with the CAN that only
+	 * resumes the suspended PIN would answer with the CAR of the trust point (which a terminal reads as an
+	 * authentication with the CAN, see the AusweisApp's {@code OK_CAN_AUTH}) and hand the terminal type and the
+	 * rights of an earlier PIN attempt to the security status.
+	 */
+	private void forgetTheChatOfThePreviousRun()
+	{
+		usedChat = null;
+		trustPoint = null;
+		authorizationStore = null;
+		terminalTypeOid = null;
+	}
+
+	/**
 	 * This method processes the command APDU SET_AT.
 	 */
 	public void processCommandSetAT()
 	{
+		forgetTheChatOfThePreviousRun();
 
 		try {
 			if (!checkPaceAllowed()) {
