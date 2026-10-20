@@ -1,5 +1,7 @@
 package de.persosim.simulator.tlv;
 
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
@@ -176,8 +178,7 @@ public class TlvLengthTest {
 		byte[] lengthExpected = new byte[] { (byte) 0x81, (byte) 0x01 };
 
 		TlvLength lengthExtracted = new TlvLength(lengthExpected);
-		assertEquals("Equals indicated length",
-				lengthExtracted.getIndicatedLength(), 1);
+		assertEquals("Equals indicated length", 1, lengthExtracted.getIndicatedLength());
 	}
 	
 	/**
@@ -189,8 +190,7 @@ public class TlvLengthTest {
 		byte[] lengthExpected = new byte[] { (byte) 0x81, (byte) 0x01 };
 
 		TlvLength lengthExtracted = new TlvLength(lengthExpected);
-		assertEquals("Equals BER encoding",
-				lengthExtracted.isValidBerEncoding(), true);
+		assertTrue("Equals BER encoding", lengthExtracted.isValidBerEncoding());
 	}
 	
 	/**
@@ -202,8 +202,7 @@ public class TlvLengthTest {
 		byte[] lengthExpected = new byte[] { (byte) 0x7E };
 
 		TlvLength lengthExtracted = new TlvLength(lengthExpected);
-		assertEquals("Equals BER encoding",
-				lengthExtracted.isValidBerEncoding(), true);
+		assertTrue("Equals BER encoding", lengthExtracted.isValidBerEncoding());
 	}
 	
 	/**
@@ -218,8 +217,7 @@ public class TlvLengthTest {
 
 		TlvLength lengthExtracted = new TlvLength(lengthExpected);
 
-		assertEquals("Equals DER encoding",
-				lengthExtracted.isValidDerEncoding(), false);
+		assertFalse("Equals DER encoding", lengthExtracted.isValidDerEncoding());
 	}
 	
 	/**
@@ -231,8 +229,7 @@ public class TlvLengthTest {
 		byte[] lengthExpected = new byte[] { (byte) 0x7E };
 
 		TlvLength lengthExtracted = new TlvLength(lengthExpected);
-		assertEquals("Equals DER encoding",
-				lengthExtracted.isValidDerEncoding(), true);
+		assertTrue("Equals DER encoding", lengthExtracted.isValidDerEncoding());
 	}
 	
 	//IMPL missing testcase tesIsValidDerEncoding_2ByteLength
@@ -245,8 +242,7 @@ public class TlvLengthTest {
 		byte[] lengthExpected = new byte[] { (byte) 0x7E, (byte) 0x7E};
 
 		TlvLength lengthExtracted = new TlvLength(lengthExpected);
-		assertEquals("Equals DER encoding",
-				lengthExtracted.isValidDerEncoding(), true);
+		assertTrue("Equals DER encoding", lengthExtracted.isValidDerEncoding());
 	}
 	
 	
@@ -297,7 +293,7 @@ public class TlvLengthTest {
 		TlvLength lengthFieldExpected1 = new TlvLength(lengthExpected1);
 		TlvLength lengthFieldExpected2 = new TlvLength(lengthExpected2);
 
-		assertEquals(lengthFieldExpected1.equals(lengthFieldExpected2), false);
+		assertNotEquals(lengthFieldExpected1, lengthFieldExpected2);
 	}
 	
 	/**

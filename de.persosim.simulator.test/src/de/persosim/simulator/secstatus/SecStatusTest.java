@@ -70,7 +70,7 @@ public class SecStatusTest extends PersoSimTestCase{
 		securityStatus.updateSecStatus(processingData);
 
 		// check that a session context has been stored
-		assertEquals(securityStatus.storedSecStatusContents.size(), 1);
+		assertEquals(1, securityStatus.storedSecStatusContents.size());
 		
 		// get the current stored mechanism from the stored security status
 		EnumMap<SecContext, HashMap<Class<? extends SecMechanism>, SecMechanism>> contexts = securityStatus.storedSecStatusContents.values().iterator().next();
@@ -105,7 +105,7 @@ public class SecStatusTest extends PersoSimTestCase{
 				new SecStatusStoreUpdatePropagation(SecurityEvent.RESTORE_SESSION_CONTEXT, 1));
 		securityStatus.updateSecStatus(processingData);
 		
-		assertEquals(securityStatus.storedSecStatusContents.size(), 0);
+		assertEquals(0, securityStatus.storedSecStatusContents.size());
 		assertEquals("Statusword is not 6A88", Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, processingData.getResponseApdu()
 				.getStatusWord());
 	}

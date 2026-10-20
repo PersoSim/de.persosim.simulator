@@ -1,6 +1,6 @@
 package de.persosim.simulator.log;
 
-import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.io.ByteArrayOutputStream;
@@ -83,7 +83,7 @@ public class ConsoleErrorLoggerTest {
 
 			String printed = printed();
 			assertTrue(printed, printed.contains("occupied"));
-			assertFalse("printed twice: " + printed, printed.indexOf("occupied") != printed.lastIndexOf("occupied"));
+			assertEquals("printed twice: " + printed, printed.lastIndexOf("occupied"), printed.indexOf("occupied"));
 		} finally {
 			ConsoleErrorLogger.uninstall();
 		}

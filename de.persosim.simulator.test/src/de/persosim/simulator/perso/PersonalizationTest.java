@@ -1,5 +1,6 @@
 package de.persosim.simulator.perso;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.io.File;
@@ -40,7 +41,7 @@ public abstract class PersonalizationTest extends PersoSimTestCase {
 
 		// get variables from our xml file, created before
 		Personalization unmarshalledPerso = (Personalization) PersonalizationFactory.unmarshal(xmlFile);
-		assertTrue(getPerso().getClass().equals(unmarshalledPerso.getClass()));
+		assertEquals(getPerso().getClass(), unmarshalledPerso.getClass());
 
 		Collection<CommandProcessor> compatibleLayers = PersonalizationHelper
 				.getCompatibleLayers(getPerso().getLayerList(), CommandProcessor.class);

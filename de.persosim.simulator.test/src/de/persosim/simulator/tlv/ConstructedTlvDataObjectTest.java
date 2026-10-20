@@ -1,5 +1,7 @@
 package de.persosim.simulator.tlv;
 
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 
@@ -196,7 +198,7 @@ public class ConstructedTlvDataObjectTest {
 				length, value);
 
 		boolean isSame = tag == tlvObject.getTlvTag();
-		assertEquals("Provided tag must mismatch retrieved", isSame, false);
+		assertFalse("Provided tag must mismatch retrieved", isSame);
 	}
 	
 	/**
@@ -227,8 +229,7 @@ public class ConstructedTlvDataObjectTest {
 		ReflectionHelper.setField(TlvTag.class, tag, "tagField", tagExpected2);
 
 		boolean isEqual = tag.equals(tlvObject.getTlvTag());
-		assertEquals("Provided tag must not be imported directly", isEqual,
-				false);
+		assertFalse("Provided tag must not be imported directly", isEqual);
 	}
 	
 	/**
@@ -258,7 +259,7 @@ public class ConstructedTlvDataObjectTest {
 		ReflectionHelper.setField(TlvTag.class, tagMod, "tagField", tagExpected2);
 		
 		boolean isEqual = tagMod.equals(tlvObject.getTlvTag());
-		assertEquals("Stored tag must not be returned directly", isEqual, false);
+		assertFalse("Stored tag must not be returned directly", isEqual);
 	}
 	
 	/**
@@ -371,8 +372,7 @@ public class ConstructedTlvDataObjectTest {
 		byte[] tagExpected = new byte[] { (byte) 0x21 };
 		TlvTag tag = new TlvTag(tagExpected);
 		ConstructedTlvDataObject tlvObject1 = new ConstructedTlvDataObject(tag);
-		assertEquals("Is expected no of elements",
-				tlvObject1.getNoOfElements(), 0);
+		assertEquals("Is expected no of elements", 0, tlvObject1.getNoOfElements());
 
 		/* set arbitrary but valid primitive TLV data object */
 		byte[] tlvExpected2 = new byte[] { (byte) 0x01, (byte) 0x02,
@@ -381,8 +381,7 @@ public class ConstructedTlvDataObjectTest {
 		PrimitiveTlvDataObject tlvObject11 = new PrimitiveTlvDataObject(
 				tlvExpected2);
 		tlvObject1.addTlvDataObject(tlvObject11);
-		assertEquals("Is expected no of elements",
-				tlvObject1.getNoOfElements(), 1);
+		assertEquals("Is expected no of elements", 1, tlvObject1.getNoOfElements());
 
 		ConstructedTlvDataObject tlvObject12 = new ConstructedTlvDataObject(tag);
 		PrimitiveTlvDataObject tlvObject121 = new PrimitiveTlvDataObject(
@@ -392,13 +391,11 @@ public class ConstructedTlvDataObjectTest {
 		tlvObject12.addTlvDataObject(tlvObject121);
 		tlvObject12.addTlvDataObject(tlvObject122);
 		tlvObject1.addTlvDataObject(tlvObject12);
-		assertEquals("Is expected no of elements",
-				tlvObject1.getNoOfElements(), 2);
+		assertEquals("Is expected no of elements", 2, tlvObject1.getNoOfElements());
 
 		ConstructedTlvDataObject tlvObject13 = new ConstructedTlvDataObject(tag);
 		tlvObject1.addTlvDataObject(tlvObject13);
-		assertEquals("Is expected no of elements",
-				tlvObject1.getNoOfElements(), 3);
+		assertEquals("Is expected no of elements", 3, tlvObject1.getNoOfElements());
 	}
 	
 	/**
@@ -411,8 +408,7 @@ public class ConstructedTlvDataObjectTest {
 		byte[] tagExpected = new byte[] { (byte) 0x21 };
 		TlvTag tag = new TlvTag(tagExpected);
 		ConstructedTlvDataObject tlvObject1 = new ConstructedTlvDataObject(tag);
-		assertEquals("Is expected no of elements",
-				tlvObject1.getNoOfElements(true), 0);
+		assertEquals("Is expected no of elements", 0, tlvObject1.getNoOfElements(true));
 
 		/* set arbitrary but valid primitive TLV data object */
 		byte[] tlvExpected2 = new byte[] { (byte) 0x01, (byte) 0x02,
@@ -421,8 +417,7 @@ public class ConstructedTlvDataObjectTest {
 		PrimitiveTlvDataObject tlvObject11 = new PrimitiveTlvDataObject(
 				tlvExpected2);
 		tlvObject1.addTlvDataObject(tlvObject11);
-		assertEquals("Is expected no of elements",
-				tlvObject1.getNoOfElements(true), 1);
+		assertEquals("Is expected no of elements", 1, tlvObject1.getNoOfElements(true));
 
 		ConstructedTlvDataObject tlvObject12 = new ConstructedTlvDataObject(tag);
 		PrimitiveTlvDataObject tlvObject121 = new PrimitiveTlvDataObject(
@@ -432,13 +427,11 @@ public class ConstructedTlvDataObjectTest {
 		tlvObject12.addTlvDataObject(tlvObject121);
 		tlvObject12.addTlvDataObject(tlvObject122);
 		tlvObject1.addTlvDataObject(tlvObject12);
-		assertEquals("Is expected no of elements",
-				tlvObject1.getNoOfElements(true), 4);
+		assertEquals("Is expected no of elements", 4, tlvObject1.getNoOfElements(true));
 
 		ConstructedTlvDataObject tlvObject13 = new ConstructedTlvDataObject(tag);
 		tlvObject1.addTlvDataObject(tlvObject13);
-		assertEquals("Is expected no of elements",
-				tlvObject1.getNoOfElements(true), 5);
+		assertEquals("Is expected no of elements", 5, tlvObject1.getNoOfElements(true));
 	}
 	
 	/**
@@ -592,14 +585,10 @@ public class ConstructedTlvDataObjectTest {
 
 		tlvObject1.addTlvDataObject(path, tlvObject11113);
 
-		assertEquals("Is expected no of elements",
-				tlvObject1.getNoOfElements(), 1);
-		assertEquals("Is expected no of elements",
-				tlvObject11.getNoOfElements(), 1);
-		assertEquals("Is expected no of elements",
-				tlvObject111.getNoOfElements(), 1);
-		assertEquals("Is expected no of elements",
-				tlvObject1111.getNoOfElements(), 2);
+		assertEquals("Is expected no of elements", 1, tlvObject1.getNoOfElements());
+		assertEquals("Is expected no of elements", 1, tlvObject11.getNoOfElements());
+		assertEquals("Is expected no of elements", 1, tlvObject111.getNoOfElements());
+		assertEquals("Is expected no of elements", 2, tlvObject1111.getNoOfElements());
 	}
 	
 	/**
@@ -651,7 +640,7 @@ public class ConstructedTlvDataObjectTest {
 
 		tlvObject1.removeTlvDataObject(path);
 
-		assertEquals("Is expected path", tlvObject1111.getNoOfElements(), 2);
+		assertEquals("Is expected path", 2, tlvObject1111.getNoOfElements());
 	}
 	
 	/**
@@ -700,7 +689,7 @@ public class ConstructedTlvDataObjectTest {
 
 		tlvObject1.removeTlvDataObject(path);
 
-		assertEquals("Is expected path", tlvObject1111.getNoOfElements(), 2);
+		assertEquals("Is expected path", 2, tlvObject1111.getNoOfElements());
 	}
 	
 	/**
@@ -816,13 +805,11 @@ public class ConstructedTlvDataObjectTest {
 		tlvObjectC1.addTlvDataObject(tlvObjectP4);
 		tlvObjectC1.addTlvDataObject(tlvObjectP2);
 
-		assertEquals("Is expected order of elements",
-				tlvObjectC1.isValidDerEncoding(), false);
+		assertFalse("Is expected order of elements", tlvObjectC1.isValidDerEncoding());
 
 		tlvObjectC1.sort(new TlvDataObjectComparatorDer());
 
-		assertEquals("Is expected order of elements",
-				tlvObjectC1.isValidDerEncoding(), true);
+		assertTrue("Is expected order of elements", tlvObjectC1.isValidDerEncoding());
 	}
 	
 	/**
@@ -854,8 +841,7 @@ public class ConstructedTlvDataObjectTest {
 		
 		tlvObject1.addTlvDataObject(tlvObject2);
 
-		assertEquals("Is valid DER encoding",
-				tlvObject1.isValidDerEncoding(), true);
+		assertTrue("Is valid DER encoding", tlvObject1.isValidDerEncoding());
 	}
 	
 	/**
@@ -881,8 +867,7 @@ public class ConstructedTlvDataObjectTest {
 		ConstructedTlvDataObject tlvObject1 = new ConstructedTlvDataObject(tag,
 				length, value);
 
-		assertEquals("Is valid DER encoding",
-				tlvObject1.isValidDerEncoding(), false);
+		assertFalse("Is valid DER encoding", tlvObject1.isValidDerEncoding());
 	}
 	
 	/**
@@ -980,7 +965,7 @@ public class ConstructedTlvDataObjectTest {
 		byte[] tagExpected = new byte[] { (byte) 0x21 };
 		TlvTag tag = new TlvTag(tagExpected);
 		ConstructedTlvDataObject tlvObject1 = new ConstructedTlvDataObject(tag);
-		assertEquals("Equals expected length", tlvObject1.getLengthValue(), 0);
+		assertEquals("Equals expected length", 0, tlvObject1.getLengthValue());
 
 		/* set arbitrary but valid primitive TLV data object */
 		byte[] tlvExpected2 = new byte[] { (byte) 0x01, (byte) 0x02,
@@ -993,7 +978,7 @@ public class ConstructedTlvDataObjectTest {
 				tlvObject11.getLength());
 
 		ConstructedTlvDataObject tlvObject12 = new ConstructedTlvDataObject(tag);
-		assertEquals("Equals expected length", tlvObject12.getLengthValue(), 0);
+		assertEquals("Equals expected length", 0, tlvObject12.getLengthValue());
 
 		PrimitiveTlvDataObject tlvObject121 = new PrimitiveTlvDataObject(
 				tlvExpected2);

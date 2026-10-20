@@ -1,5 +1,6 @@
 package de.persosim.simulator.tlv;
 
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 
@@ -172,8 +173,7 @@ public class TlvTagTest {
 		/* set arbitrary but valid 1-byte tag encoding tag number 0 */
 		byte[] tagExpected = new byte[] { (byte) 0x80 };
 		TlvTag tagExtracted = new TlvTag(tagExpected);
-		assertEquals("Equals expected indicated tag no",
-				tagExtracted.getIndicatedTagNo(), 0);
+		assertEquals("Equals expected indicated tag no", 0, tagExtracted.getIndicatedTagNo());
 	}
 	
 	/**
@@ -184,8 +184,7 @@ public class TlvTagTest {
 		/* set arbitrary but valid 2-byte tag encoding tag number 76 */
 		byte[] tagExpected = new byte[] { (byte) 0x7F, (byte) 0x4C };
 		TlvTag tagExtracted = new TlvTag(tagExpected);
-		assertEquals("Equals expected indicated tag no",
-				tagExtracted.getIndicatedTagNo(), 76);
+		assertEquals("Equals expected indicated tag no", 76, tagExtracted.getIndicatedTagNo());
 	}
 	
 	/**
@@ -226,7 +225,7 @@ public class TlvTagTest {
 
 		TlvTag tag = new TlvTag(tagExpected);
 
-		assertEquals("Is valid BER encoding", tag.isValidBerEncoding(), true);
+		assertTrue("Is valid BER encoding", tag.isValidBerEncoding());
 	}
 		
 	/**
@@ -240,7 +239,7 @@ public class TlvTagTest {
 
 		TlvTag tag = new TlvTag(tagExpected);
 
-		assertEquals("Is valid DER encoding", tag.isValidDerEncoding(), true);
+		assertTrue("Is valid DER encoding", tag.isValidDerEncoding());
 	}
 
 }

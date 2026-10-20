@@ -329,7 +329,7 @@ public class AbstractCaProtocolTest extends PersoSimTestCase {
 		// call mut
 		caProtocol.process(processingData);
 		
-		assertEquals(caProtocol.sessionContextIdentifier, 1);
+		assertEquals(1, caProtocol.sessionContextIdentifier);
 		
 		// check results
 		assertEquals("Statusword is not 9000", Iso7816.SW_9000_NO_ERROR, processingData.getResponseApdu().getStatusWord());
@@ -371,7 +371,7 @@ public class AbstractCaProtocolTest extends PersoSimTestCase {
 		processingData.updateCommandApdu(this, "setAT APDU", cApduStore);
 		
 		caProtocol.process(processingData);
-		assertEquals(caProtocol.sessionContextIdentifier, 1);
+		assertEquals(1, caProtocol.sessionContextIdentifier);
 				
 		caProtocol = new DefaultCaProtocol();
 		caProtocol.setCardStateAccessor(testCardState);

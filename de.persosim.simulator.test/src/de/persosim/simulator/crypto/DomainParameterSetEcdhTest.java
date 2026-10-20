@@ -1,5 +1,6 @@
 package de.persosim.simulator.crypto;
 
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -367,7 +368,7 @@ public class DomainParameterSetEcdhTest extends PersoSimTestCase {
 	 */
 	@Test
 	public void testEquals_identicalObject() {
-		assertTrue(domParamsEcdh.equals(domParamsEcdh));
+		assertEquals(domParamsEcdh, domParamsEcdh);
 	}
 	
 	/**
@@ -376,7 +377,7 @@ public class DomainParameterSetEcdhTest extends PersoSimTestCase {
 	@Test
 	public void testEquals_sameObject() {
 		DomainParameterSetEcdh domParamsEcdh2 = (DomainParameterSetEcdh) StandardizedDomainParameters.getDomainParameterSetById(13);
-		assertTrue(domParamsEcdh.equals(domParamsEcdh2));
+		assertEquals(domParamsEcdh, domParamsEcdh2);
 	}
 	
 	/**
@@ -385,7 +386,7 @@ public class DomainParameterSetEcdhTest extends PersoSimTestCase {
 	@Test
 	public void testEquals_differentObject() {
 		DomainParameterSetEcdh domParamsEcdh2 = (DomainParameterSetEcdh) StandardizedDomainParameters.getDomainParameterSetById(9);
-		assertFalse(domParamsEcdh.equals(domParamsEcdh2));
+		assertNotEquals(domParamsEcdh, domParamsEcdh2);
 	}
 	
 	/**
@@ -393,7 +394,7 @@ public class DomainParameterSetEcdhTest extends PersoSimTestCase {
 	 */
 	@Test
 	public void testEquals_null() {
-		assertFalse(domParamsEcdh.equals(null));
+		assertNotEquals(domParamsEcdh, null);
 	}
 	
 	/**
@@ -401,7 +402,7 @@ public class DomainParameterSetEcdhTest extends PersoSimTestCase {
 	 */
 	@Test
 	public void testEquals_nonRelated() {
-		assertFalse(domParamsEcdh.equals((Object)new String("Test")));
+		assertNotEquals((Object)new String("Test"), domParamsEcdh);
 	}
 	
 	/**

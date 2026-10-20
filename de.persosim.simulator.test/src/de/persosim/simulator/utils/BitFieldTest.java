@@ -1,5 +1,6 @@
 package de.persosim.simulator.utils;
 
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -123,7 +124,7 @@ public class BitFieldTest extends PersoSimTestCase {
 	@Test
 	public void testEqualsNegative(){
 		//run mut
-		assertTrue(!field1.equals(field2));
+		assertNotEquals(field1, field2);
 	}
 
 	@Test

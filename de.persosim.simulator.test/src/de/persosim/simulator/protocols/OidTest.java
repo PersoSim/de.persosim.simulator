@@ -1,5 +1,6 @@
 package de.persosim.simulator.protocols;
 
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -42,7 +43,7 @@ public class OidTest {
 	public void equals_Self() {
 		Oid oid = new TestOid(new byte[] { 1 });
 
-		assertTrue(oid.equals(oid));
+		assertEquals(oid, oid);
 	}
 
 	/**
@@ -53,7 +54,7 @@ public class OidTest {
 		Oid oid1 = new TestOid(new byte[] { 1 });
 		Oid oid2 = new TestOid(new byte[] { 1 });
 
-		assertTrue(oid1.equals(oid2));
+		assertEquals(oid1, oid2);
 	}
 
 	/**
@@ -64,7 +65,7 @@ public class OidTest {
 	public void equals_Null() {
 		Oid oid = new TestOid(new byte[] { 1 });
 
-		assertFalse(oid.equals(null));
+		assertNotEquals(oid, null);
 	}
 
 	/**
@@ -76,7 +77,7 @@ public class OidTest {
 		Oid oid1 = new TestOid(new byte[] { 1 });
 		Oid oid2 = new TestOid(new byte[] { 2 });
 
-		assertFalse(oid1.equals(oid2));
+		assertNotEquals(oid1, oid2);
 	}
 
 	/**
@@ -93,8 +94,8 @@ public class OidTest {
 			}
 		};
 
-		assertTrue("testOid.equals(annonymousType)", testOid.equals(anonymousTypeOid));
-		assertTrue("annonymousType.equals(testOid)", anonymousTypeOid.equals(testOid));
+		assertEquals("testOid.equals(annonymousType)", testOid, anonymousTypeOid);
+		assertEquals("annonymousType.equals(testOid)", anonymousTypeOid, testOid);
 	}
 
 	/**

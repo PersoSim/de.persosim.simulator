@@ -1,5 +1,6 @@
 package de.persosim.simulator.perso;
 
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -122,8 +123,9 @@ public class SignedFilesWriteBackTest extends PersoSimTestCase {
 						: Files.readString(source, StandardCharsets.UTF_8);
 				String replaced = text.replace(literal.occurrence(),
 						literal.occurrence().replace(literal.value(), stored));
-				assertFalse(profile.id() + ": the literal of " + setter.getKey() + " was not found in "
-						+ source, replaced.equals(text));
+				assertNotEquals(profile.id() + ": the literal of " + setter.getKey() + " was not found in " + source,
+						replaced,
+						text);
 				edited.put(source, replaced);
 				changes.add(profile.id() + " " + setter.getKey() + " -> " + literal.source() + " ("
 						+ stored.length() / 2 + " B)");

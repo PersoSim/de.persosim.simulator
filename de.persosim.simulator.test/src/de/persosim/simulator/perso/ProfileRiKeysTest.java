@@ -1,8 +1,8 @@
 package de.persosim.simulator.perso;
 
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -99,8 +99,9 @@ public class ProfileRiKeysTest extends PersoSimTestCase {
 					.findRiKeyPairObject(masterFile, OrderedKeyList.ID_RI_2_PSEUDONYM).getKeyPair().getPrivate()
 					.getEncoded());
 
-			assertTrue(file.getFileName() + " uses the same key for Sperrmerkmal and Pseudonym",
-					!sperrmerkmal.equals(pseudonym));
+			assertNotEquals(file.getFileName() + " uses the same key for Sperrmerkmal and Pseudonym",
+					sperrmerkmal,
+					pseudonym);
 		}
 	}
 

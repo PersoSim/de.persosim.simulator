@@ -1,5 +1,6 @@
 package de.persosim.simulator.protocols.ri;
 
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -131,8 +132,9 @@ public class RiProtocolTest extends PersoSimTestCase {
 				CommandApduFactory.createCommandApdu(HexString.toByteArray(GENERAL_AUTHENTICATE)));
 		withoutSelection.process(processingData);
 
-		assertEquals("a General Authenticate without a selected key was answered with 9000",
-				Iso7816.SW_9000_NO_ERROR == processingData.getResponseApdu().getStatusWord(), false);
+		assertNotEquals("a General Authenticate without a selected key was answered with 9000",
+				Iso7816.SW_9000_NO_ERROR,
+				processingData.getResponseApdu().getStatusWord());
 	}
 
 	/**

@@ -74,8 +74,9 @@ public class ConfigCLVerifyACompositeTest extends SwtTestSupport {
 
 		List<String> rows = messageRows(panel);
 		assertEquals("expected connection + response server: " + rows, 2, rows.size());
-		assertTrue("the connection has to be reported red: " + rows,
-				rows.get(0).equals("RED Cannot connect to " + LOCALHOST + ":" + commandPort + "."));
+		assertEquals("the connection has to be reported red: " + rows,
+				"RED Cannot connect to " + LOCALHOST + ":" + commandPort + ".",
+				rows.get(0));
 		assertEquals("GREEN Response server socket " + responsePort + " can be opened.", rows.get(1));
 	}
 

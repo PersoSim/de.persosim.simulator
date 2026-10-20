@@ -31,7 +31,7 @@ public class CommandParserTest extends PersoSimTestCase {
 	public void testParseCommandEmptyString() {
 		String[] result = CommandParser.parseCommand("");
 
-		assertEquals(result.length, 0);
+		assertEquals(0, result.length);
 	}
 
 	/**
@@ -51,7 +51,7 @@ public class CommandParserTest extends PersoSimTestCase {
 		String arg = "string";
 		String[] result = CommandParser.parseCommand(" " + arg + "  ");
 
-		assertEquals(result.length, 1);
+		assertEquals(1, result.length);
 		assertEquals(result[0], arg);
 	}
 
@@ -64,7 +64,7 @@ public class CommandParserTest extends PersoSimTestCase {
 		String arg2 = "string 2";
 		String[] result = CommandParser.parseCommand(" " + arg1 + "  " + arg2);
 
-		assertEquals(result.length, 2);
+		assertEquals(2, result.length);
 		assertEquals(result[0], arg1);
 		assertEquals(result[1], arg2);
 	}

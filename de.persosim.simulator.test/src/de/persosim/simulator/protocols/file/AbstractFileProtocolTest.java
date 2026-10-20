@@ -1,5 +1,6 @@
 package de.persosim.simulator.protocols.file;
 
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -132,8 +133,9 @@ public class AbstractFileProtocolTest extends PersoSimTestCase {
 		fileProtocol.process(processingData);
 
 		// check results
-		assertTrue("Statusword is not 9000", processingData.getResponseApdu()
-				.getStatusWord() == Iso7816.SW_9000_NO_ERROR);
+		assertEquals("Statusword is not 9000",
+				Iso7816.SW_9000_NO_ERROR,
+				processingData.getResponseApdu().getStatusWord());
 		secStatus.updateMechanisms(processingData.getUpdatePropagations(SecStatusMechanismUpdatePropagation.class).toArray(new SecStatusMechanismUpdatePropagation[]{}));
 		assertEquals("file not correctly selected", elementaryFileUnderMf, CurrentFileHandler.getCurrentFile(cardStateAccessor));
 	}
@@ -156,7 +158,7 @@ public class AbstractFileProtocolTest extends PersoSimTestCase {
 		fileProtocol.process(processingData);
 
 		// check results
-		assertTrue(processingData.getResponseApdu().getStatusWord() == Iso7816.SW_6A82_FILE_NOT_FOUND);
+		assertEquals(Iso7816.SW_6A82_FILE_NOT_FOUND, processingData.getResponseApdu().getStatusWord());
 	}
 
 	/**
@@ -232,11 +234,10 @@ public class AbstractFileProtocolTest extends PersoSimTestCase {
 		fileProtocol.process(processingData);
 
 		// check results
-		assertTrue(
-				"Incorrect status word",
-				processingData.getResponseApdu().getStatusWord() == Iso7816.SW_6282_END_OF_FILE_REACHED_BEFORE_READING_NE_BYTES);
-		assertTrue("no file content", processingData.getResponseApdu().getData()
-				!= null);
+		assertEquals("Incorrect status word",
+				Iso7816.SW_6282_END_OF_FILE_REACHED_BEFORE_READING_NE_BYTES,
+				processingData.getResponseApdu().getStatusWord());
+		assertNotNull("no file content", processingData.getResponseApdu().getData());
 		assertArrayEquals("file content not as expected", elementaryFileContent, processingData
 				.getResponseApdu().getData().toByteArray());
 	}
@@ -264,8 +265,9 @@ public class AbstractFileProtocolTest extends PersoSimTestCase {
 		fileProtocol.process(processingData);
 
 		// check results
-		assertTrue("Incorrect status word", processingData.getResponseApdu()
-				.getStatusWord() == Iso7816.SW_9000_NO_ERROR);
+		assertEquals("Incorrect status word",
+				Iso7816.SW_9000_NO_ERROR,
+				processingData.getResponseApdu().getStatusWord());
 	}
 
 	/**
@@ -289,8 +291,9 @@ public class AbstractFileProtocolTest extends PersoSimTestCase {
 		fileProtocol.process(processingData);
 
 		// check results
-		assertTrue("Incorrect status word", processingData.getResponseApdu()
-				.getStatusWord() == Iso7816.SW_9000_NO_ERROR);
+		assertEquals("Incorrect status word",
+				Iso7816.SW_9000_NO_ERROR,
+				processingData.getResponseApdu().getStatusWord());
 	}
 
 	/**
@@ -313,8 +316,9 @@ public class AbstractFileProtocolTest extends PersoSimTestCase {
 		fileProtocol.process(processingData);
 
 		// check results
-		assertTrue("Statusword is not 9000", processingData.getResponseApdu()
-				.getStatusWord() == Iso7816.SW_9000_NO_ERROR);
+		assertEquals("Statusword is not 9000",
+				Iso7816.SW_9000_NO_ERROR,
+				processingData.getResponseApdu().getStatusWord());
 		assertArrayEquals("file content not as expected", processingData
 				.getResponseApdu().getData().toByteArray(),
 				Arrays.copyOfRange(elementaryFileContent, 0, 4));
@@ -337,8 +341,9 @@ public class AbstractFileProtocolTest extends PersoSimTestCase {
 		fileProtocol.process(processingData);
 
 		// check results
-		assertTrue("Statusword is not 9000", processingData.getResponseApdu()
-				.getStatusWord() == Iso7816.SW_9000_NO_ERROR);
+		assertEquals("Statusword is not 9000",
+				Iso7816.SW_9000_NO_ERROR,
+				processingData.getResponseApdu().getStatusWord());
 	}
 
 	/**
@@ -367,8 +372,9 @@ public class AbstractFileProtocolTest extends PersoSimTestCase {
 		TlvValue expected = new TlvDataObjectContainer(
 				new PrimitiveTlvDataObject(new TlvTag((byte) 0x53),
 						Arrays.copyOfRange(elementaryFileContent, 0, 2)));
-		assertTrue("Statusword is not 9000", processingData.getResponseApdu()
-				.getStatusWord() == Iso7816.SW_9000_NO_ERROR);
+		assertEquals("Statusword is not 9000",
+				Iso7816.SW_9000_NO_ERROR,
+				processingData.getResponseApdu().getStatusWord());
 		assertArrayEquals("file content not as expected", expected.toByteArray(), processingData
 				.getResponseApdu().getData().toByteArray());
 	}
@@ -395,8 +401,9 @@ public class AbstractFileProtocolTest extends PersoSimTestCase {
 		TlvValue expected = new TlvDataObjectContainer(
 				new PrimitiveTlvDataObject(new TlvTag((byte) 0x53),
 						Arrays.copyOfRange(elementaryFileContent, 0, 2)));
-		assertTrue("Statusword is not 9000", processingData.getResponseApdu()
-				.getStatusWord() == Iso7816.SW_9000_NO_ERROR);
+		assertEquals("Statusword is not 9000",
+				Iso7816.SW_9000_NO_ERROR,
+				processingData.getResponseApdu().getStatusWord());
 		assertArrayEquals("file content not as expected",
 				expected.toByteArray(), processingData
 				.getResponseApdu().getData().toByteArray());
@@ -426,8 +433,9 @@ public class AbstractFileProtocolTest extends PersoSimTestCase {
 		fileProtocol.process(processingData);
 
 		// check results
-		assertTrue("Statusword is not 9000", processingData.getResponseApdu()
-				.getStatusWord() == Iso7816.SW_9000_NO_ERROR);
+		assertEquals("Statusword is not 9000",
+				Iso7816.SW_9000_NO_ERROR,
+				processingData.getResponseApdu().getStatusWord());
 		assertArrayEquals("file content not updated correctly", new byte[]{0, 0, 0, 0, 0, 0}, elementaryFileUnderMf.getContent());
 	}
 
@@ -461,7 +469,7 @@ public class AbstractFileProtocolTest extends PersoSimTestCase {
 		fileProtocol.process(processingData);
 
 		// check results
-		assertTrue(processingData.getResponseApdu().getStatusWord() == Iso7816.SW_9000_NO_ERROR);
+		assertEquals(Iso7816.SW_9000_NO_ERROR, processingData.getResponseApdu().getStatusWord());
 		assertArrayEquals("file content not updated correctly", new byte[]{1, 2, (byte) 0xFF, (byte) 0xFF, 5, 6}, elementaryFileUnderMf.getContent());
 	}
 
@@ -543,8 +551,9 @@ public class AbstractFileProtocolTest extends PersoSimTestCase {
 		fileProtocol.process(processingData);
 
 		// check results
-		assertEquals("Statusword is not 9000", processingData.getResponseApdu().getStatusWord(),
-				Iso7816.SW_9000_NO_ERROR);
+		assertEquals("Statusword is not 9000",
+				Iso7816.SW_9000_NO_ERROR,
+				processingData.getResponseApdu().getStatusWord());
 		assertArrayEquals(new byte [] {0,0,0,0,0,0}, elementaryFileContent);
 	}
 	
@@ -611,8 +620,9 @@ public class AbstractFileProtocolTest extends PersoSimTestCase {
 		// call mut
 		fileProtocol.process(processingData);
 
-		assertEquals("Statusword is not 9000", processingData.getResponseApdu().getStatusWord(),
-				Iso7816.SW_9000_NO_ERROR);
+		assertEquals("Statusword is not 9000",
+				Iso7816.SW_9000_NO_ERROR,
+				processingData.getResponseApdu().getStatusWord());
 
 		assertArrayEquals(new byte [] {1,2,0,0,0,0}, elementaryFileContent);
 	}
@@ -651,8 +661,9 @@ public class AbstractFileProtocolTest extends PersoSimTestCase {
 		// call mut
 		fileProtocol.process(processingData);
 
-		assertEquals("Statusword is not 9000", processingData.getResponseApdu().getStatusWord(),
-				Iso7816.SW_9000_NO_ERROR);
+		assertEquals("Statusword is not 9000",
+				Iso7816.SW_9000_NO_ERROR,
+				processingData.getResponseApdu().getStatusWord());
 
 		assertArrayEquals(new byte [] {1,2,3,0,0,0}, elementaryFileUnderMf.getContent());
 	}
@@ -669,8 +680,9 @@ public class AbstractFileProtocolTest extends PersoSimTestCase {
 		// call mut
 		fileProtocol.process(processingData);
 
-		assertEquals("Statusword is not 9000", processingData.getResponseApdu().getStatusWord(),
-				Iso7816.SW_9000_NO_ERROR);
+		assertEquals("Statusword is not 9000",
+				Iso7816.SW_9000_NO_ERROR,
+				processingData.getResponseApdu().getStatusWord());
 
 		assertArrayEquals(new byte [] {1,2,3,0,5,6}, elementaryFileContent);
 	}

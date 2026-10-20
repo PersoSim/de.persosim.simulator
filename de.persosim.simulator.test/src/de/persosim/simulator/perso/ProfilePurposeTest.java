@@ -1,8 +1,8 @@
 package de.persosim.simulator.perso;
 
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
 
 import java.util.Map;
 
@@ -54,8 +54,8 @@ public class ProfilePurposeTest {
 	@Test
 	public void testAnUnknownProfile() {
 		assertNotNull(ProfilePurpose.of("nPA_01_E-MUSTERMANN.perso"));
-		assertTrue(ProfilePurpose.of("something-else.perso") == null);
-		assertTrue(ProfilePurpose.of((String) null) == null);
-		assertTrue(ProfilePurpose.of((ProfileId) null) == null);
+		assertNull(ProfilePurpose.of("something-else.perso"));
+		assertNull(ProfilePurpose.of((String) null));
+		assertNull(ProfilePurpose.of((ProfileId) null));
 	}
 }

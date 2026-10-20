@@ -1,8 +1,8 @@
 package de.persosim.simulator.crypto;
 
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
 
 import java.math.BigInteger;
 import java.security.KeyFactory;
@@ -520,7 +520,7 @@ public class CryptoUtilTest extends PersoSimTestCase {
 		
 		KeyPair keyPair = CryptoUtil.reconstructKeyPair(13, pubKeyBytes, privKeyBytes);
 		
-		assertTrue(keyPair != null);
+		assertNotNull(keyPair);
 	}
 	
 	/**
