@@ -295,12 +295,13 @@ public class ConfigCLVerifyAComposite extends Composite implements ValidatedConf
 	/** Runs the probes of the given plan. It blocks, so it never runs on the UI thread from the button. */
 	private static Outcome run(Probe probe) {
 		boolean reachable = ConnectionChecks.canConnect(probe.host, probe.commandPort, logTag());
-		// The response server is always needed, so its port is always checked, with the reuse-address flag
-		// ResponseServer sets. Otherwise a port still in TIME_WAIT would look occupied.
+		// Both ports are probed with SO_REUSEADDR (see ConnectionChecks.canBind): after a stop the connection
+		// PersoSim closed stays in TIME_WAIT, and without the flag Linux and macOS refuse the bind for about a
+		// minute although the servers themselves can bind again at once.
 		boolean responseAvailable = ConnectionChecks.canBind(probe.responsePort, true, logTag());
 		// Only checked when the tracing socket is switched on, and null means "not checked".
 		Boolean tracingAvailable = probe.withTracingSocket
-				? Boolean.valueOf(ConnectionChecks.canBind(probe.tracingPort, false, logTag()))
+				? Boolean.valueOf(ConnectionChecks.canBind(probe.tracingPort, true, logTag()))
 				: null;
 		return new Outcome(reachable, responseAvailable, tracingAvailable);
 	}

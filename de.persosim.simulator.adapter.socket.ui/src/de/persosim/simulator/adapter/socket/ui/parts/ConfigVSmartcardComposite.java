@@ -247,9 +247,9 @@ public class ConfigVSmartcardComposite extends Composite implements ValidatedCon
 
 	/**
 	 * Checks whether the reader could open the configured port: it is bound, held briefly and released again
-	 * ({@link ConnectionChecks#canBind(int, boolean, LogTag)}). {@code SocketAdapter} binds without
-	 * {@code SO_REUSEADDR}, so the check does the same. The result is shown below the button (green "Port
-	 * &lt;port&gt; can be opened." or red "Port &lt;port&gt; cannot be opened.") and disappears after
+	 * ({@link ConnectionChecks#canBind(int, boolean, LogTag)} with {@code SO_REUSEADDR}, so a port whose last
+	 * connection is still in {@code TIME_WAIT} is not reported as occupied). The result is shown below the button
+	 * (green "Port &lt;port&gt; can be opened." or red "Port &lt;port&gt; cannot be opened.") and disappears after
 	 * {@value ConnectionChecks#STATUS_TIMEOUT_MS} ms. Pressing again clears it and checks anew.
 	 * <p>
 	 * An occupied port is the only hard precondition that can be established in advance. Whether a vpcd/smartphone
@@ -326,7 +326,7 @@ public class ConfigVSmartcardComposite extends Composite implements ValidatedCon
 
 	/** The probe itself. It blocks, so it never runs on the UI thread from the button. */
 	private static boolean probe(int portToCheck) {
-		return ConnectionChecks.canBind(portToCheck, false, logTag());
+		return ConnectionChecks.canBind(portToCheck, true, logTag());
 	}
 
 	/** @return the log tag of this technology, so a check result is filed under vsmartcard. */
