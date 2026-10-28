@@ -260,21 +260,10 @@ public abstract class AbstractProfile extends DefaultPersoTestPki {
 			mf.addChild(mrz);
 		}
 
-		ChangeablePasswordAuthObject can = new ChangeablePasswordAuthObject(new AuthObjectIdentifier(ID_CAN),
-				DEFAULT_CAN.getBytes(StandardCharsets.UTF_8), "CAN", 6, 6, SecCondition.DENIED, SecCondition.DENIED);
+		ChangeablePasswordAuthObject can = getCanAuthObject();
 		mf.addChild(can);
 
-		// The minimum comes from the PIN the profile actually ships: a profile with an ordinary PIN gets
-		// 6..6 as before, while one shipping a transport PIN gets 5..6, so the shorter PIN is valid as it is
-		// and Change Reference Data can turn it into a full-length one. Deriving it means the two can never
-		// contradict each other.
-		PasswordAuthObjectWithRetryCounter pin = new PasswordAuthObjectWithRetryCounter(new AuthObjectIdentifier(3),
-				getPin().getBytes(StandardCharsets.UTF_8), "PIN", getPin().length(), PIN_LENGTH, 3,
-				new TaSecurityCondition(TerminalType.AT,
-						new RelativeAuthorization(CertificateRole.TERMINAL, new BitField(38).flipBit(5))),
-				new OrSecCondition(new PaceWithPasswordSecurityCondition("PIN"), new PaceWithPasswordSecurityCondition("PUK")),
-				new PaceWithPasswordSecurityCondition("PUK"),
-				new PaceWithPasswordRunningSecurityCondition("PIN"));
+		PasswordAuthObjectWithRetryCounter pin = getPinAuthObject();
 		mf.addChild(pin);
 
 		if (!isPinEnabled()) {
@@ -285,6 +274,25 @@ public abstract class AbstractProfile extends DefaultPersoTestPki {
 				new AuthObjectIdentifier(ID_PUK), DEFAULT_PUK.getBytes(StandardCharsets.UTF_8),
 				"PUK", 10, 10, SecCondition.DENIED, SecCondition.DENIED, getPukResetRetryCounter());
 		mf.addChild(puk);
+	}
+
+	protected PasswordAuthObjectWithRetryCounter getPinAuthObject() {
+		// The minimum comes from the PIN the profile actually ships: a profile with an ordinary PIN gets
+		// 6..6 as before, while one shipping a transport PIN gets 5..6, so the shorter PIN is valid as it is
+		// and Change Reference Data can turn it into a full-length one. Deriving it means the two can never
+		// contradict each other.
+		return new PasswordAuthObjectWithRetryCounter(new AuthObjectIdentifier(3),
+				getPin().getBytes(StandardCharsets.UTF_8), "PIN", getPin().length(), PIN_LENGTH, 3,
+				new TaSecurityCondition(TerminalType.AT,
+						new RelativeAuthorization(CertificateRole.TERMINAL, new BitField(38).flipBit(5))),
+				new OrSecCondition(new PaceWithPasswordSecurityCondition("PIN"), new PaceWithPasswordSecurityCondition("PUK")),
+				new PaceWithPasswordSecurityCondition("PUK"),
+				new PaceWithPasswordRunningSecurityCondition("PIN"));
+	}
+
+	protected ChangeablePasswordAuthObject getCanAuthObject() {
+		return new ChangeablePasswordAuthObject(new AuthObjectIdentifier(ID_CAN),
+				DEFAULT_CAN.getBytes(StandardCharsets.UTF_8), "CAN", 6, 6, SecCondition.DENIED, SecCondition.DENIED);
 	}
 
 	/**
