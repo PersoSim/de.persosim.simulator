@@ -249,7 +249,7 @@ public class PaceBypassProtocol implements Pace, Protocol, Iso7816, ApduSpecific
 				paceSuccessful = false;
 
 				if (passwordObject instanceof PasswordAuthObjectWithRetryCounter) {
-					ResponseData pinResponse = AbstractPaceProtocol.getMutualAuthenticatePinManagementResponsePaceFailed((PasswordAuthObjectWithRetryCounter) passwordObject, getProtocolName());
+					ResponseData pinResponse = AbstractPaceProtocol.getMutualAuthenticatePinManagementResponsePaceFailed((PasswordAuthObjectWithRetryCounter) passwordObject, cardState, getProtocolName());
 					sw = pinResponse.getStatusWord();
 					note = pinResponse.getResponse();
 				}

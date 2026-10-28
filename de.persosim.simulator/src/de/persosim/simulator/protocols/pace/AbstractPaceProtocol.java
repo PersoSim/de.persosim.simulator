@@ -43,7 +43,6 @@ import de.persosim.simulator.crypto.CryptoSupport;
 import de.persosim.simulator.crypto.DomainParameterSet;
 import de.persosim.simulator.crypto.KeyDerivationFunction;
 import de.persosim.simulator.crypto.certificates.PublicKeyReference;
-import de.persosim.simulator.exception.AccessDeniedException;
 import de.persosim.simulator.exception.CertificateNotParseableException;
 import de.persosim.simulator.exception.CryptoException;
 import de.persosim.simulator.exception.ProcessingException;
@@ -56,6 +55,7 @@ import de.persosim.simulator.protocols.Oid;
 import de.persosim.simulator.protocols.ProtocolUpdate;
 import de.persosim.simulator.protocols.ResponseData;
 import de.persosim.simulator.protocols.SecInfoPublicity;
+import de.persosim.simulator.protocols.Tr03110;
 import de.persosim.simulator.protocols.Tr03110Utils;
 import de.persosim.simulator.protocols.ca.ChipAuthenticationMechanism;
 import de.persosim.simulator.protocols.ta.Authorization;
@@ -411,7 +411,7 @@ public abstract class AbstractPaceProtocol extends AbstractProtocolStateMachine 
 			String note;
 
 			if (pacePassword.getLifeCycleState().equals(Iso7816LifeCycleState.OPERATIONAL_ACTIVATED)) {
-				if (retryCounter != retryCounterDefault) {
+				if (isReported(retryCounter, retryCounterDefault)) {
 					if (retryCounter == 1) {
 						sw = Iso7816.SW_63C1_COUNTER_IS_1;
 						if (isPinTemporarilyResumed(cardState, protocolName)) {
@@ -424,11 +424,7 @@ public abstract class AbstractPaceProtocol extends AbstractProtocolStateMachine 
 						return new ResponseData(sw, note);
 					}
 					else {
-						// If(retryCounterPin > 1) - 0 is not possible as this
-						// would have caused the PIN to be deactivated before.
-						// In this case this code would have never been reached
-						// due to the previous check for the PIN being activated
-
+						// 0 (blocked) or a count above 1 that is not the initial one
 						sw = (short) 0x63C0;
 						sw |= ((short) (retryCounter & (short) 0x000F));
 
@@ -443,6 +439,21 @@ public abstract class AbstractPaceProtocol extends AbstractProtocolStateMachine 
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Whether MSE:Set AT has to report the PIN's retry counter, i.e. answer 63CX and not 9000. A terminal reads the
+	 * counter from that answer: the AusweisApp takes 9000 as three tries left and asks for the PIN, 63C1 for the
+	 * CAN first, 63C0 for the PUK. A counter that moved from its initial value is reported, and so is a suspended
+	 * (1) or blocked (0) PIN whatever the initial value. Otherwise a profile saved with an initial value of 0 or 1
+	 * would be answered with 9000 and offered for the PIN.
+	 *
+	 * @param retryCounter        the tries left
+	 * @param retryCounterDefault the initial number of tries
+	 * @return whether the counter is to be reported
+	 */
+	static boolean isReported(int retryCounter, int retryCounterDefault) {
+		return retryCounter != retryCounterDefault || retryCounter <= 1;
 	}
 
 	/**
@@ -758,7 +769,7 @@ public abstract class AbstractPaceProtocol extends AbstractProtocolStateMachine 
 				// PACE failed
 				log("Token received from PCD does NOT match expected one", LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 				if (pacePassword.getPasswordIdentifier() == Pace.ID_PIN) {
-					ResponseData pinResponse = getMutualAuthenticatePinManagementResponseCEFailed((PasswordAuthObjectWithRetryCounter) pacePassword);
+					ResponseData pinResponse = getMutualAuthenticatePinManagementResponseCEFailed((PasswordAuthObjectWithRetryCounter) pacePassword, cardState);
 					sw = pinResponse.getStatusWord();
 					note = pinResponse.getResponse();
 				}
@@ -886,20 +897,32 @@ public abstract class AbstractPaceProtocol extends AbstractProtocolStateMachine 
 	}
 
 
-	protected ResponseData getMutualAuthenticatePinManagementResponseCEFailed(PasswordAuthObjectWithRetryCounter pacePasswordPin)
+	protected ResponseData getMutualAuthenticatePinManagementResponseCEFailed(PasswordAuthObjectWithRetryCounter pacePasswordPin, CardStateAccessor cardState)
 	{
-		return getMutualAuthenticatePinManagementResponsePaceFailed(pacePasswordPin, getProtocolName());
+		return getMutualAuthenticatePinManagementResponsePaceFailed(pacePasswordPin, cardState, getProtocolName());
 	}
 
 
 	/**
-	 * This method returns data required to send a response APDU for Mutual Authenticate if PACE was performed using PIN as password and failed.
+	 * This method returns data required to send a response APDU for Mutual Authenticate if PACE was performed using
+	 * PIN as password and failed.
+	 * <p>
+	 * A suspended PIN (retry counter 1) that was not resumed by a preceding PACE with the CAN rejects the attempt
+	 * with 6985 and leaves the counter alone, as it does for the right PIN. BSI TR-03110-2, 2.2.3: the token "MUST
+	 * reject authentication attempts until the password is resumed", which protects a contactless token against
+	 * being blocked without the CAN. Only a resumed PIN is decreased to 0 by a wrong attempt.
 	 *
+	 * @param cardState the card state, to check whether the PIN was resumed with the CAN
 	 * @return data required to send a response APDU for Mutual Authenticate
 	 */
-	public static ResponseData getMutualAuthenticatePinManagementResponsePaceFailed(PasswordAuthObjectWithRetryCounter pacePasswordPin, String protocolName)
+	public static ResponseData getMutualAuthenticatePinManagementResponsePaceFailed(PasswordAuthObjectWithRetryCounter pacePasswordPin, CardStateAccessor cardState, String protocolName)
 	{
 		int pinRetryCounter = pacePasswordPin.getRetryCounterCurrentValue();
+		if (pinRetryCounter == 1 && !isPinTemporarilyResumed(cardState, protocolName)) {
+			String note = protocolName + " with PIN has failed - PIN is suspended and was not resumed with the CAN, retry counter stays at 1";
+			log(note, LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
+			return new ResponseData(Iso7816.SW_6985_CONDITIONS_OF_USE_NOT_SATISFIED, note);
+		}
 		log(protocolName + " with PIN has failed - PIN retry counter will be decremented, current value is: " + pinRetryCounter, LogLevel.DEBUG,
 				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 		short sw;
@@ -968,16 +991,11 @@ public abstract class AbstractPaceProtocol extends AbstractProtocolStateMachine 
 			int pinRetryCounter = pacePasswordPin.getRetryCounterCurrentValue();
 			int pinRetryCounterDefault = pacePasswordPin.getRetryCounterDefaultValue();
 
-			if (pinRetryCounter != pinRetryCounterDefault) {
+			if (isReported(pinRetryCounter, pinRetryCounterDefault)) {
 				if (pinRetryCounter == 1) {
 					if (isPinTemporarilyResumed(cardState, protocolName)) {
 						// everything ok, password is PIN, PIN activated, retry counter is not default value, retry counter == 1, PIN is suspended, PIN is temporarily resumed
-						try {
-							pacePasswordPin.resetRetryCounterToDefault();
-						}
-						catch (AccessDeniedException e) {
-							throw new IllegalStateException(e);
-						}
+						pacePasswordPin.resetRetryCounterAfterCorrectPassword(Tr03110.PIN_RETRY_COUNTER);
 						sw = Iso7816.SW_9000_NO_ERROR;
 						note = "MutualAuthenticate processed successfully with password PIN after CAN - PIN retry counter has been reset from: " + pinRetryCounter + " to: "
 								+ pacePasswordPin.getRetryCounterCurrentValue();
@@ -995,12 +1013,7 @@ public abstract class AbstractPaceProtocol extends AbstractProtocolStateMachine 
 				}
 				else {
 					// everything ok, password is PIN, PIN activated, retry counter is not default value, retry counter > 1
-					try {
-						pacePasswordPin.resetRetryCounterToDefault();
-					}
-					catch (AccessDeniedException e) {
-						throw new IllegalStateException(e);
-					}
+					pacePasswordPin.resetRetryCounterAfterCorrectPassword(Tr03110.PIN_RETRY_COUNTER);
 
 					sw = Iso7816.SW_9000_NO_ERROR;
 					note = "MutualAuthenticate processed successfully with password PIN - PIN retry counter has been reset from: " + pinRetryCounter + " to: "

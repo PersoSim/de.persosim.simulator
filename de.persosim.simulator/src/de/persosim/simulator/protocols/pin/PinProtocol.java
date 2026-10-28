@@ -379,7 +379,7 @@ public class PinProtocol implements Protocol, Iso7816, Tr03110, TlvConstants, Ap
 		log("old " + passwordName + " retry counter is: " + pinObject.getRetryCounterCurrentValue(), LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 
 		try {
-			pinObject.resetRetryCounterToDefault();
+			pinObject.resetRetryCounterToAtLeast(Tr03110.PIN_RETRY_COUNTER);
 		}
 		catch (IllegalArgumentException e) {
 			ResponseApdu resp = new ResponseApdu(SW_6984_REFERENCE_DATA_NOT_USABLE);

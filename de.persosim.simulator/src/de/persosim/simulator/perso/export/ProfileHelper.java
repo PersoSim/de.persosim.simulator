@@ -1004,6 +1004,23 @@ public abstract class ProfileHelper
 	}
 
 	/**
+	 * Sets how many tries the PIN has left on the MasterFile, keeping its initial value (see
+	 * {@link PasswordAuthObjectWithRetryCounter#setRetryCounterCurrentValue(int)}).
+	 *
+	 * @return {@code true} if written; {@code false} if no PIN retry-counter object exists
+	 */
+	public static boolean setPinRetryCounterInMasterFile(MasterFile masterFile, int triesLeft) {
+		AuthObjectIdentifier oid = new AuthObjectIdentifier(Tr03110.ID_PIN);
+		for (CardObject cardObject : masterFile.findChildren(oid)) {
+			if (cardObject instanceof PasswordAuthObjectWithRetryCounter pinObject) {
+				pinObject.setRetryCounterCurrentValue(triesLeft);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Sets the default (initial) PIN retry counter value on the MasterFile.
 	 *
 	 * @return {@code true} if written; {@code false} if no PIN retry-counter object exists

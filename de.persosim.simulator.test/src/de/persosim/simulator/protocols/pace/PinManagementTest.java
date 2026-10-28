@@ -311,7 +311,7 @@ public class PinManagementTest extends PersoSimTestCase {
 		short sw = (short) 0x63C0;
 
 		for(int i = 2; i > 0; i--) {
-			ResponseData responseDataReceived = AbstractPaceProtocol.getMutualAuthenticatePinManagementResponsePaceFailed(pwdaoWithPinRc3Activated, getProtocolName());
+			ResponseData responseDataReceived = AbstractPaceProtocol.getMutualAuthenticatePinManagementResponsePaceFailed(pwdaoWithPinRc3Activated, testCardState, getProtocolName());
 			
 			short expectedSw = (short) (sw | ((short) (i & (short) 0x000F)));
 			short receivedSw = responseDataReceived.getStatusWord();

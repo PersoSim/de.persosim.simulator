@@ -78,6 +78,40 @@ public class PasswordAuthObjectWithRetryCounter extends ChangeablePasswordAuthOb
 	}
 
 	/**
+	 * Resets the counter like {@link #resetRetryCounterToDefault()}, to at least {@code fullCount}: an initial
+	 * value below it is raised permanently. A profile saved by an older Credentials view, which wrote the tries
+	 * left as the initial value, carries 0, 1 or 2 there. Restoring that would leave a blocked PIN blocked after
+	 * the PUK, and a terminal would ask for the PUK again and again.
+	 *
+	 * @param fullCount the least number of tries the counter is reset to
+	 * @throws AccessDeniedException as {@link #resetRetryCounterToDefault()}
+	 */
+	public void resetRetryCounterToAtLeast(int fullCount) throws AccessDeniedException {
+		resetRetryCounterToDefault();
+		if (retryCounterCurrentValue < fullCount) {
+			setRetryCounterCurrentValue(fullCount);
+		}
+	}
+
+	/**
+	 * Resets the counter because the password itself was just entered correctly in PACE: to the initial value, at
+	 * least {@code fullCount} (see {@link #resetRetryCounterToAtLeast(int)}). Unlike
+	 * {@link #resetRetryCounterToDefault()} it checks no access condition: those guard the command RESET RETRY
+	 * COUNTER, while this is the card's own reaction to the correct password (BSI TR-03110-2, 2.2.3: "If the
+	 * password is entered correctly: The retry counter RC is reset to the initial value"). PACE through the reader
+	 * ({@code PaceBypassProtocol}) checks the password and resets within one command, before the mechanisms those
+	 * conditions ask for are in effect.
+	 *
+	 * @param fullCount the least number of tries the counter is reset to
+	 */
+	public void resetRetryCounterAfterCorrectPassword(int fullCount) {
+		retryCounterCurrentValue = retryCounterDefaultValue;
+		if (retryCounterCurrentValue < fullCount) {
+			setRetryCounterCurrentValue(fullCount);
+		}
+	}
+
+	/**
 	 * Sets the default (initial) retry counter value and resets the current value to it. Intended for
 	 * profile authoring.
 	 *
@@ -89,6 +123,23 @@ public class PasswordAuthObjectWithRetryCounter extends ChangeablePasswordAuthOb
 		}
 		retryCounterDefaultValue = newDefaultValue;
 		retryCounterCurrentValue = newDefaultValue;
+	}
+
+	/**
+	 * Sets how many tries are left, keeping the initial value the PUK restores: a profile that starts with a
+	 * blocked PIN (0) is unblocked to its full count, not to 0 again. Only a value above the initial one raises the
+	 * initial value as well. Intended for profile authoring, like {@link #setRetryCounterDefaultValue(int)}.
+	 *
+	 * @param newCurrentValue the tries left, &gt;= 0
+	 */
+	public void setRetryCounterCurrentValue(int newCurrentValue) {
+		if (newCurrentValue < 0) {
+			throw new IllegalArgumentException("value of retry counter must be >= 0");
+		}
+		if (newCurrentValue > retryCounterDefaultValue) {
+			retryCounterDefaultValue = newCurrentValue;
+		}
+		retryCounterCurrentValue = newCurrentValue;
 	}
 
 	public int getRetryCounterCurrentValue() {

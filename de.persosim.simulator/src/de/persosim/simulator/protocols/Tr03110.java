@@ -36,6 +36,12 @@ public interface Tr03110 {
 	public static final byte ID_MRZ = 1;
 	public static final byte ID_CAN = 2;
 	public static final byte ID_PIN = 3;
+
+	/**
+	 * The full number of tries of the eID PIN: three, the third one possible only after the CAN (BSI TR-03110-2,
+	 * 2.2.3, and TR-03127, 3.5.3.2). Unblocking with the PUK restores it.
+	 */
+	public static final int PIN_RETRY_COUNTER = 3;
 	public static final byte ID_PUK = 4;
 	
 	/*--------------------------------------------------------------------------------*/

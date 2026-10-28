@@ -297,6 +297,33 @@ public final class PersonalizationHelper {
 	}
 
 	/**
+	 * Sets the counter the Credentials view shows: the tries the PIN has left (its initial value stays, so
+	 * unblocking with the PUK restores the full count), or the reset retry counter of CAN or PUK. The
+	 * counterpart of {@link #getRetryCounterFromMasterFile(Personalization, byte)}.
+	 *
+	 * @param perso      The {@link Personalization} to modify.
+	 * @param passwordID Identifier (e.g. Tr03110.ID_PIN)
+	 * @param value      the new counter value
+	 * @return {@code true} if written; {@code false} if no matching counter object exists
+	 */
+	public static boolean setRetryCounterInMasterFile(Personalization perso, byte passwordID, int value) {
+		if (perso == null) {
+			BasicLogger.log(NO_PERSONALIZATION_GIVEN, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+			return false;
+		}
+		MasterFile mf = PersonalizationHelper.getUniqueCompatibleLayer(perso.getLayerList(), CommandProcessor.class)
+				.getMasterFile();
+		switch (passwordID) {
+		case Tr03110.ID_PIN:
+			return ProfileHelper.setPinRetryCounterInMasterFile(mf, value);
+		case Tr03110.ID_CAN, Tr03110.ID_PUK:
+			return ProfileHelper.setResetRetryCounterInMasterFile(mf, passwordID, value);
+		default:
+			return false;
+		}
+	}
+
+	/**
 	 * Set the default (initial) retry/reset counter of PIN, CAN or PUK on the MasterFile.
 	 *
 	 * @param perso      The {@link Personalization} to modify.
