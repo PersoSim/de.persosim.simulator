@@ -11,6 +11,7 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.TimeZone;
 
 import org.globaltester.logging.BasicLogger;
 import org.globaltester.logging.tags.LogLevel;
@@ -563,6 +564,7 @@ public abstract class Utils {
 	 */
 	public static byte[] encodeDate(Date date) {
 		Calendar calendar = Calendar.getInstance();
+		calendar.setTimeZone(TimeZone.getTimeZone("GMT"));
 		calendar.setTime(date);
 
 		int year = calendar.get(Calendar.YEAR);

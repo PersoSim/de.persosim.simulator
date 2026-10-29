@@ -5,6 +5,7 @@ import java.math.BigInteger;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Random;
+import java.util.TimeZone;
 
 import org.junit.Test;
 
@@ -229,6 +230,7 @@ public class UtilsTest {
 	@Test
 	public void testEncodeDate_MmDdSingleDigit() {
 		Calendar calendar = Calendar.getInstance();
+		calendar.setTimeZone(TimeZone.getTimeZone("GMT"));
 		calendar.set(Calendar.YEAR, 1984);
 		calendar.set(Calendar.MONTH, Calendar.FEBRUARY);
 		calendar.set(Calendar.DATE, 1);
@@ -251,6 +253,7 @@ public class UtilsTest {
 	@Test
 	public void testEncodeDate() {
 		Calendar calendar = Calendar.getInstance();
+		calendar.setTimeZone(TimeZone.getTimeZone("GMT"));
 		calendar.set(Calendar.YEAR, 1984);
 		calendar.set(Calendar.MONTH, Calendar.DECEMBER);
 		calendar.set(Calendar.DATE, 31);
@@ -273,6 +276,7 @@ public class UtilsTest {
 	@Test
 	public void testEncodeDate_LeapDay() {
 		Calendar calendar = Calendar.getInstance();
+		calendar.setTimeZone(TimeZone.getTimeZone("GMT"));
 		calendar.set(Calendar.YEAR, 1984);
 		calendar.set(Calendar.MONTH, Calendar.FEBRUARY);
 		calendar.set(Calendar.DATE, 29);

@@ -123,6 +123,7 @@ public class Tr03110UtilsTest extends PersoSimTestCase {
 	@Test
 	public void testEncodeDate_singleCharacters() {
 		Calendar calendar = Calendar.getInstance();
+		calendar.setTimeZone(TimeZone.getTimeZone("GMT"));
 		calendar.set(Calendar.MILLISECOND, 0);
 		calendar.set(2070, Calendar.JANUARY, 1, 0, 0, 0);
 
@@ -137,6 +138,7 @@ public class Tr03110UtilsTest extends PersoSimTestCase {
 	@Test
 	public void testEncodeDate_doubleCharacters() {
 		Calendar calendar = Calendar.getInstance();
+		calendar.setTimeZone(TimeZone.getTimeZone("GMT"));
 		calendar.set(Calendar.MILLISECOND, 0);
 		calendar.set(2078, Calendar.DECEMBER, 23, 0, 0, 0);
 

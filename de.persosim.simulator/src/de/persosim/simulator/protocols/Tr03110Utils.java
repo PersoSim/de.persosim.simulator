@@ -219,6 +219,7 @@ public class Tr03110Utils implements TlvConstants {
 	// IMPL check possible code duplication/overlap with Utils.encodeDate method
 	public static byte[] encodeDate(Date date) {
 		Calendar calendar = Calendar.getInstance();
+		calendar.setTimeZone(TimeZone.getTimeZone("GMT"));
 		calendar.setTime(date);
 		DecimalFormat formatter = new DecimalFormat("00");
 		String tempDate = ""
