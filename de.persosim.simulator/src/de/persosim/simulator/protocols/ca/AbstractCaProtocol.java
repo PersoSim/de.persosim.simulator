@@ -775,13 +775,18 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 
 		// add PrivilegedTerminalInfo if privileged keys are available
 		if (privilegedSecInfos.size() + privilegedPublicKeyInfos.size() > 0) {
+			// assumption: authenticated (EF.CardSecurity) is actually only available to authenticated terminals
+			// assumption: privileged keys are only used for CAv2
+
 			ConstructedTlvDataObject privilegedTerminalInfo = new ConstructedTlvDataObject(TAG_SEQUENCE);
 			privilegedTerminalInfo.addTlvDataObject(new PrimitiveTlvDataObject(TAG_OID, Tr03110.id_PT.toByteArray()));
 			ConstructedTlvDataObject privilegedTerminaInfoSet = new ConstructedTlvDataObject(TAG_SET);
 			privilegedTerminalInfo.addTlvDataObject(privilegedTerminaInfoSet);
 
-			// add all privileged infos
-			privilegedTerminaInfoSet.addAll(privilegedSecInfos);
+			// add all privileged infos to relevant publicity levels (TR-03110 v2.21 Part 3 A.1.2.1,2,3)
+			if (publicity == SecInfoPublicity.PUBLIC || publicity == SecInfoPublicity.PRIVILEGED) {
+				privilegedTerminaInfoSet.addAll(privilegedSecInfos);
+			}
 
 			// add privileged public keys if publicity allows
 			if ((publicity == SecInfoPublicity.PRIVILEGED)) {

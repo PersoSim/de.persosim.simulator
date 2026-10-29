@@ -89,4 +89,20 @@ public class Tr03111Utils {
 		return input;
 	}
 	
+	public static byte [] convertX962toPlainSignature(byte [] x962sig, int n) {
+		return CryptoUtil.compressAsn1SignatureStructure(x962sig, n);
+	} 
+	
+	public static byte [] convertPlainToX962Signature(byte [] plainSig) {
+		return CryptoUtil.restoreAsn1SignatureStructure(plainSig).toByteArray();
+	} 
+	
+	public static byte [] convertPlainToX962SignatureFromAsn1BitstringValue(byte [] plainSig) {
+		return convertPlainToX962Signature(Arrays.copyOfRange(plainSig, 1, plainSig.length));
+	} 
+	
+	public static byte [] convertX962toPlainSignatureAsAsn1BitstringValue(byte [] x962sig, int n) {
+		return Utils.concatByteArrays(new byte [1], convertX962toPlainSignature(x962sig, n));
+	} 
+	
 }

@@ -1046,6 +1046,9 @@ public abstract class Mrz {
 	}
 	
 	public static String extractDocNo(String mrz, DocumentFormat docFormat){
+		if (docFormat.getLengthMRZ()==90 && mrz.substring(td1.getOffsetDocNoCd(), td1.getOffsetDocNoCdEnd()).equals("<")) {
+			return mrz.substring(docFormat.getOffsetDocNo(), docFormat.getOffsetDocNoEnd()).replaceAll("<", "");
+		}
 		return mrz.substring(docFormat.getOffsetDocNo(), docFormat.getOffsetDocNoEnd());
 	}
 	

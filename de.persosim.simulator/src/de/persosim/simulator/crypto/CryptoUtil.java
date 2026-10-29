@@ -440,6 +440,10 @@ public class CryptoUtil {
 		return new ConstructedTlvDataObject(new TlvTag(Asn1.SEQUENCE), integers);
 	}
 	
+	public static int getSignatureComponentLengthFromOrder(BigInteger order) {
+		return Utils.toUnsignedByteArray(order).length;
+	}
+	
 	/**
 	 * This method compresses an ECDSA signature.
 	 * 
