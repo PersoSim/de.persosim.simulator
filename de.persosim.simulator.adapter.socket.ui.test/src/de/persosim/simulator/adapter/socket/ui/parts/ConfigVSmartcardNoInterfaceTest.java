@@ -35,8 +35,14 @@ public class ConfigVSmartcardNoInterfaceTest extends SwtTestSupport {
 	private static final String WARNING = "YELLOW " + ConfigVSmartcardComposite.NO_REACHABLE_INTERFACE;
 	/** Longer than the message timeout, so the warning would have been removed by then. */
 	private static final long BEYOND_TIMEOUT_MS = 6000;
-	/** Long enough for the first paint and the asyncExec after it. */
+	/** How long the panel is given to show a warning it must not show yet. */
 	private static final long SETTLE_MS = 500;
+	/**
+	 * How long a shown warning may take to appear. It comes with the panel's first paint, and how soon a freshly
+	 * opened shell is painted depends on the window system and the load of the machine. A fixed wait of
+	 * {@value #SETTLE_MS} ms is not always enough.
+	 */
+	private static final long APPEAR_MS = 5000;
 	/** Pixels a widget's reported position may differ from what is painted (SWT counts the border trim). */
 	private static final int TRIM_TOLERANCE = 8;
 
@@ -63,6 +69,15 @@ public class ConfigVSmartcardNoInterfaceTest extends SwtTestSupport {
 			shell.dispose();
 		}
 		pump();
+	}
+
+	/** Runs the event loop until the warning is shown, for at most {@value #APPEAR_MS} ms. Returns the rows then. */
+	private static List<String> awaitWarning(ConfigVSmartcardComposite panel) {
+		long end = System.currentTimeMillis() + APPEAR_MS;
+		while (!messageRows(panel).contains(WARNING) && System.currentTimeMillis() < end) {
+			pump(50);
+		}
+		return messageRows(panel);
 	}
 
 	private ConfigVSmartcardComposite panel(ConfigVSmartcardComposite.InterfaceSource source) {
@@ -102,8 +117,7 @@ public class ConfigVSmartcardNoInterfaceTest extends SwtTestSupport {
 		assertEquals("the warning appeared while the panel was not shown", List.of(), messageRows(panel));
 
 		shell.open();
-		pump(SETTLE_MS);
-		assertEquals(List.of(WARNING), messageRows(panel));
+		assertEquals(List.of(WARNING), awaitWarning(panel));
 	}
 
 	/** Like the port messages: in the value column, in its own row right below the interface list. */
@@ -111,7 +125,7 @@ public class ConfigVSmartcardNoInterfaceTest extends SwtTestSupport {
 	public void testTheWarningSitsBelowTheInterfaceList() {
 		ConfigVSmartcardComposite panel = panel(Collections::emptyList);
 		shell.open();
-		pump(SETTLE_MS);
+		assertEquals(List.of(WARNING), awaitWarning(panel));
 
 		Combo list = interfaceList(panel);
 		Control row = warningLabel(panel).getParent();
@@ -128,8 +142,7 @@ public class ConfigVSmartcardNoInterfaceTest extends SwtTestSupport {
 	public void testTheWarningDisappearsAfterFiveSeconds() {
 		ConfigVSmartcardComposite panel = panel(Collections::emptyList);
 		shell.open();
-		pump(SETTLE_MS);
-		assertEquals(List.of(WARNING), messageRows(panel));
+		assertEquals(List.of(WARNING), awaitWarning(panel));
 
 		pump(BEYOND_TIMEOUT_MS);
 		assertEquals("the warning is still shown", List.of(), messageRows(panel));
@@ -140,14 +153,13 @@ public class ConfigVSmartcardNoInterfaceTest extends SwtTestSupport {
 	public void testEveryCheckShowsTheWarningAgain() {
 		ConfigVSmartcardComposite panel = panel(Collections::emptyList);
 		shell.open();
-		pump(SETTLE_MS);
+		assertEquals(List.of(WARNING), awaitWarning(panel));
 		pump(BEYOND_TIMEOUT_MS);
 		assertFalse(messageRows(panel).contains(WARNING));
 
 		button(panel, "Check").notifyListeners(SWT.Selection, new Event());
-		pump(SETTLE_MS);
 		assertTrue("the Check button did not repeat the warning: " + messageRows(panel),
-				messageRows(panel).contains(WARNING));
+				awaitWarning(panel).contains(WARNING));
 
 		pump(BEYOND_TIMEOUT_MS);
 		assertTrue("the check at Start Simulation failed on a free port", panel.checkTechnology(false));
@@ -162,7 +174,6 @@ public class ConfigVSmartcardNoInterfaceTest extends SwtTestSupport {
 			throw new SocketException("no interfaces for this test");
 		});
 		shell.open();
-		pump(SETTLE_MS);
-		assertEquals(List.of(WARNING), messageRows(panel));
+		assertEquals(List.of(WARNING), awaitWarning(panel));
 	}
 }
