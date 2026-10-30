@@ -664,6 +664,18 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 		return true;
 	}
 
+	/**
+	 * Decides whether the {@link SecInfoPublicity#AUTHENTICATED} SecInfos (EF.CardSecurity) carry a
+	 * PrivilegedTerminalInfo for privileged keys. TR-03110 v2.21 Part 3 A.1.2.2 only requires it there if
+	 * EF.CardAccess contains none. Since the {@link SecInfoPublicity#PUBLIC} SecInfos always contain one, it is
+	 * optional here.
+	 *
+	 * @return true if EF.CardSecurity repeats the PrivilegedTerminalInfo of EF.CardAccess, false if it omits it
+	 */
+	protected boolean isPrivilegedTerminalInfoInAuthenticatedSecInfos() {
+		return true;
+	}
+
 	@Override
 	public Collection<TlvDataObject> getSecInfos(SecInfoPublicity publicity, MasterFile mf)
 	{
@@ -774,7 +786,9 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 		}
 
 		// add PrivilegedTerminalInfo if privileged keys are available
-		if (privilegedSecInfos.size() + privilegedPublicKeyInfos.size() > 0) {
+		boolean privilegedTerminalInfoAllowed = publicity != SecInfoPublicity.AUTHENTICATED
+				|| isPrivilegedTerminalInfoInAuthenticatedSecInfos();
+		if (privilegedTerminalInfoAllowed && privilegedSecInfos.size() + privilegedPublicKeyInfos.size() > 0) {
 			// assumption: authenticated (EF.CardSecurity) is actually only available to authenticated terminals
 			// assumption: privileged keys are only used for CAv2
 
@@ -783,10 +797,8 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 			ConstructedTlvDataObject privilegedTerminaInfoSet = new ConstructedTlvDataObject(TAG_SET);
 			privilegedTerminalInfo.addTlvDataObject(privilegedTerminaInfoSet);
 
-			// add all privileged infos to relevant publicity levels (TR-03110 v2.21 Part 3 A.1.2.1,2,3)
-			if (publicity == SecInfoPublicity.PUBLIC || publicity == SecInfoPublicity.PRIVILEGED) {
-				privilegedTerminaInfoSet.addAll(privilegedSecInfos);
-			}
+			// add all privileged infos (TR-03110 v2.21 Part 3 A.1.1.9, A.1.2.1,2,3)
+			privilegedTerminaInfoSet.addAll(privilegedSecInfos);
 
 			// add privileged public keys if publicity allows
 			if ((publicity == SecInfoPublicity.PRIVILEGED)) {
