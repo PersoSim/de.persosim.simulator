@@ -37,8 +37,10 @@ import de.persosim.simulator.cardobjects.MasterFile;
 import de.persosim.simulator.cardobjects.OidIdentifier;
 import de.persosim.simulator.cardobjects.PasswordAuthObject;
 import de.persosim.simulator.cardobjects.PasswordAuthObjectWithRetryCounter;
+import de.persosim.simulator.cardobjects.SecInfoObject;
 import de.persosim.simulator.cardobjects.TrustPointCardObject;
 import de.persosim.simulator.cardobjects.TrustPointIdentifier;
+import de.persosim.simulator.cardobjects.TypeIdentifier;
 import de.persosim.simulator.crypto.CryptoSupport;
 import de.persosim.simulator.crypto.DomainParameterSet;
 import de.persosim.simulator.crypto.KeyDerivationFunction;
@@ -917,8 +919,42 @@ public abstract class AbstractPaceProtocol extends AbstractProtocolStateMachine 
 	 */
 	public static ResponseData getMutualAuthenticatePinManagementResponsePaceFailed(PasswordAuthObjectWithRetryCounter pacePasswordPin, CardStateAccessor cardState, String protocolName)
 	{
+		return getMutualAuthenticatePinManagementResponsePaceFailed(pacePasswordPin, cardState, protocolName, isPinSuspensionSupported(cardState));
+	}
+
+
+	/**
+	 * Returns whether this token suspends a PIN with retry counter 1. BSI TR-03110-2, 2.2.3 requires this of
+	 * contactless eIDAS tokens.
+	 *
+	 * @param cardState the card state, to look for a mobileEIDTypeInfo in the master file
+	 * @return true iff the PIN is suspended at retry counter 1
+	 */
+	public static boolean isPinSuspensionSupported(CardStateAccessor cardState)
+	{
+		MasterFile mf = cardState.getMasterFile();
+		if (mf == null) {
+			return true;
+		}
+		return mf.findChildren(new TypeIdentifier(SecInfoObject.class), new OidIdentifier(Tr03110.id_mobileEIDType)).isEmpty();
+	}
+
+
+	/**
+	 * This method returns data required to send a response APDU if a PIN verification failed.
+	 * <p>
+	 * With pinSuspension a suspended PIN that was not resumed with the CAN is handled as described in
+	 * {@link #getMutualAuthenticatePinManagementResponsePaceFailed(PasswordAuthObjectWithRetryCounter, CardStateAccessor, String)}.
+	 * Without it, every wrong attempt decreases the retry counter down to 0.
+	 *
+	 * @param cardState     the card state, to check whether the PIN was resumed with the CAN
+	 * @param pinSuspension whether a PIN with retry counter 1 is suspended (BSI TR-03110-2, 2.2.3)
+	 * @return data required to send a response APDU
+	 */
+	public static ResponseData getMutualAuthenticatePinManagementResponsePaceFailed(PasswordAuthObjectWithRetryCounter pacePasswordPin, CardStateAccessor cardState, String protocolName, boolean pinSuspension)
+	{
 		int pinRetryCounter = pacePasswordPin.getRetryCounterCurrentValue();
-		if (pinRetryCounter == 1 && !isPinTemporarilyResumed(cardState, protocolName)) {
+		if (pinSuspension && pinRetryCounter == 1 && !isPinTemporarilyResumed(cardState, protocolName)) {
 			String note = protocolName + " with PIN has failed - PIN is suspended and was not resumed with the CAN, retry counter stays at 1";
 			log(note, LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 			return new ResponseData(Iso7816.SW_6985_CONDITIONS_OF_USE_NOT_SATISFIED, note);
@@ -983,6 +1019,19 @@ public abstract class AbstractPaceProtocol extends AbstractProtocolStateMachine 
 	 */
 	public static ResponseData getMutualAuthenticatePinManagementResponsePaceSuccessful(PasswordAuthObject password, CardStateAccessor cardState, String protocolName)
 	{
+		return getMutualAuthenticatePinManagementResponsePaceSuccessful(password, cardState, protocolName, isPinSuspensionSupported(cardState));
+	}
+
+	/**
+	 * This method returns data required to send a response APDU if a PIN verification succeeded. Without
+	 * pinSuspension the right PIN at retry counter 1 resets the counter like at any other count, see
+	 * {@link #getMutualAuthenticatePinManagementResponsePaceFailed(PasswordAuthObjectWithRetryCounter, CardStateAccessor, String, boolean)}.
+	 *
+	 * @param pinSuspension whether a PIN with retry counter 1 is suspended (BSI TR-03110-2, 2.2.3)
+	 * @return data required to send a response APDU
+	 */
+	public static ResponseData getMutualAuthenticatePinManagementResponsePaceSuccessful(PasswordAuthObject password, CardStateAccessor cardState, String protocolName, boolean pinSuspension)
+	{
 		short sw;
 		String note;
 
@@ -992,7 +1041,7 @@ public abstract class AbstractPaceProtocol extends AbstractProtocolStateMachine 
 			int pinRetryCounterDefault = pacePasswordPin.getRetryCounterDefaultValue();
 
 			if (isReported(pinRetryCounter, pinRetryCounterDefault)) {
-				if (pinRetryCounter == 1) {
+				if (pinSuspension && pinRetryCounter == 1) {
 					if (isPinTemporarilyResumed(cardState, protocolName)) {
 						// everything ok, password is PIN, PIN activated, retry counter is not default value, retry counter == 1, PIN is suspended, PIN is temporarily resumed
 						pacePasswordPin.resetRetryCounterAfterCorrectPassword(Tr03110.PIN_RETRY_COUNTER);
