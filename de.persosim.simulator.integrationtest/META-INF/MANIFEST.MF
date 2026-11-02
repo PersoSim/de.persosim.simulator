@@ -11,7 +11,8 @@ Require-Bundle: org.junit,
  de.persosim.simulator,
  de.persosim.simulator.test,
  org.eclipse.core.resources,
- org.eclipse.core.runtime
+ org.eclipse.core.runtime,
+ org.globaltester.logging
 Import-Package: org.eclipse.ui.keys,
  org.osgi.framework
 Bundle-Vendor: secunet Security Networks AG
