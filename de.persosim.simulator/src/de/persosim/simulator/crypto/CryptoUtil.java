@@ -23,6 +23,10 @@ import java.security.spec.InvalidKeySpecException;
 import java.security.spec.KeySpec;
 import java.util.Arrays;
 
+import javax.crypto.interfaces.DHPublicKey;
+import javax.crypto.spec.DHParameterSpec;
+import javax.crypto.spec.DHPublicKeySpec;
+
 import org.globaltester.cryptoprovider.Crypto;
 
 import de.persosim.simulator.tlv.Asn1;
@@ -485,7 +489,43 @@ public class CryptoUtil {
 	}
 
 	/**
-	 * Restore the domain parameters form their ASN.1 representation.
+	 * This method parses the DH domain parameters (prime and generator) from a
+	 * TLV-encoded public key as used for Restricted Identification.
+	 *
+	 * @param publicKeyData
+	 *            the TLV-encoded public key data (tags 0x81 prime, 0x83 generator)
+	 * @return the parsed {@link DHParameterSpec}
+	 */
+	public static DHParameterSpec parseParameterSpecDh(ConstructedTlvDataObject publicKeyData) {
+		TlvDataObject primeData = publicKeyData.getTlvDataObject(TlvConstants.TAG_81);
+		TlvDataObject generatorData = publicKeyData.getTlvDataObject(TlvConstants.TAG_83);
+
+		BigInteger prime = new BigInteger(1, primeData.getValueField());
+		BigInteger generator = new BigInteger(1, generatorData.getValueField());
+		return new DHParameterSpec(prime, generator);
+	}
+
+	/**
+	 * This method parses a DH public key given as TLV-encoded data.
+	 *
+	 * @param publicKeyData
+	 *            the TLV-encoded public key data (tag 0x84 public value)
+	 * @param paramSpec
+	 *            the DH domain parameters, e.g. from {@link #parseParameterSpecDh(ConstructedTlvDataObject)}
+	 * @return the {@link DHPublicKey} instance
+	 * @throws GeneralSecurityException
+	 */
+	public static DHPublicKey parsePublicKeyDh(ConstructedTlvDataObject publicKeyData, DHParameterSpec paramSpec) throws GeneralSecurityException {
+		TlvDataObject publicValueData = publicKeyData.getTlvDataObject(TlvConstants.TAG_84);
+		BigInteger publicValue = new BigInteger(1, publicValueData.getValueField());
+
+		DHPublicKeySpec keySpec = new DHPublicKeySpec(publicValue, paramSpec.getP(), paramSpec.getG());
+		return (DHPublicKey) KeyFactory.getInstance("DH", Crypto.getCryptoProvider())
+				.generatePublic(keySpec);
+	}
+
+	/**
+	 * Restore the domain parameters from their ASN.1 representation.
 	 * @param publicKeyData the ASN.1 encoded key
 	 * @return the {@link ECParameterSpec} object
 	 * @throws GeneralSecurityException

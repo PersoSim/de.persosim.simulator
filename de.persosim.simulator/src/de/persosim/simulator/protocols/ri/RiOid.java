@@ -153,6 +153,8 @@ public class RiOid extends GenericOid implements Ri, TlvConstants {
 			throws GeneralSecurityException {
 		if (getIdString().contains("ECDH")) {
 			return CryptoUtil.parsePublicKeyEc(publicKeyData, CryptoUtil.parseParameterSpecEc(publicKeyData));
+		} else if (getIdString().contains("DH")) {
+			return CryptoUtil.parsePublicKeyDh(publicKeyData, CryptoUtil.parseParameterSpecDh(publicKeyData));
 		}
 		return null;
 	}

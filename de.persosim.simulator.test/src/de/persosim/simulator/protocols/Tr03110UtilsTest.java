@@ -32,6 +32,7 @@ import de.persosim.simulator.test.PersoSimTestCase;
 import de.persosim.simulator.tlv.ConstructedTlvDataObject;
 import de.persosim.simulator.tlv.TlvDataObjectContainer;
 import de.persosim.simulator.utils.HexString;
+import de.persosim.simulator.utils.Utils;
 
 public class Tr03110UtilsTest extends PersoSimTestCase {
 	Oid oid1, oid2;
@@ -122,8 +123,7 @@ public class Tr03110UtilsTest extends PersoSimTestCase {
 	 */
 	@Test
 	public void testEncodeDate_singleCharacters() {
-		Calendar calendar = Calendar.getInstance();
-		calendar.setTimeZone(TimeZone.getTimeZone("GMT"));
+		Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone("GMT"));
 		calendar.set(Calendar.MILLISECOND, 0);
 		calendar.set(2070, Calendar.JANUARY, 1, 0, 0, 0);
 
@@ -137,14 +137,35 @@ public class Tr03110UtilsTest extends PersoSimTestCase {
 	 */
 	@Test
 	public void testEncodeDate_doubleCharacters() {
-		Calendar calendar = Calendar.getInstance();
-		calendar.setTimeZone(TimeZone.getTimeZone("GMT"));
+		Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone("GMT"));
 		calendar.set(Calendar.MILLISECOND, 0);
 		calendar.set(2078, Calendar.DECEMBER, 23, 0, 0, 0);
 
 		Date date = calendar.getTime();
 		byte [] expected = HexString.toByteArray("070801020203");
 		assertArrayEquals(expected, Tr03110Utils.encodeDate(date));
+	}
+
+	/**
+	 * Positive test: a parsed date is encoded to the same day regardless of the
+	 * default time zone (e.g. west of GMT, where GMT midnight is the previous
+	 * local day).
+	 * @throws NotParseableException
+	 */
+	@Test
+	public void testEncodeDate_parsedDateIndependentOfDefaultTimeZone() throws NotParseableException {
+		byte[] encoded = HexString.toByteArray("020500010101");
+		TimeZone defaultTimeZone = TimeZone.getDefault();
+		try {
+			for (String timeZone : new String[] { "America/New_York", "Pacific/Pago_Pago", "Europe/Berlin", "Pacific/Kiritimati" }) {
+				TimeZone.setDefault(TimeZone.getTimeZone(timeZone));
+				Date date = Tr03110Utils.parseDate(encoded);
+				assertArrayEquals(timeZone, encoded, Tr03110Utils.encodeDate(date));
+				assertArrayEquals(timeZone, encoded, Utils.encodeDate(date));
+			}
+		} finally {
+			TimeZone.setDefault(defaultTimeZone);
+		}
 	}
 
 	/**

@@ -229,8 +229,7 @@ public class UtilsTest {
 	 */
 	@Test
 	public void testEncodeDate_MmDdSingleDigit() {
-		Calendar calendar = Calendar.getInstance();
-		calendar.setTimeZone(TimeZone.getTimeZone("GMT"));
+		Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone("GMT"));
 		calendar.set(Calendar.YEAR, 1984);
 		calendar.set(Calendar.MONTH, Calendar.FEBRUARY);
 		calendar.set(Calendar.DATE, 1);
@@ -252,8 +251,7 @@ public class UtilsTest {
 	 */
 	@Test
 	public void testEncodeDate() {
-		Calendar calendar = Calendar.getInstance();
-		calendar.setTimeZone(TimeZone.getTimeZone("GMT"));
+		Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone("GMT"));
 		calendar.set(Calendar.YEAR, 1984);
 		calendar.set(Calendar.MONTH, Calendar.DECEMBER);
 		calendar.set(Calendar.DATE, 31);
@@ -275,8 +273,7 @@ public class UtilsTest {
 	 */
 	@Test
 	public void testEncodeDate_LeapDay() {
-		Calendar calendar = Calendar.getInstance();
-		calendar.setTimeZone(TimeZone.getTimeZone("GMT"));
+		Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone("GMT"));
 		calendar.set(Calendar.YEAR, 1984);
 		calendar.set(Calendar.MONTH, Calendar.FEBRUARY);
 		calendar.set(Calendar.DATE, 29);
@@ -291,6 +288,29 @@ public class UtilsTest {
 		byte[] dateReceived = Utils.encodeDate(dateInput);
 
 		assertArrayEquals(dateExpected, dateReceived);
+	}
+
+	/**
+	 * Positive test case: encode GMT midnight with a default time zone west of GMT, where it is the previous local day
+	 */
+	@Test
+	public void testEncodeDate_DefaultTimeZoneWestOfGmt() {
+		Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone("GMT"));
+		calendar.clear();
+		calendar.set(2025, Calendar.JANUARY, 11);
+
+		Date dateInput = calendar.getTime();
+		byte[] dateExpected = new byte[]{(byte) 0x02, (byte) 0x05, (byte) 0x00, (byte) 0x01, (byte) 0x01, (byte) 0x01};
+
+		TimeZone defaultTimeZone = TimeZone.getDefault();
+		try {
+			TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"));
+			byte[] dateReceived = Utils.encodeDate(dateInput);
+
+			assertArrayEquals(dateExpected, dateReceived);
+		} finally {
+			TimeZone.setDefault(defaultTimeZone);
+		}
 	}
 
 	/**

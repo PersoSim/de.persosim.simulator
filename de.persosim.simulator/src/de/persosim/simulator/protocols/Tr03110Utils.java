@@ -213,13 +213,12 @@ public class Tr03110Utils implements TlvConstants {
 	 *
 	 * @param date
 	 *            the date to encode, only the year, month and day components
-	 *            are used
+	 *            are used, interpreted in GMT as in {@link #parseDate(byte[], boolean)}
 	 * @return the 6 byte long BCD encoding
 	 */
 	// IMPL check possible code duplication/overlap with Utils.encodeDate method
 	public static byte[] encodeDate(Date date) {
-		Calendar calendar = Calendar.getInstance();
-		calendar.setTimeZone(TimeZone.getTimeZone("GMT"));
+		Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone("GMT"));
 		calendar.setTime(date);
 		DecimalFormat formatter = new DecimalFormat("00");
 		String tempDate = ""
