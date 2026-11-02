@@ -11,15 +11,16 @@ import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
 
 import de.persosim.simulator.CommandParser;
+import de.persosim.simulator.CommandParserTest;
 import de.persosim.simulator.perso.Personalization;
 import de.persosim.simulator.perso.export.ProfileHelper;
 
-public class CommandParserOsgiTest {
+public class CommandParserOsgiTest extends CommandParserTest {
 
 	private static Path pathProfiles = Path.of("../de.persosim.simulator/personalization/profiles");
 
 	@Before
-	public void testInitializer() {
+	public void testInitializer() throws Exception {
 		BundleContext bc = FrameworkUtil.getBundle(this.getClass()).getBundleContext();
 
 		PlatformHelper.startBundle(org.globaltester.cryptoprovider.bc.Activator.class.getPackage().getName(), bc);
@@ -29,6 +30,7 @@ public class CommandParserOsgiTest {
 	 * Positive test case: parse personalization from a valid perso identifier within an OSGi-Context
 	 * @throws Exception
 	 */
+	@Override
 	@Test
 	public void testGetPerso_ValidIdentifier() throws Exception {
 		Personalization perso = CommandParser.getPerso("01", true);
