@@ -1,3 +1,4 @@
 /bin
 /target
 /logs
+**/.settings/org.sonarlint.eclipse.core.prefs

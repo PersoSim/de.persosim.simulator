@@ -2,5 +2,4 @@ bin/
 target/
 tmp/
 **/.tycho-consumer-pom.xml
-# SonarLint's connected-mode binding: written per project by the IDE, not part of the sources
 **/.settings/org.sonarlint.eclipse.core.prefs

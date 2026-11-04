@@ -6,3 +6,4 @@
 /tmp
 /opencard.properties
 /socket.log
+**/.settings/org.sonarlint.eclipse.core.prefs
