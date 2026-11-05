@@ -5,6 +5,8 @@ import java.io.IOException;
 import java.net.BindException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import org.globaltester.logging.BasicLogger;
 import org.globaltester.logging.tags.LogLevel;
@@ -28,9 +30,12 @@ import de.persosim.simulator.log.PersoSimLogTags;
  */
 public class SocketAdapter implements Runnable
 {
+	private static final long STARTUP_TIMEOUT_MILLIS = 2500;
+
 	private int port;
 	private Thread simThread = null;
-	private boolean isRunning;
+	private volatile boolean isRunning;
+	private CountDownLatch startup;
 	private ServerSocket serverSocket;
 	private Socket clientSocket;
 	private SocketProtocol protocol;
@@ -69,24 +74,18 @@ public class SocketAdapter implements Runnable
 		}
 
 		// start the simulator within a thread
+		CountDownLatch started = new CountDownLatch(1);
+		startup = started;
 		simThread = new Thread(this);
 		simThread.start();
 
-		// wait until the just started Thread begins execution
-		int counter = 0;
-		while (!isRunning()) {
-			try {
-				counter++;
-				Thread.sleep(500);
-				if (counter > 4) {
-					break;
-				}
-			}
-			catch (InterruptedException e) {
-				BasicLogger.logException("Interrupted", e, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
-				Thread.currentThread().interrupt();
-				break;
-			}
+		// wait until the just started Thread begins execution (or fails to)
+		try {
+			started.await(STARTUP_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS);
+		}
+		catch (InterruptedException e) {
+			BasicLogger.logException("Interrupted", e, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
+			Thread.currentThread().interrupt();
 		}
 
 		return isRunning();
@@ -149,11 +148,13 @@ public class SocketAdapter implements Runnable
 			// about the problem. The adapter then does not run, but the application does.
 			BasicLogger.logException(portUnavailableMessage(e), e, LogLevel.ERROR,
 					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
+			signalStartup();
 			return; // without an open ServerSocket this method is done
 		}
 
 		// handle connections
 		isRunning = true;
+		signalStartup();
 		while (isRunning) {
 			handleConnection(serverSocket);
 		}
@@ -168,6 +169,16 @@ public class SocketAdapter implements Runnable
 			}
 		}
 
+	}
+
+	/**
+	 * Releases {@link #start()}, which waits for the simulation thread to either run or give up.
+	 */
+	private void signalStartup() {
+		CountDownLatch started = startup;
+		if (started != null) {
+			started.countDown();
+		}
 	}
 
 	/**
