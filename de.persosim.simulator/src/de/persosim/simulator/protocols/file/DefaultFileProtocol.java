@@ -653,7 +653,7 @@ public class DefaultFileProtocol extends AbstractFileProtocol
 					case REGISTER_APDU_READ_BINARY:
 						/* action code  */
 						createNewApduSpecification("Read Binary");
-						apduSpecification.setInitialAPDU(true);
+						apduSpecification.setInitialApdu(true);
 						apduSpecification.setIsoFormat(ISO_FORMAT_FIRSTINTERINDUSTRY);
 						apduSpecification.setReqIsoCase(REQ_OPTIONAL);
 						apduSpecification.setReqP1(REQ_OPTIONAL);
@@ -700,7 +700,7 @@ public class DefaultFileProtocol extends AbstractFileProtocol
 					case REGISTER_APDU_SELECT_FILE:
 						/* action code  */
 						createNewApduSpecification("Select File");
-						apduSpecification.setInitialAPDU(true);
+						apduSpecification.setInitialApdu(true);
 						apduSpecification.setIsoFormat(ISO_FORMAT_FIRSTINTERINDUSTRY);
 						apduSpecification.setReqIsoCase(REQ_OPTIONAL);
 						apduSpecification.setReqP1(REQ_OPTIONAL);

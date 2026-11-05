@@ -395,14 +395,14 @@ public class ApduSpecification implements Iso7816, ApduSpecificationConstants
 
 	public void setInitialApdu()
 	{
-		setInitialAPDU(true);
+		setInitialApdu(true);
 	}
 
 	/**
 	 * @param isInitialAPDU
 	 *            the isInitialAPDU to set
 	 */
-	public void setInitialAPDU(boolean isInitialAPDU)
+	public void setInitialApdu(boolean isInitialAPDU)
 	{
 		this.isInitialAPDU = isInitialAPDU;
 	}
