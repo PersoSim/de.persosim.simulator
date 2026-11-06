@@ -9,37 +9,27 @@ import de.persosim.simulator.protocols.ta.Authorization;
  *
  */
 public class ConfinedAuthorizationMechanism extends AbstractSecMechanism {
-	
+
 	private AuthorizationStore authorizationStore;
-	
+
 	public ConfinedAuthorizationMechanism(ConfinedAuthorizationMechanism authorizationMechanism) {
 		authorizationStore = authorizationMechanism.getAuthorizationStore();
 	}
-	
+
 	public ConfinedAuthorizationMechanism(AuthorizationStore authorizationStore) {
 		this.authorizationStore = new AuthorizationStore(authorizationStore);
 	}
-	
+
 	@Override
 	public boolean needsDeletionInCaseOf(SecurityEvent event) {
-		if(event.equals(SecurityEvent.SECURE_MESSAGING_SESSION_ENDED)) {
-			return true;
-		}
-		
-		return false;
+		return (event.equals(SecurityEvent.SECURE_MESSAGING_SESSION_ENDED));
 	}
 
 	public Authorization getAuthorization(Oid oid) {
 		return authorizationStore.getAuthorization(oid);
 	}
-	
+
 	public AuthorizationStore getAuthorizationStore() {
 		return new AuthorizationStore(authorizationStore);
 	}
-	
-	@Override
-	public ConfinedAuthorizationMechanism clone() {
-		return new ConfinedAuthorizationMechanism(this);
-	}
-
 }
