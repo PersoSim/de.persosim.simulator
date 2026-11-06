@@ -265,8 +265,14 @@ public class SecStatusTest extends PersoSimTestCase{
 	public void testUpdateSecStatus_Input_Is_ProcessingData_Object()
 	{
 		SecStatus test = new SecStatus();
-		ProcessingData lol = new ProcessingData();
-		test.updateSecStatus(lol);		
+		ProtocolMechanism protocolMechanism = new ProtocolMechanism(FileProtocol.class);
+		test.updateMechanisms(new SecStatusMechanismUpdatePropagation(SecContext.APPLICATION, protocolMechanism));
+
+		test.updateSecStatus(new ProcessingData());
+
+		Collection<SecMechanism> mechanisms = test.getCurrentMechanisms(SecContext.APPLICATION,
+				Collections.singleton(ProtocolMechanism.class));
+		assertEquals(Collections.singleton(protocolMechanism), new HashSet<>(mechanisms));
 	}
 	
 	/**

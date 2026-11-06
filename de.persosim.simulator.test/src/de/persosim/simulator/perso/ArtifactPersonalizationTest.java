@@ -1,5 +1,6 @@
 package de.persosim.simulator.perso;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -41,6 +42,8 @@ public abstract class ArtifactPersonalizationTest extends PersonalizationTest {
 		
 		Files.delete(previousFile.toPath());
 		Files.copy(currentlyMarshalledFile.toPath(), previousFile.toPath());
+
+		assertArrayEquals(Files.readAllBytes(currentlyMarshalledFile.toPath()), Files.readAllBytes(previousFile.toPath()));
 	}
 	
 	@Override
