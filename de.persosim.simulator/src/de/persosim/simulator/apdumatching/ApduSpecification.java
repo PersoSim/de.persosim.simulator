@@ -620,7 +620,7 @@ public class ApduSpecification implements Iso7816, ApduSpecificationConstants
 
 	public void addTag(TlvPath path, TlvSpecification eTagSpec)
 	{
-		this.tags.add(path.clone(), eTagSpec);
+		this.tags.add(new TlvPath(path), eTagSpec);
 	}
 
 	public void addTag(TlvSpecification eTagSpec)

@@ -68,11 +68,6 @@ public class TlvPath extends ArrayList<TlvTagIdentifier> {
 	/*--------------------------------------------------------------------------------*/
 
 	@Override
-	public TlvPath clone() {
-		return new TlvPath(this);
-	}
-	
-	@Override
 	public boolean equals(Object anotherProbableTlvPath) {
 		if(anotherProbableTlvPath == null) {return false;}
 		

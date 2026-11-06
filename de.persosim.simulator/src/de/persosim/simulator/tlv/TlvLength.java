@@ -54,6 +54,15 @@ public class TlvLength extends TlvElement {
 	}
 	
 	/**
+	 * Copy constructor.
+	 * @param tlvLength the length to copy
+	 * @param performValidityChecks whether integrity of this object is checked and ok
+	 */
+	public TlvLength(TlvLength tlvLength, boolean performValidityChecks) {
+		this(tlvLength.toByteArray(), performValidityChecks);
+	}
+
+	/**
 	 * Basic constructor for this object based on a whole byte array.
 	 * @param lengthFieldInput the data field that completely contains the TLV object
 	 * @param performValidityChecks whether integrity of this object is checked and ok
@@ -221,11 +230,6 @@ public class TlvLength extends TlvElement {
 	@Override
 	public int getLength() {
 		return this.lengthField.length;
-	}
-	
-	@Override
-	public TlvLength clone() {
-		return new TlvLength(this.toByteArray(), SKIP_VALIDITY_CHECKS);
 	}
 	
 	@Override

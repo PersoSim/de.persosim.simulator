@@ -183,7 +183,7 @@ public class ConstructedTlvDataObject extends TlvDataObject implements TlvDataSt
 		 * The tag must only be set by methods offered by this class e.g. to
 		 * prevent setting the primitive tag to be a constructed tag.
 		 */
-		tlvTag = tlvTagInput.clone();
+		tlvTag = new TlvTag(tlvTagInput, SKIP_VALIDITY_CHECKS);
 	}
 	
 	/**
