@@ -351,11 +351,6 @@ public final class TlvTag extends TlvElement implements Asn1 {
 		return Arrays.copyOf(tagField, tagField.length);
 	}
 	
-	@Override
-	public TlvTag clone() {
-		return new TlvTag(this.toByteArray(), SKIP_VALIDITY_CHECKS);
-	}
-	
 	/**
 	 * Returns the class of the provided tag field
 	 * @param tagField the provided tag field

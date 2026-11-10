@@ -67,7 +67,7 @@ public class ElementaryFileTest extends PersoSimTestCase {
 		
 		file.updateLifeCycleState(Iso7816LifeCycleState.OPERATIONAL_ACTIVATED);
 		
-		file.getContent();
+		assertArrayEquals(content, file.getContent());
 	}
 	
 	@Test
@@ -79,10 +79,14 @@ public class ElementaryFileTest extends PersoSimTestCase {
 		file.setSecStatus(securityStatus);
 		
 		file.setWritingConditions(SecCondition.ALLOWED);
+		file.setReadingConditions(SecCondition.ALLOWED);
 		
 		file.updateLifeCycleState(Iso7816LifeCycleState.OPERATIONAL_ACTIVATED);
 		
-		file.update(0, content);
+		byte[] newContent = new byte[] { 5, 6, 7, 8 };
+		file.update(0, newContent);
+		
+		assertArrayEquals(newContent, file.getContent());
 	}
 	
 	@Test
@@ -94,10 +98,13 @@ public class ElementaryFileTest extends PersoSimTestCase {
 		file.setSecStatus(securityStatus);
 		
 		file.setErasingConditions(SecCondition.ALLOWED);
+		file.setReadingConditions(SecCondition.ALLOWED);
 		
 		file.updateLifeCycleState(Iso7816LifeCycleState.OPERATIONAL_ACTIVATED);
 		
 		file.erase();
+		
+		assertArrayEquals(new byte[] { 0, 0, 0, 0 }, file.getContent());
 	}
 	
 	@Test
@@ -116,6 +123,8 @@ public class ElementaryFileTest extends PersoSimTestCase {
 		file.updateLifeCycleState(Iso7816LifeCycleState.OPERATIONAL_ACTIVATED);
 		
 		file.delete();
+		
+		assertFalse(mf.getChildren().contains(file));
 	}
 
 

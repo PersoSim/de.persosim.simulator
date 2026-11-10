@@ -311,7 +311,7 @@ public class ElementaryFile extends AbstractFile {
 	public void erase(int startingOffset, int endingOffset) throws AccessDeniedException {
 		if (securityStatus == null || (erasingConditions != null && securityStatus.checkAccessConditions(getLifeCycleState(), erasingConditions))) {
 
-			if (startingOffset < 0 | endingOffset > content.length | endingOffset < startingOffset) {
+			if (startingOffset < 0 || endingOffset > content.length || endingOffset < startingOffset) {
 				throw new IllegalArgumentException(
 						"The given offset combination (" + startingOffset + "," + endingOffset + ") is not feasible");
 			}

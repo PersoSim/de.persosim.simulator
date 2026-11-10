@@ -3,6 +3,7 @@ package de.persosim.simulator.securemessaging;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 
 import java.lang.reflect.Field;
 import java.security.GeneralSecurityException;
@@ -362,8 +363,12 @@ public class SecureMessagingTest extends PersoSimTestCase {
 	@Test
 	public void testpPowerOn_ObjectsecureMessaging_Calls_PowerOn_Method() {
 		SecureMessaging secureMessaging = new SecureMessaging();
-		secureMessaging.powerOn()
-		;}
+		secureMessaging.dataProvider = new TestSmDataProvider();
+
+		secureMessaging.powerOn();
+
+		assertNull(secureMessaging.dataProvider);
+	}
 
 	
 	

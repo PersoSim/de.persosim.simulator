@@ -257,7 +257,7 @@ public abstract class TlvDataObject extends TlvElement implements Iso7816, Valid
 	 * @return the tlvTag
 	 */
 	public TlvTag getTlvTag() {
-		return tlvTag.clone();
+		return new TlvTag(tlvTag, SKIP_VALIDITY_CHECKS);
 	}
 
 	/**

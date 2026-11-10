@@ -146,7 +146,7 @@ public class BitField {
 		boolean[] result = new boolean[Math.max(getNumberOfBits(), field.getNumberOfBits())];
 
 		for (int i = 0; i < result.length; i++) {
-			result[i] = getZeroPaddedBit(i) | field.getZeroPaddedBit(i);
+			result[i] = getZeroPaddedBit(i) || field.getZeroPaddedBit(i);
 		}
 
 		return new BitField(result);
@@ -178,7 +178,7 @@ public class BitField {
 		boolean[] result = new boolean[Math.max(getNumberOfBits(), field.getNumberOfBits())];
 
 		for (int i = 0; i < result.length; i++) {
-			result[i] = getZeroPaddedBit(i) & field.getZeroPaddedBit(i);
+			result[i] = getZeroPaddedBit(i) && field.getZeroPaddedBit(i);
 		}
 
 		return new BitField(result);

@@ -11,15 +11,15 @@ import de.persosim.simulator.platform.Iso7816;
 
 /**
  * Superclass for all test cases PersoSim.
- * 
+ *
  * This class provides a generic implementation of InfoSource suitable during test execution.
- * 
+ *
  * The {@link #setUpClass()} method handles correct setup of BasicLogger for the test execution.
- * 
+ *
  * @author amay
- * 
+ *
  */
-public class PersoSimTestCase implements InfoSource, Iso7816 {
+public abstract class PersoSimTestCase implements InfoSource, Iso7816 {
 
 	private static final String TMP_FOLDER = "tmp";
 
@@ -27,14 +27,14 @@ public class PersoSimTestCase implements InfoSource, Iso7816 {
 	public String getIDString() {
 		return getClass().getCanonicalName();
 	}
-	
+
 	public static File getTmpFolder() {
 		File tmpFolder = new File(TMP_FOLDER);
 		if (!tmpFolder.isDirectory())
 			tmpFolder.mkdirs();
 		return tmpFolder;
 	}
-	
+
 	@BeforeClass
 	public static void setupClass(){
 		Crypto.setCryptoProvider(ProviderBc.getInstance().getCryptoProviderObject());

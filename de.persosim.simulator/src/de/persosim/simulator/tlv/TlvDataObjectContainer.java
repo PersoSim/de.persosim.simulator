@@ -287,7 +287,7 @@ public class TlvDataObjectContainer extends TlvValue implements Iso7816, TlvData
 		if(path.size() == 1) {
 			removeTlvDataObject(path.get(0));
 		} else{
-			TlvPath subPath = path.clone();
+			TlvPath subPath = new TlvPath(path);
 			subPath.remove(0);
 
 			TlvDataObject supposedParent = getTlvDataObject(path.get(0));

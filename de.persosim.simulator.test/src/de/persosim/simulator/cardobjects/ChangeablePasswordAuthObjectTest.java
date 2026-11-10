@@ -1,5 +1,8 @@
 package de.persosim.simulator.cardobjects;
 
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+
 import org.junit.Test;
 
 import de.persosim.simulator.exception.AccessDeniedException;
@@ -22,8 +25,14 @@ public class ChangeablePasswordAuthObjectTest {
 	 */
 	@Test
 	public void testCreateChangeablePasswordAuthObject(){
-		new ChangeablePasswordAuthObject(
+		ChangeablePasswordAuthObject authObject = new ChangeablePasswordAuthObject(
 				mockedAuthObjectIdentifier, HexString.toByteArray("001122"), "XXX", 0, 3, SecCondition.DENIED, SecCondition.DENIED);
+
+		assertArrayEquals(HexString.toByteArray("001122"), authObject.getPassword());
+		assertEquals("XXX", authObject.getPasswordName());
+		assertEquals(0, authObject.getMinLength());
+		assertEquals(3, authObject.getMaxLength());
+		assertEquals(SecCondition.DENIED, authObject.getPinManagementCondition());
 	}
 	
 	/**
