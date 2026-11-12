@@ -35,11 +35,11 @@ public abstract class CryptoSupport {
 
 	/*--------------------------------------------------------------------------------*/
 
-	public CryptoSupport() {
+	protected CryptoSupport() {
 
 	}
 
-	public CryptoSupport(String algorithmNameModePadding, String macName) {
+	protected CryptoSupport(String algorithmNameModePadding, String macName) {
 		if(algorithmNameModePadding == null) {throw new NullPointerException("algorithm must not be null");}
 
 		this.setCipherAlgorithmNameModePadding(algorithmNameModePadding);
@@ -117,7 +117,7 @@ public abstract class CryptoSupport {
 		byte[] encryptedNonce;
 
 		try {
-			cipher.init(Cipher.ENCRYPT_MODE, key, ivParams);
+			cipher.init(Cipher.ENCRYPT_MODE, key, ivParams); //NOSONAR IV is defined by the calling protocol
 
 			encryptedNonce = cipher.doFinal(plainText);
 
@@ -192,7 +192,7 @@ public abstract class CryptoSupport {
 		}
 	}
 
-	public static byte[] mac(Mac mac, byte[] auxiliaryBlock, Cipher cipherEnc, byte[] macInput, Key macKey, int macLength) {
+	public static byte[] mac(Mac mac, byte[] auxiliaryBlock, byte[] macInput, Key macKey, int macLength) {
 		byte[] processedMacInput = new byte[auxiliaryBlock.length + macInput.length];
 		System.arraycopy(auxiliaryBlock, 0, processedMacInput, 0, auxiliaryBlock.length);
 		System.arraycopy(macInput, 0, processedMacInput, auxiliaryBlock.length, macInput.length);
@@ -247,7 +247,7 @@ public abstract class CryptoSupport {
 		Arrays.fill(ivMaterial, (byte) 0x00);
 
 		/* initialization vector for block cipher */
-		return new IvParameterSpec(ivMaterial);
+		return new IvParameterSpec(ivMaterial); //NOSONAR zero IV is defined by the protocol specifications
 	}
 
 	public String getCipherNameModePadding() {

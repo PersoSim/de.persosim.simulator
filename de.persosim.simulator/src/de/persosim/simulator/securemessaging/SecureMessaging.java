@@ -50,7 +50,7 @@ import de.persosim.simulator.utils.Utils;
 public class SecureMessaging extends Layer implements TlvConstants
 {
 
-	public static final String SECUREMESSAGING = "SecureMessaging";
+	public static final String LAYER_NAME = "SecureMessaging";
 
 	/*--------------------------------------------------------------------------------*/
 	protected SmDataProvider dataProvider = null;
@@ -60,7 +60,7 @@ public class SecureMessaging extends Layer implements TlvConstants
 	@Override
 	public String getLayerName()
 	{
-		return SECUREMESSAGING;
+		return LAYER_NAME;
 	}
 
 	/*--------------------------------------------------------------------------------*/
@@ -75,8 +75,8 @@ public class SecureMessaging extends Layer implements TlvConstants
 	@Override
 	public boolean processAscending()
 	{
-		if (processingData.getCommandApdu() instanceof IsoSecureMessagingCommandApdu) {
-			if (((IsoSecureMessagingCommandApdu) processingData.getCommandApdu()).getSecureMessaging() != SM_OFF_OR_NO_INDICATION) {
+		if (processingData.getCommandApdu() instanceof IsoSecureMessagingCommandApdu smApdu) {
+			if (smApdu.getSecureMessaging() != SM_OFF_OR_NO_INDICATION) {
 				if (dataProvider != null) {
 					if (processIncomingSmApdu()) {
 						// propagate changes in SM status
@@ -163,12 +163,12 @@ public class SecureMessaging extends Layer implements TlvConstants
 	{
 		CommandApdu cApdu = processingData.getCommandApdu();
 
-		if (!(cApdu instanceof IsoSecureMessagingCommandApdu)) {
+		if (!(cApdu instanceof IsoSecureMessagingCommandApdu smApdu)) {
 			log("descending APDU is does not support iso secure messaging", LogLevel.TRACE, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 			return false;
 		}
 
-		if (((IsoSecureMessagingCommandApdu) cApdu).wasSecureMessaging() && ((IsoSecureMessagingCommandApdu) cApdu).getSecureMessaging() != SM_OFF_OR_NO_INDICATION) {
+		if (smApdu.wasSecureMessaging() && smApdu.getSecureMessaging() != SM_OFF_OR_NO_INDICATION) {
 			log("descending APDU was sm secured but not unwrapped properly", LogLevel.TRACE, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 			return false;
 		}
@@ -542,7 +542,7 @@ public class SecureMessaging extends Layer implements TlvConstants
 
 		log("padded mac input is " + HexString.encode(macInput), LogLevel.TRACE, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 
-		macResult = CryptoSupport.mac(dataProvider.getMac(), dataProvider.getMacAuxiliaryData(), dataProvider.getCipher(), macInput, dataProvider.getKeyMac(), dataProvider.getMacLength());
+		macResult = CryptoSupport.mac(dataProvider.getMac(), dataProvider.getMacAuxiliaryData(), macInput, dataProvider.getKeyMac(), dataProvider.getMacLength());
 
 		log("expected mac is : " + HexString.encode(macResult), LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 		extractedMac = tlvObject8E.getValueField();
@@ -611,7 +611,7 @@ public class SecureMessaging extends Layer implements TlvConstants
 		dataToBeMaced = padDataForMac(dataToBePadded);
 		log("data to be maced is: " + HexString.encode(dataToBeMaced), LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 
-		macedData = CryptoSupport.mac(dataProvider.getMac(), dataProvider.getMacAuxiliaryData(), dataProvider.getCipher(), dataToBeMaced, dataProvider.getKeyMac(), dataProvider.getMacLength());
+		macedData = CryptoSupport.mac(dataProvider.getMac(), dataProvider.getMacAuxiliaryData(), dataToBeMaced, dataProvider.getKeyMac(), dataProvider.getMacLength());
 
 		return macedData;
 	}
