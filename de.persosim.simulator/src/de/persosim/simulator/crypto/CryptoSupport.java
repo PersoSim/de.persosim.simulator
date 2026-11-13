@@ -9,6 +9,7 @@ import java.security.InvalidKeyException;
 import java.security.Key;
 import java.security.spec.AlgorithmParameterSpec;
 import java.util.Arrays;
+import java.util.Objects;
 
 import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
@@ -40,7 +41,7 @@ public abstract class CryptoSupport {
 	}
 
 	protected CryptoSupport(String algorithmNameModePadding, String macName) {
-		if(algorithmNameModePadding == null) {throw new NullPointerException("algorithm must not be null");}
+		Objects.requireNonNull(algorithmNameModePadding, "algorithm must not be null");
 
 		this.setCipherAlgorithmNameModePadding(algorithmNameModePadding);
 		this.setMacName(macName);
@@ -58,7 +59,7 @@ public abstract class CryptoSupport {
 		return cipherAlgorithmNameModePadding;
 	}
 
-	public void setCipherAlgorithmNameModePadding(String cipherAlgorithmNameModePadding) {
+	public final void setCipherAlgorithmNameModePadding(String cipherAlgorithmNameModePadding) {
 		String cipherAlgorithmExpected;
 		String cipherAlgorithmReceived;
 
@@ -79,7 +80,7 @@ public abstract class CryptoSupport {
 		}
 	}
 
-	public void setMacName(String macName) {
+	public final void setMacName(String macName) {
 		this.macName = macName;
 
 		try {
@@ -123,13 +124,13 @@ public abstract class CryptoSupport {
 
 			return encryptedNonce;
 		} catch (InvalidKeyException e) {
-			throw new IllegalArgumentException("invalid key");
+			throw new IllegalArgumentException("invalid key", e);
 		} catch (InvalidAlgorithmParameterException e) {
-			throw new IllegalArgumentException("invalid ivParams");
+			throw new IllegalArgumentException("invalid ivParams", e);
 		} catch (IllegalBlockSizeException e) {
-			throw new IllegalArgumentException("illegal blocksize");
+			throw new IllegalArgumentException("illegal blocksize", e);
 		} catch (BadPaddingException e) {
-			throw new IllegalArgumentException("bad padding");
+			throw new IllegalArgumentException("bad padding", e);
 		}
 	}
 

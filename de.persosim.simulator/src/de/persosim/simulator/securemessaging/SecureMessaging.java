@@ -7,6 +7,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.LinkedList;
+import java.util.Objects;
 
 import org.globaltester.logging.BasicLogger;
 import org.globaltester.logging.tags.LogLevel;
@@ -51,6 +52,8 @@ public class SecureMessaging extends Layer implements TlvConstants
 {
 
 	public static final String LAYER_NAME = "SecureMessaging";
+
+	private static final String MISSING_MAC_MESSAGE = "SM APDU is expected to contain tag 8E (mac)";
 
 	/*--------------------------------------------------------------------------------*/
 	protected SmDataProvider dataProvider = null;
@@ -326,9 +329,9 @@ public class SecureMessaging extends Layer implements TlvConstants
 		if (tlvObject8E == null) {
 			// create and propagate response APDU
 			ResponseApdu resp = new ResponseApdu(Iso7816.SW_6987_EXPECTED_SM_DATA_OBJECTS_MISSING);
-			processingData.updateResponseAPDU(this, "SM APDU is expected to contain tag 8E (mac)", resp);
+			processingData.updateResponseAPDU(this, MISSING_MAC_MESSAGE, resp);
 
-			throw new IllegalArgumentException("SM APDU is expected to contain tag 8E (mac)");
+			throw new IllegalArgumentException(MISSING_MAC_MESSAGE);
 		}
 
 		TlvDataObject cryptogram;
@@ -455,7 +458,7 @@ public class SecureMessaging extends Layer implements TlvConstants
 		log("TLV object 8E is: " + tlvObject8E, LogLevel.TRACE, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 
 		if (tlvObject8E == null) {
-			throw new IllegalArgumentException("SM APDU is expected to contain tag 8E (mac)");
+			throw new IllegalArgumentException(MISSING_MAC_MESSAGE);
 		}
 
 		if (processingData.getCommandApdu().getIns() % 2 == 0) {
@@ -639,9 +642,7 @@ public class SecureMessaging extends Layer implements TlvConstants
 	 */
 	public static byte[] unpadData(byte[] paddedData, int blockSize)
 	{
-		if (paddedData == null) {
-			throw new NullPointerException("padded data must not be null");
-		}
+		Objects.requireNonNull(paddedData, "padded data must not be null");
 		if (blockSize < 1) {
 			throw new IllegalArgumentException("block size must be > 0");
 		}

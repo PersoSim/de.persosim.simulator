@@ -55,8 +55,7 @@ public class SmDataProviderTr03110 implements SmDataProvider {
 			// The differentiation between Cipher and Mac wrappers is intended to be
 			// according to the JavaCryptoApi. 
 			// {@link CryptoSupport}
-			if (CryptoUtil.getCipherNameAsString(cipher.getAlgorithm()).equals(
-					"DESede")) {
+			if ("DESede".equals(CryptoUtil.getCipherNameAsString(cipher.getAlgorithm()))) {
 				// 3DES
 				mac = Mac.getInstance("ISO9797ALG3", Crypto.getCryptoProvider());
 			} else {
@@ -114,7 +113,7 @@ public class SmDataProviderTr03110 implements SmDataProvider {
 	@Override
 	public IvParameterSpec getCipherIv() {
 		byte[] cipherIvPlain;
-		if (CryptoUtil.getCipherNameAsString(cipher.getAlgorithm()).equals("DESede")) {
+		if ("DESede".equals(CryptoUtil.getCipherNameAsString(cipher.getAlgorithm()))) {
 			//3DES
 			cipherIvPlain = new byte[8];
 		} else {

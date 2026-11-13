@@ -2,6 +2,7 @@ package de.persosim.simulator.protocols.ca;
 
 import static de.persosim.simulator.protocols.Tr03110Utils.buildAuthenticationTokenInput;
 import static org.globaltester.logging.BasicLogger.log;
+import static org.globaltester.logging.BasicLogger.logException;
 
 import java.security.InvalidKeyException;
 import java.security.KeyPair;
@@ -131,7 +132,7 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 			extractedOid = getOid(tlvObject.getValueField());
 		}
 		catch (RuntimeException e) {
-			throw new ProcessingException(PlatformUtil.SW_4A80_WRONG_DATA, e.getMessage());
+			throw processingException(PlatformUtil.SW_4A80_WRONG_DATA, e.getMessage(), e);
 		}
 
 		log("new OID is " + extractedOid, LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
@@ -162,7 +163,7 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 			cardObject = CardObjectUtils.getSpecificChild(cardState.getMasterFile(), keyIdentifier);
 		}
 		catch (IllegalArgumentException e) {
-			throw new ProcessingException(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, e.getMessage());
+			throw processingException(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, e.getMessage(), e);
 		}
 
 		if (cardObject instanceof KeyObject keyObject) {
@@ -236,6 +237,7 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 			processingData.updateResponseAPDU(this, "Command Set AT successfully processed", resp);
 		}
 		catch (ProcessingException e) {
+			logException(e.getMessage(), e, LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 			ResponseApdu resp = new ResponseApdu(PlatformUtil.convertTo4xxxStatusWord(e.getStatusWord()));
 			processingData.updateResponseAPDU(this, e.getMessage(), resp);
 		}
@@ -258,10 +260,10 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 		}
 		catch (IllegalArgumentException e) {
-			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, e.getMessage());
+			throw processingException(Iso7816.SW_6A80_WRONG_DATA, e.getMessage(), e);
 		}
-		catch (Exception e) {
-			throw new ProcessingException(Iso7816.SW_6FFF_IMPLEMENTATION_ERROR, e.getMessage());
+		catch (RuntimeException e) {
+			throw processingException(Iso7816.SW_6FFF_IMPLEMENTATION_ERROR, e.getMessage(), e);
 		}
 
 		return ephemeralPublicKeyPcd;
@@ -323,10 +325,10 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 			sharedSecret = keyAgreement.generateSecret();
 		}
 		catch (InvalidKeyException e) {
-			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "invalid key");
+			throw processingException(Iso7816.SW_6A80_WRONG_DATA, "invalid key", e);
 		}
 		catch (NoSuchAlgorithmException | IllegalStateException e) {
-			throw new ProcessingException(Iso7816.SW_6FFF_IMPLEMENTATION_ERROR, e.getMessage());
+			throw processingException(Iso7816.SW_6FFF_IMPLEMENTATION_ERROR, e.getMessage(), e);
 		}
 
 		log("shared secret K of " + sharedSecret.length + BYTES_LENGTH_IS + HexString.encode(sharedSecret), LogLevel.DEBUG,
@@ -467,7 +469,7 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 			processingData.addUpdatePropagation(this, "init SM after successful CA", smDataProvider);
 		}
 		catch (CryptoException e) {
-			throw new ProcessingException(Iso7816.SW_6FFF_IMPLEMENTATION_ERROR, "Unable to initialize new secure messaging");
+			throw processingException(Iso7816.SW_6FFF_IMPLEMENTATION_ERROR, "Unable to initialize new secure messaging", e);
 		}
 	}
 
@@ -543,6 +545,7 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 			processingData.addUpdatePropagation(this, "Command General Authenticate successfully processed - Protocol CAv" + getVersion() + " completed", new ProtocolUpdate(true));
 		}
 		catch (ProcessingException e) {
+			logException(e.getMessage(), e, LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 			ResponseApdu resp = new ResponseApdu(e.getStatusWord());
 			processingData.updateResponseAPDU(this, e.getMessage(), resp);
 		}
@@ -895,6 +898,12 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 	public SecretKeySpec getSecretKeySpecENC()
 	{
 		return secretKeySpecENC;
+	}
+
+	private static ProcessingException processingException(short statusWord, String message, Throwable cause) {
+		ProcessingException exception = new ProcessingException(statusWord, message);
+		exception.initCause(cause);
+		return exception;
 	}
 
 	private static int getKeyId(KeyPairObject key) {
