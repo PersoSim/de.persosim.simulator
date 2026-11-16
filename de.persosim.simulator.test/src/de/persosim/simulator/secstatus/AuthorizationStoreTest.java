@@ -114,9 +114,14 @@ public class AuthorizationStoreTest extends PersoSimTestCase {
 		auths2.put(oid2, auth1);
 		AuthorizationStore authStore2 = new AuthorizationStore(auths2);
 
+		HashMap<Oid, Authorization> auths3 = new HashMap<>();
+		auths3.put(oid1, auth1);
+		auths3.put(oid2, auth0);
+		AuthorizationStore authStore3 = new AuthorizationStore(auths3);
+
 		authStore1.updateAuthorization(authStore2);
 
-		assertEquals(authStore1, authStore1);
+		assertEquals(authStore3, authStore1);
 	}
 
 	/**
