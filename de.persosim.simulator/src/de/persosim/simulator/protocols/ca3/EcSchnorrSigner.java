@@ -234,8 +234,8 @@ public class EcSchnorrSigner {
 
     	// perform checks on signature
 
-    	BigInteger two = BigInteger.ONE.add(BigInteger.ONE);
-    	if(((r.compareTo(BigInteger.ZERO)) < 0) || ((s.compareTo(two.pow(domainParameters.getPublicPointReferenceLengthL()*8))) >= 0)) {
+    	// r is a hash value, so it must be in [0, 2^tau - 1] with tau the bit length of the hash
+    	if((r.compareTo(BigInteger.ZERO) < 0) || (r.bitLength() > messageDigest.getDigestLength() * 8)) {
     		return false;
     	}
 
