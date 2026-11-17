@@ -1,6 +1,7 @@
 package de.persosim.simulator.tlv;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -19,22 +20,22 @@ import java.util.List;
  * data structure, a tag is not able to identify a TLV data object, i.e. the
  * path is wrong or the respective object is missing, the resulting behavior
  * solely is up to the processing method.
- * 
+ *
  * @author slutters
- * 
+ *
  */
 public class TlvPath extends ArrayList<TlvTagIdentifier> {
-	
+
 	/* Default serialVersionUID */
 	private static final long serialVersionUID = 1L;
-	
+
 	/**
 	 * Basic constructor for constructing an empty path.
 	 */
 	public TlvPath() {
 		super();
 	}
-	
+
 	/**
 	 * Basic constructor for constructing this object from a collection representation.
 	 * @param tagList a collection representation of this object
@@ -42,17 +43,15 @@ public class TlvPath extends ArrayList<TlvTagIdentifier> {
 	public TlvPath(List<TlvTagIdentifier> tagList) {
 		super(tagList);
 	}
-	
+
 	/**
 	 * Constructor for constructing this object from a list of {@link TlvTagIdentifier} objects.
 	 * @param tagIdentifiers a list of {@link TlvTagIdentifier} objects
 	 */
 	public TlvPath(TlvTagIdentifier... tagIdentifiers) {
-		for(TlvTagIdentifier curTagIdentifier : tagIdentifiers) {
-			this.add(curTagIdentifier);
-		}
+		Collections.addAll(this, tagIdentifiers);
 	}
-	
+
 	/**
 	 * Constructor for constructing this object from a list of {@link TlvTag} objects.
 	 * <p/>
@@ -64,28 +63,26 @@ public class TlvPath extends ArrayList<TlvTagIdentifier> {
 			this.add(new TlvTagIdentifier(tlvTags[i]));
 		}
 	}
-	
+
 	/*--------------------------------------------------------------------------------*/
 
 	@Override
 	public boolean equals(Object anotherProbableTlvPath) {
-		if(anotherProbableTlvPath == null) {return false;}
-		
-		if (!(anotherProbableTlvPath instanceof TlvPath)) {
+		if (anotherProbableTlvPath == null || getClass() != anotherProbableTlvPath.getClass()) {
 			return false;
 		}
-		
+
 		TlvPath anotherTlvPath = (TlvPath) anotherProbableTlvPath;
-		
-		if(size() != anotherTlvPath.size()) {return false;};
-		
+
+		if(size() != anotherTlvPath.size()) {return false;}
+
 		for(int i = 0; i < size(); i++) {
 			if(!(this.get(i).equals(anotherTlvPath.get(i)))) {return false;}
 		}
-		
+
 		return true;
 	}
-	
+
 	@Override
 	public int hashCode() {
 		int hash = 1;
@@ -94,7 +91,7 @@ public class TlvPath extends ArrayList<TlvTagIdentifier> {
 		}
 		return hash;
 	}
-	
+
 	/**
 	 * This method returns the last object of the path.
 	 * If the path is empty, null will be returned.
@@ -116,5 +113,5 @@ public class TlvPath extends ArrayList<TlvTagIdentifier> {
 	public void add(TlvTag tag) {
 		add(new TlvTagIdentifier(tag));
 	}
-	
+
 }
