@@ -4,6 +4,7 @@ import static org.globaltester.logging.BasicLogger.log;
 
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.security.interfaces.ECPrivateKey;
 import java.security.interfaces.ECPublicKey;
 import java.security.spec.ECPoint;
@@ -11,7 +12,6 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Random;
 
 import org.globaltester.cryptoprovider.Crypto;
 import org.globaltester.logging.InfoSource;
@@ -331,7 +331,7 @@ public abstract class PsProtocol implements Protocol, Iso7816, ApduSpecification
 	protected PsSignature sign(byte[] message) {
 		PsSignature signature = null;
 		try {
-			PsSigner signer = new PsSigner(psDomainParameters, publicKeyGroupManager.getW(), MessageDigest.getInstance(psOid.getMessageDigestName(), Crypto.getCryptoProvider()), new Random());
+			PsSigner signer = new PsSigner(psDomainParameters, publicKeyGroupManager.getW(), MessageDigest.getInstance(psOid.getMessageDigestName(), Crypto.getCryptoProvider()), new SecureRandom());
 			//IMPL check of authorization extensions used in TA (TR-03110 v2.2 2.2.3 Table 6)
 			signature = signer.sign(sectorIcc1, sectorIcc2, privateKeyIcc1.getS(), privateKeyIcc2.getS(), sectorPublicKey.getW(), psOid, message);
 		} catch (NoSuchAlgorithmException e) {
