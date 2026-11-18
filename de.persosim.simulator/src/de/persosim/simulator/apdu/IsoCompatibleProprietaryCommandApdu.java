@@ -26,7 +26,7 @@ public class IsoCompatibleProprietaryCommandApdu extends InterindustryCommandApd
 	@Override
 	public CommandApdu rewrapApdu(byte newSmStatus, byte[] commandData) {
 		byte [] newApdu = Utils.concatByteArrays(header, commandData);
-		newApdu[Iso7816.OFFSET_CLA] = (byte) ((byte) (getCla() & 0b11110011) | newSmStatus << 2);
+		newApdu[Iso7816.OFFSET_CLA] = (byte) ((getCla() & 0b11110011) | (newSmStatus & 0b11) << 2);
 		return new IsoCompatibleProprietaryCommandApdu(newApdu, this);
 	}
 
