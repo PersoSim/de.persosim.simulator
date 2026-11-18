@@ -2,22 +2,32 @@ package de.persosim.simulator.platform;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Calendar;
 import java.util.Collection;
+import java.util.Date;
+import java.util.GregorianCalendar;
 
 import org.junit.Before;
 import org.junit.Test;
 
 import de.persosim.simulator.cardobjects.CardObject;
+import de.persosim.simulator.cardobjects.DateAuxObject;
 import de.persosim.simulator.cardobjects.DedicatedFile;
 import de.persosim.simulator.cardobjects.DedicatedFileIdentifier;
 import de.persosim.simulator.cardobjects.ElementaryFile;
 import de.persosim.simulator.cardobjects.FileIdentifier;
 import de.persosim.simulator.cardobjects.MasterFile;
+import de.persosim.simulator.cardobjects.OidIdentifier;
 import de.persosim.simulator.cardobjects.ShortFileIdentifier;
 import de.persosim.simulator.exception.AccessDeniedException;
 import de.persosim.simulator.perso.DefaultPersoTestPki;
 import de.persosim.simulator.perso.Personalization;
+import de.persosim.simulator.protocols.Oid;
+import de.persosim.simulator.protocols.auxVerification.AuxOid;
 import de.persosim.simulator.test.PersoSimTestCase;
 import de.persosim.simulator.utils.HexString;
 
@@ -93,6 +103,53 @@ public class PersonalizationHelperTest extends PersoSimTestCase {
 	public void testGetFileFromPersoWrongFid() throws AccessDeniedException {
 		byte[] foundFile = PersonalizationHelper.getElementaryFileContentFromPerso(perso, 273, null);
 		assertEquals(null, foundFile);
+	}
+
+	/**
+	 * The date of expiry checked by auxiliary data verification follows a changed DG3.
+	 *
+	 * @throws AccessDeniedException
+	 */
+	@Test
+	public void testUpdateDateAuxObjectFromDg3() throws AccessDeniedException {
+		assertTrue(PersonalizationHelper.updateDateAuxObject(perso, AuxOid.id_DateOfExpiry, dateDataGroup(0x63, "20140131")));
+
+		assertEquals(date(2014, Calendar.JANUARY, 31), dateAuxObject(AuxOid.id_DateOfExpiry).getDate());
+	}
+
+	/**
+	 * The date of birth checked by age verification follows a changed DG8.
+	 *
+	 * @throws AccessDeniedException
+	 */
+	@Test
+	public void testUpdateDateAuxObjectFromDg8() throws AccessDeniedException {
+		assertTrue(PersonalizationHelper.updateDateAuxObject(perso, AuxOid.id_DateOfBirth, dateDataGroup(0x68, "19900215")));
+
+		assertEquals(date(1990, Calendar.FEBRUARY, 15), dateAuxObject(AuxOid.id_DateOfBirth).getDate());
+	}
+
+	/**
+	 * Only date objects are updated, the community ID is not a date.
+	 *
+	 * @throws AccessDeniedException
+	 */
+	@Test
+	public void testUpdateDateAuxObjectIgnoresOtherObjects() throws AccessDeniedException {
+		assertFalse(PersonalizationHelper.updateDateAuxObject(perso, AuxOid.id_CommunityID, dateDataGroup(0x63, "20140131")));
+	}
+
+	private static byte[] dateDataGroup(int tag, String date) {
+		return HexString.toByteArray(String.format("%02X0A1208", tag) + HexString.encode(date.getBytes(StandardCharsets.US_ASCII)));
+	}
+
+	private DateAuxObject dateAuxObject(Oid oid) {
+		MasterFile mf = PersonalizationHelper.getMasterFile(perso);
+		return (DateAuxObject) mf.findChildren(new OidIdentifier(oid)).iterator().next();
+	}
+
+	private static Date date(int year, int month, int day) {
+		return new GregorianCalendar(year, month, day).getTime();
 	}
 
 }

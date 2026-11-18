@@ -12,12 +12,14 @@ import org.globaltester.logging.tags.LogTag;
 
 import de.persosim.simulator.cardobjects.CardObject;
 import de.persosim.simulator.cardobjects.CardObjectIdentifier;
+import de.persosim.simulator.cardobjects.DateAuxObject;
 import de.persosim.simulator.cardobjects.DedicatedFile;
 import de.persosim.simulator.cardobjects.DedicatedFileIdentifier;
 import de.persosim.simulator.cardobjects.ElementaryFile;
 import de.persosim.simulator.cardobjects.FileIdentifier;
 import de.persosim.simulator.cardobjects.Iso7816LifeCycleState;
 import de.persosim.simulator.cardobjects.MasterFile;
+import de.persosim.simulator.cardobjects.OidIdentifier;
 import de.persosim.simulator.cardobjects.ShortFileIdentifier;
 import de.persosim.simulator.cardobjects.TrustPointCardObject;
 import de.persosim.simulator.cardobjects.TrustPointIdentifier;
@@ -29,12 +31,14 @@ import de.persosim.simulator.perso.DefaultPersonalization;
 import de.persosim.simulator.perso.Personalization;
 import de.persosim.simulator.perso.export.OrderedFileList;
 import de.persosim.simulator.perso.export.ProfileHelper;
+import de.persosim.simulator.protocols.Oid;
 import de.persosim.simulator.protocols.Tr03110;
 import de.persosim.simulator.protocols.ta.TerminalType;
 import de.persosim.simulator.seccondition.SecCondition;
 import de.persosim.simulator.tlv.Asn1;
 import de.persosim.simulator.tlv.ConstructedTlvDataObject;
 import de.persosim.simulator.tlv.PrimitiveTlvDataObject;
+import de.persosim.simulator.tlv.TlvDataObjectFactory;
 import de.persosim.simulator.tlv.TlvTag;
 import de.persosim.simulator.utils.HexString;
 
@@ -188,6 +192,33 @@ public final class PersonalizationHelper {
 	public static byte[] getElementaryFileContentFromPerso(Personalization perso, int fileIdentifier, CardObjectIdentifier df) throws AccessDeniedException {
 		ElementaryFile ef = getElementaryFileFromPerso(perso, fileIdentifier, df);
 		return (ef != null) ? ef.getContent() : null;
+	}
+
+	/**
+	 * Updates the {@link DateAuxObject} with the given OID in the master file from the data group the date is taken
+	 * from, e.g. the date of expiry from DG3. Auxiliary data verification checks against this object, not against
+	 * the data group, so both have to be changed together.
+	 *
+	 * @param perso            the {@link Personalization} to modify
+	 * @param oid              the OID of the date, e.g. {@code AuxOid.id_DateOfExpiry}
+	 * @param dataGroupContent the encoded data group holding the date
+	 * @return {@code true} if an object was updated; {@code false} if the personalization has none with this OID
+	 * @throws AccessDeniedException if the object can not be changed any more
+	 */
+	public static boolean updateDateAuxObject(Personalization perso, Oid oid, byte[] dataGroupContent)
+			throws AccessDeniedException {
+		MasterFile mf = getMasterFile(perso);
+		if (mf == null) {
+			return false;
+		}
+		boolean updated = false;
+		for (CardObject object : mf.findChildren(new OidIdentifier(oid))) {
+			if (object instanceof DateAuxObject dateAuxObject) {
+				dateAuxObject.setDate(TlvDataObjectFactory.createTLVDataObject(dataGroupContent));
+				updated = true;
+			}
+		}
+		return updated;
 	}
 
 	/**
