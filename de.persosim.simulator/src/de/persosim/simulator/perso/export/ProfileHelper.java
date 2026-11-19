@@ -53,6 +53,8 @@ import de.persosim.simulator.perso.ProfileId;
 import de.persosim.simulator.platform.CommandProcessor;
 import de.persosim.simulator.platform.PersonalizationHelper;
 import de.persosim.simulator.preferences.IniPreferenceStoreAccessor;
+import de.persosim.simulator.preferences.PersoSimPreferenceManager;
+import de.persosim.simulator.preferences.ProfileHistory;
 import de.persosim.simulator.protocols.Tr03110;
 import de.persosim.simulator.protocols.ri.Ri;
 import de.persosim.simulator.protocols.ri.RiOid;
@@ -68,13 +70,19 @@ public abstract class ProfileHelper
 	public static final String PERSO_FILES_PARENT_DIR = "profiles";
 	public static final String PERSO_FILE_SUFFIX = ".perso";
 	/**
-	 * Bundled profiles that are never shown: {@code DefaultPersoGt.perso} is the reference card the
-	 * simulator loads by itself and has the same data as {@code nPA_01_E-MUSTERMANN.perso}, so a second entry
-	 * with the same content would only confuse. Kept in one place, because everything that lists
-	 * profiles has to leave them out: the wizard's dropdowns and file dialog as well as the generated
-	 * profile overview.
+	 * Bundled profiles that are not shown: {@code DefaultPersoGt.perso} has the data of
+	 * {@code nPA_01_E-MUSTERMANN.perso}, but the CVCA certificates GlobalTester tests with. It is only needed
+	 * for tests together with GlobalTester, so it is offered only when {@link #PREF_SHOW_HIDDEN_PROFILES} is
+	 * set. Kept in one place, because everything that lists profiles has to leave them out: the wizard's
+	 * dropdowns, file dialog and profile history as well as the generated profile overview.
 	 */
 	public static final List<String> PROFILES_NOT_SHOWN = List.of("DefaultPersoGt.perso");
+	/**
+	 * Preference that offers the {@link #PROFILES_NOT_SHOWN} like every other profile when it is {@code true}.
+	 * It is set by hand in {@code de.persosim.simulator.prefs} while PersoSim is not running. PersoSim only
+	 * reads it and writes nothing but its initial value {@code false}.
+	 */
+	public static final String PREF_SHOW_HIDDEN_PROFILES = "PREF_SHOW_HIDDEN_PROFILES";
 	public static final String OVERLAY_PROFILES_FILES_ROOT_PATH = "profiles_overlays_root_path";
 	public static final String OVERLAY_PROFILES_FILES_PARENT_DIR = "profiles_overlays";
 	public static final String OVERLAY_PROFILE_FILE_SUFFIX = ".json";
@@ -132,11 +140,52 @@ public abstract class ProfileHelper
 
 	/**
 	 * @param fileName a profile file name, e.g. {@code nPA_01_E-MUSTERMANN.perso}
-	 * @return whether the profile may be shown in a list of profiles, see {@link #PROFILES_NOT_SHOWN}
+	 * @return whether the profile may be shown in a list of profiles, see {@link #profilesNotShown()}
 	 */
 	public static boolean isProfileShown(String fileName)
 	{
-		return fileName != null && !PROFILES_NOT_SHOWN.contains(fileName);
+		return fileName != null && !profilesNotShown().contains(fileName);
+	}
+
+	/**
+	 * @return the profiles to leave out of every list: {@link #PROFILES_NOT_SHOWN}, or none when
+	 *         {@link #PREF_SHOW_HIDDEN_PROFILES} is {@code true}
+	 */
+	public static List<String> profilesNotShown()
+	{
+		return showHiddenProfiles() ? List.of() : PROFILES_NOT_SHOWN;
+	}
+
+	/** @return whether {@link #PREF_SHOW_HIDDEN_PROFILES} is {@code true} */
+	public static boolean showHiddenProfiles()
+	{
+		return Boolean.parseBoolean(PersoSimPreferenceManager.getPreference(PREF_SHOW_HIDDEN_PROFILES));
+	}
+
+	/**
+	 * Checks {@link #PREF_SHOW_HIDDEN_PROFILES} at startup. A missing preference is written with its initial
+	 * value {@code false}. If it is {@code true}, the profile history is kept as it is. Otherwise the
+	 * {@link #PROFILES_NOT_SHOWN} are removed from the profile history, so it offers nothing that is hidden.
+	 */
+	public static void checkHiddenProfilesSetting()
+	{
+		LogTag tag = new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID);
+		if (PersoSimPreferenceManager.getPreference(PREF_SHOW_HIDDEN_PROFILES) == null) {
+			PersoSimPreferenceManager.storePreference(PREF_SHOW_HIDDEN_PROFILES, Boolean.FALSE.toString(), false);
+			log("Preference " + PREF_SHOW_HIDDEN_PROFILES + " written with its initial value false.", LogLevel.INFO, tag);
+		}
+		if (showHiddenProfiles()) {
+			log(PREF_SHOW_HIDDEN_PROFILES + " is true: the hidden profiles " + PROFILES_NOT_SHOWN
+					+ " are offered for tests.", LogLevel.INFO, tag);
+			return;
+		}
+		for (String path : ProfileHistory.get()) {
+			if (PROFILES_NOT_SHOWN.contains(new File(path).getName())) {
+				ProfileHistory.remove(path);
+				log("Hidden profile '" + path + "' removed from the profile history, " + PREF_SHOW_HIDDEN_PROFILES
+						+ " is not true.", LogLevel.INFO, tag);
+			}
+		}
 	}
 
 	private static IniPreferenceStoreAccessor preferenceStoreAccessor = null;

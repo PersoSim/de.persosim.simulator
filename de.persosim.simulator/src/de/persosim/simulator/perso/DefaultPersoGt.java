@@ -23,8 +23,9 @@ import de.persosim.simulator.tlv.ConstructedTlvDataObject;
 public class DefaultPersoGt extends ProfileNPA01 {
 
 	/**
-	 * The reference card keeps a PUK without a reset retry counter: it is not offered on the Profile Selection
-	 * page, and a test run against it must not be able to use up its PUK.
+	 * The reference card keeps a PUK without a reset retry counter: it is offered on the Profile Selection page
+	 * only for tests ({@link de.persosim.simulator.perso.export.ProfileHelper#PREF_SHOW_HIDDEN_PROFILES}), and a
+	 * test run against it must not be able to use up its PUK.
 	 */
 	@Override
 	protected int getPukResetRetryCounter() {
