@@ -21,6 +21,8 @@ import org.eclipse.e4.ui.model.application.ui.menu.MMenu;
 import org.eclipse.e4.ui.model.application.ui.menu.MMenuElement;
 import org.eclipse.e4.ui.model.application.ui.menu.MMenuFactory;
 import org.eclipse.e4.ui.workbench.modeling.EModelService;
+import org.globaltester.logging.BasicLogger;
+import org.globaltester.logging.tags.LogLevel;
 import org.osgi.framework.Bundle;
 
 import de.persosim.simulator.ui.utils.FileComparator;
@@ -70,7 +72,7 @@ public class DynamicPersoTemplateMenuItem {
 	            populateMenu(parentMenu, folder);
 	        }
 		} catch (IOException e) {
-			e.printStackTrace();
+			BasicLogger.logException(DynamicPersoTemplateMenuItem.class, e, LogLevel.ERROR);
 		}
 	}
 	

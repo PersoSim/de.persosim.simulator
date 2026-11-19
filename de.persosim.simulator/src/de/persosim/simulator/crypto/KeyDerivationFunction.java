@@ -64,7 +64,7 @@ public class KeyDerivationFunction {
 			}
 		} catch (NoSuchAlgorithmException e) {
 			/* this is not supposed to happen */
-			e.printStackTrace();
+			BasicLogger.logException(KeyDerivationFunction.class, e, LogLevel.ERROR);
 		}
 	}
 

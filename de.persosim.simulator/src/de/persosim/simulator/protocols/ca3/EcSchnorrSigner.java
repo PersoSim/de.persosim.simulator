@@ -14,6 +14,8 @@ import de.persosim.simulator.crypto.DomainParameterSetEcdh;
 import de.persosim.simulator.crypto.Tr03111Utils;
 import de.persosim.simulator.utils.HexString;
 import de.persosim.simulator.utils.Utils;
+import org.globaltester.logging.BasicLogger;
+import org.globaltester.logging.tags.LogLevel;
 
 /**
  * This class provides functionality for creating and verifying ECSchnorr
@@ -179,7 +181,7 @@ public class EcSchnorrSigner {
     		hashH = messageDigest.digest();
     		log(EcSchnorrSigner.class, "hash is: " + HexString.encode(hashH));
     	} catch (Exception e) {
-    		e.printStackTrace();
+    		BasicLogger.logException(EcSchnorrSigner.class, e, LogLevel.ERROR);
     		hashH = new byte[0];
     	}
 

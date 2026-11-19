@@ -136,7 +136,7 @@ public class PersonalizationFactory
 			marshal(pers, fileWriter);
 		}
 		catch (IOException e) {
-			e.printStackTrace();
+			BasicLogger.logException(PersonalizationFactory.class, e, LogLevel.ERROR);
 		}
 	}
 
@@ -153,7 +153,7 @@ public class PersonalizationFactory
 			file.close();
 		}
 		catch (IOException e) {
-			e.printStackTrace();
+			BasicLogger.logException(PersonalizationFactory.class, e, LogLevel.ERROR);
 		}
 	}
 

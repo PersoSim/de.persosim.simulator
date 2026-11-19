@@ -585,7 +585,7 @@ public class CommandParser
 	{
 		log(CommandParser.class, "Exception: " + e.getMessage(), LogLevel.INFO);
 		logException(e.getMessage(), e, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
-		e.printStackTrace();
+		BasicLogger.logException(CommandParser.class, e, LogLevel.ERROR);
 	}
 
 	/**
