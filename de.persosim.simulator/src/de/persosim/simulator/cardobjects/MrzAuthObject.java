@@ -64,6 +64,7 @@ public class MrzAuthObject extends PasswordAuthObject {
 	 * @return the input String used to compute the common secret from the MRZ
 	 * @throws NoSuchAlgorithmException
 	 */
+	@SuppressWarnings("java:S4790") // the MRZ password of PACE is a SHA-1 hash (BSI TR-03110)
 	private static byte[] constructMrzPassword(String machineReadableZone)
 			throws NoSuchAlgorithmException {
 		byte[] digestInput = null;

@@ -117,6 +117,7 @@ public class RiOid extends GenericOid implements Ri, TlvConstants {
 	 * @throws NoSuchAlgorithmException
 	 * @throws NoSuchProviderException
 	 */
+	@SuppressWarnings("java:S4790") // the RI OID selects the hash, SHA-1 and SHA-224 included (BSI TR-03110)
 	public MessageDigest getHash() throws NoSuchAlgorithmException,
 			NoSuchProviderException {
 		switch (getHashAsByte()) {
