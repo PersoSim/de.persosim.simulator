@@ -62,8 +62,11 @@ public class PersonalizationFactory
 	/** How far into a file {@link #readRootType(Path)} looks for the root element. */
 	private static final int ROOT_ELEMENT_LOOKAHEAD = 4096;
 
-	/** The first real element of the file. An XML declaration, a comment or a doctype is skipped. */
-	private static final Pattern ROOT_ELEMENT_PATTERN = Pattern.compile("<([A-Za-z_][^\\s/>]*)([^>]*)>");
+	/**
+	 * The first real element of the file. An XML declaration, a comment or a doctype is skipped. Possessive,
+	 * since giving back characters of the name or the attributes can never lead to a match.
+	 */
+	private static final Pattern ROOT_ELEMENT_PATTERN = Pattern.compile("<([A-Za-z_][^\\s/>]*+)([^>]*+)>");
 
 	private static final Pattern ROOT_CLASS_ATTRIBUTE_PATTERN = Pattern.compile("class\\s*=\\s*\"([^\"]*)\"");
 
