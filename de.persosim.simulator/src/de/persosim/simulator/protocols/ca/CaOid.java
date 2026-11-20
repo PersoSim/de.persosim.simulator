@@ -80,13 +80,10 @@ public class CaOid extends GenericOid implements Ca {
 			String cipherName = getSymmetricCipherAlgorithmNameModePadding();
 			String macName = getMacName();
 			
-			switch (CryptoUtil.getCipherNameAsString(cipherName)) {
-			case "AES":
-				cryptoSupportCache = new CryptoSupportAes(cipherName, macName);
-				break;
-			default:
+			if (!"AES".equals(CryptoUtil.getCipherNameAsString(cipherName))) {
 				throw new IllegalArgumentException("algorithm " + cipherName + " is unknown or not supported");
 			}
+			cryptoSupportCache = new CryptoSupportAes(cipherName, macName);
 		}
 		
 		return cryptoSupportCache;
@@ -101,16 +98,11 @@ public class CaOid extends GenericOid implements Ca {
 	 * @return the used cipher algorithm name, mode and padding
 	 */
 	public String getSymmetricCipherAlgorithmNameModePadding() {
-		switch (this.getSymmetricCipherAndKeySizeAsByte()) {
-		case Tr03110.AES_CBC_CMAC_128:
-			return AES_CBC_NO_PADDING;
-		case Tr03110.AES_CBC_CMAC_192:
-			return AES_CBC_NO_PADDING;
-		case Tr03110.AES_CBC_CMAC_256:
-			return AES_CBC_NO_PADDING;
-		default:
+		byte cipher = this.getSymmetricCipherAndKeySizeAsByte();
+		if (cipher != Tr03110.AES_CBC_CMAC_128 && cipher != Tr03110.AES_CBC_CMAC_192 && cipher != Tr03110.AES_CBC_CMAC_256) {
 			throw new InvalidParameterException("no or invalid symmetric cipher selected");
 		}
+		return AES_CBC_NO_PADDING;
 	}
 	
 	/**
@@ -159,12 +151,10 @@ public class CaOid extends GenericOid implements Ca {
 	 * @return the MAC name indicated by the OID
 	 */
 	public String getMacName() {
-		switch (this.getSymmetricCipherAlgorithmName()) {
-		case "AES":
-			return "aescmac";
-		default:
+		if (!"AES".equals(this.getSymmetricCipherAlgorithmName())) {
 			throw new InvalidParameterException("no or invalid mac selected");
 		}
+		return "aescmac";
 	}
 	
 	/*----------------------------------------------------------------*/
