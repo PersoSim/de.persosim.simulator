@@ -32,6 +32,7 @@ import de.persosim.simulator.utils.Utils;
 public class Tr03110UtilsDefaultProvider implements Tr03110UtilsProvider {
 
 	@Override
+	@SuppressWarnings("java:S1166") // null when the data is no EC public key
 	public CvPublicKey parseCvPublicKey(ConstructedTlvDataObject publicKeyData) {
 		try {
 			return new CvEcPublicKey(publicKeyData);

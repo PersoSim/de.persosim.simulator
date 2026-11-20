@@ -203,6 +203,7 @@ public class PersonalizationFactory
 	 *         element at all
 	 */
 	@Nullable
+	@SuppressWarnings("java:S1166") // a file that cannot be read has no root type, the caller decides
 	public static String readRootType(Path persoFile)
 	{
 		String head;
