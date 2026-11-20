@@ -7,6 +7,7 @@ package de.persosim.simulator.apdumatching;
  * @author slutters
  * 
  */
+@SuppressWarnings("java:S1214") // implemented by the protocols and APDU specifications
 public interface ApduSpecificationConstants {
 
 	/*

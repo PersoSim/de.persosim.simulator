@@ -9,6 +9,7 @@ import java.util.regex.Pattern;
  * @author amay
  * 
  */
+@SuppressWarnings("java:S1214") // implemented by the ASN.1 types and TLV classes
 public interface Asn1 {
 
 	// tag classes

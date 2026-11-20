@@ -5,10 +5,15 @@ import de.persosim.simulator.protocols.Oid;
 import de.persosim.simulator.utils.HexString;
 
 /**
- * This interface defines constants unique to the TR-03111 specification.
+ * This class defines constants unique to the TR-03111 specification.
  *
  */
-public interface Tr03111 {
+public final class Tr03111 {
+
+	private Tr03111() {
+		// constants only
+	}
+
 	
 //                                                              0x00 itu-t(0)
 //                                                                    0x04 identified-organization(4)

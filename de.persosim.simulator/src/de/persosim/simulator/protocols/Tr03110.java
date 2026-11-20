@@ -8,6 +8,7 @@ import de.persosim.simulator.utils.HexString;
  * @author slutters
  *
  */
+@SuppressWarnings("java:S1214") // implemented by many protocols, also in other repositories
 public interface Tr03110 {
 	
 //                                                              0x00 itu-t(0)

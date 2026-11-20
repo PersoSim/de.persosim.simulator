@@ -6,6 +6,7 @@ package de.persosim.simulator.tlv;
  * @author slutters
  *
  */
+@SuppressWarnings("java:S1214") // implemented by many classes, also in other repositories and test scripts
 public interface TlvConstants {
 	public static final TlvTag TAG_06 = new TlvTag((byte) 0x06);
 	public static final TlvTag TAG_42 = new TlvTag((byte) 0x42);
