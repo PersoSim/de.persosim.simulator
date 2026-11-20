@@ -22,8 +22,8 @@ public class Activator implements BundleActivator
 		// BasicLogger.log("START Activator Simulator SOAP", LogLevel.TRACE, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
 		PersoSimPreferenceManager.setPreferenceAccessorIfNotAvailable(new EclipsePreferenceAccessor());
 
-		Activator.context = context;
-		plugin = this;
+		setContext(context);
+		setPlugin(this);
 
 		enablePersoSimRemoteControlService();
 
@@ -60,7 +60,17 @@ public class Activator implements BundleActivator
 	public void stop(BundleContext context) throws Exception
 	{
 		disablePersoSimRemoteControlService();
-		Activator.context = null;
+		setContext(null);
+	}
+
+	private static void setContext(BundleContext bundleContext)
+	{
+		context = bundleContext;
+	}
+
+	private static void setPlugin(Activator activator)
+	{
+		plugin = activator;
 	}
 
 	public static BundleContext getContext()

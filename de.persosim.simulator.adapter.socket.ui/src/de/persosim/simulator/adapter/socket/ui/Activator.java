@@ -50,8 +50,8 @@ public class Activator implements BundleActivator, SimulatorProvider, CommProvid
 	public void start(BundleContext bundleContext) throws Exception
 	{
 		BasicLogger.log("START Activator Adapter Socket UI", LogLevel.TRACE, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
-		context = bundleContext;
-		plugin = this;
+		setContext(bundleContext);
+		setPlugin(this);
 		PersoSimPreferenceManager.setPreferenceAccessorIfNotAvailable(new EclipsePreferenceAccessor());
 		serviceTracker = new ServiceTracker<>(bundleContext, Simulator.class.getName(), new ServiceTrackerCustomizer<Simulator, Simulator>() {
 
@@ -70,10 +70,7 @@ public class Activator implements BundleActivator, SimulatorProvider, CommProvid
 			@Override
 			public void removedService(ServiceReference<Simulator> reference, Simulator service)
 			{
-				if (vSmartCardSimulatorSocket != null) {
-					vSmartCardSimulatorSocket.stop();
-					vSmartCardSimulatorSocket = null;
-				}
+				releaseVsmartcardSocket();
 				stopCLVerifyA();
 			}
 		});
@@ -82,7 +79,7 @@ public class Activator implements BundleActivator, SimulatorProvider, CommProvid
 		CommManager.addCommProvider(this);
 
 		mapConfiguration();
-		simulatorClVerifyConnector = SimulatorClVerifyConnector.getInstance();
+		setClVerifyConnector(SimulatorClVerifyConnector.getInstance());
 
 		BasicLogger.log("END Activator Adapter Socket UI", LogLevel.TRACE, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
 	}
@@ -90,7 +87,31 @@ public class Activator implements BundleActivator, SimulatorProvider, CommProvid
 	@Override
 	public void stop(BundleContext bundleContext) throws Exception
 	{
-		context = null;
+		setContext(null);
+	}
+
+	private static void setContext(BundleContext bundleContext)
+	{
+		context = bundleContext;
+	}
+
+	private static void setPlugin(Activator activator)
+	{
+		plugin = activator;
+	}
+
+	private static void setClVerifyConnector(SimulatorClVerifyConnector connector)
+	{
+		simulatorClVerifyConnector = connector;
+	}
+
+	/** Stops the vsmartcard socket if there is one, running or not. */
+	private static void releaseVsmartcardSocket()
+	{
+		if (vSmartCardSimulatorSocket != null) {
+			vSmartCardSimulatorSocket.stop();
+			vSmartCardSimulatorSocket = null;
+		}
 	}
 
 	@Override

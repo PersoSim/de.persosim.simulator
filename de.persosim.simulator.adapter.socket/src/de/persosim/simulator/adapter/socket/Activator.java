@@ -50,8 +50,15 @@ public class Activator implements BundleActivator, SimulatorProvider
 		LinkedListLogListener.installShared(); // cache for the log window, before anything is logged here
 		de.persosim.simulator.Activator.getDefault(); // switch logging to logging tab in gui
 		BasicLogger.log("START Activator Adapter Socket", LogLevel.TRACE, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
-		Activator.context = bundleContext;
-		gtSimulatorSocket = new SocketAdapter(GT_SIM_PORT, new GlobalTesterProtocol(this));
+		startSocket(bundleContext, this);
+		BasicLogger.log("END Activator Adapter Socket", LogLevel.TRACE, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
+	}
+
+	/** Opens the GlobalTester socket while a simulator service is available. */
+	private static void startSocket(BundleContext bundleContext, Activator activator)
+	{
+		context = bundleContext;
+		gtSimulatorSocket = new SocketAdapter(GT_SIM_PORT, new GlobalTesterProtocol(activator));
 		serviceTracker = new ServiceTracker<>(bundleContext, Simulator.class.getName(), new ServiceTrackerCustomizer<Simulator, Simulator>() {
 
 			@Override
@@ -75,7 +82,6 @@ public class Activator implements BundleActivator, SimulatorProvider
 			}
 		});
 		serviceTracker.open();
-		BasicLogger.log("END Activator Adapter Socket", LogLevel.TRACE, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
 	}
 
 	/*
@@ -85,7 +91,12 @@ public class Activator implements BundleActivator, SimulatorProvider
 	 */
 	public void stop(BundleContext bundleContext) throws Exception
 	{
-		Activator.context = null;
+		stopSocket();
+	}
+
+	private static void stopSocket()
+	{
+		context = null;
 		serviceTracker.close();
 	}
 

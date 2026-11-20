@@ -12,11 +12,15 @@ public class Activator implements BundleActivator {
 	}
 
 	public void start(BundleContext bundleContext) throws Exception {
-		Activator.context = bundleContext;
+		setContext(bundleContext);
 	}
 
 	public void stop(BundleContext bundleContext) throws Exception {
-		Activator.context = null;
+		setContext(null);
+	}
+
+	private static void setContext(BundleContext bundleContext) {
+		context = bundleContext;
 	}
 
 }
