@@ -41,7 +41,7 @@ public class ProtocolConverter implements Converter {
 			}
 			return protocol.getDeclaredConstructor().newInstance();
 		} catch (InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException | NoSuchMethodException | SecurityException e) {
-			throw new XStreamException (protocolName + " is unknown, unmarshaling failed!");
+			throw new XStreamException (protocolName + " is unknown, unmarshaling failed!", e);
 		}
 	}
 }

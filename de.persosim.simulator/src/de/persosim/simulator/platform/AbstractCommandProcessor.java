@@ -436,7 +436,7 @@ public abstract class AbstractCommandProcessor extends Layer implements CardStat
 			getObjectTree().setSecStatus(securityStatus);
 		}
 		catch (AccessDeniedException e) {
-			throw new ProcessingException(SW_6FFF_IMPLEMENTATION_ERROR, "something went wrong reinitializing the command processor");
+			throw new ProcessingException(SW_6FFF_IMPLEMENTATION_ERROR, "something went wrong reinitializing the command processor", e);
 		}
 
 		for (Protocol protocol : protocols) {

@@ -70,7 +70,7 @@ public abstract class AbstractCardObject implements CardObject {
 		try {
 			newChild.setSecStatus(securityStatus);
 		} catch (AccessDeniedException e) {
-			throw new ObjectNotModifiedException("A new child should have security access restriction that allows setting the security status");
+			throw new ObjectNotModifiedException("A new child should have security access restriction that allows setting the security status", e);
 		}
 	}
 

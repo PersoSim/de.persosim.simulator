@@ -99,7 +99,7 @@ public abstract class PsProtocol implements Protocol, Iso7816, ApduSpecification
 			try {
 				return cryptographicMechanismReferenceData.getValueField();
 			} catch (RuntimeException e) {
-				throw new ProcessingException (PlatformUtil.SW_4A80_WRONG_DATA, e.getMessage());
+				throw new ProcessingException (PlatformUtil.SW_4A80_WRONG_DATA, e.getMessage(), e);
 			}
 		} else {
 			throw new ProcessingException (PlatformUtil.SW_4A88_REFERENCE_DATA_NOT_FOUND, "The cryptographic mechanism reference data is missing");
@@ -125,7 +125,7 @@ public abstract class PsProtocol implements Protocol, Iso7816, ApduSpecification
 		try {
 			cardObject = CardObjectUtils.getSpecificChild(cardState.getMasterFile(), keyIdentifier, new OidIdentifier(psOid));
 		} catch (IllegalArgumentException e) {
-			throw new ProcessingException(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, e.getMessage());
+			throw new ProcessingException(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, e.getMessage(), e);
 		}
 		return cardObject;
 	}
@@ -136,7 +136,7 @@ public abstract class PsProtocol implements Protocol, Iso7816, ApduSpecification
 		try {
 			cardObject = CardObjectUtils.getSpecificChild(file, typeIdentifier, new OidIdentifier(getGenericPsxOid()));
 		} catch (IllegalArgumentException e) {
-			throw new ProcessingException(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, e.getMessage());
+			throw new ProcessingException(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, e.getMessage(), e);
 		}
 		return (PsAuthInfo) cardObject;
 	}
@@ -223,7 +223,7 @@ public abstract class PsProtocol implements Protocol, Iso7816, ApduSpecification
 			try {
 				hashAlgorithm = MessageDigest.getInstance(taMechanism.getSectorPublicKeyHashAlgorithm(), Crypto.getCryptoProvider());
 			} catch (NoSuchAlgorithmException e1) {
-				throw new ProcessingException(Iso7816.SW_6FFF_IMPLEMENTATION_ERROR, "The hash algorithm for checking the public key could not be instantiated");
+				throw new ProcessingException(Iso7816.SW_6FFF_IMPLEMENTATION_ERROR, "The hash algorithm for checking the public key could not be instantiated", e1);
 			}
 
 			TerminalSectorForPseudonymousSignaturesCertificateExtension terminalSectorForPseudonymousSignaturesCertificateExtension = null;
@@ -335,7 +335,7 @@ public abstract class PsProtocol implements Protocol, Iso7816, ApduSpecification
 			//IMPL check of authorization extensions used in TA (TR-03110 v2.2 2.2.3 Table 6)
 			signature = signer.sign(sectorIcc1, sectorIcc2, privateKeyIcc1.getS(), privateKeyIcc2.getS(), sectorPublicKey.getW(), psOid, message);
 		} catch (NoSuchAlgorithmException e) {
-			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, e.getMessage());
+			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, e.getMessage(), e);
 		}
 
 		return signature;
@@ -362,7 +362,7 @@ public abstract class PsProtocol implements Protocol, Iso7816, ApduSpecification
 		try{
 			primitive84 = new PrimitiveTlvDataObject(TAG_84, PsSignature.encode(signature, psOid.getMessageDigestSize(), psDomainParameters.getPublicPointReferenceLengthL()));
 		} catch(IllegalArgumentException e) {
-			throw new ProcessingException(SW_6FFF_IMPLEMENTATION_ERROR, e.getMessage());
+			throw new ProcessingException(SW_6FFF_IMPLEMENTATION_ERROR, e.getMessage(), e);
 		}
 
 		constructedData.addTlvDataObject(primitive84);

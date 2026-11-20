@@ -169,7 +169,7 @@ public class DomainParameterSetEcdh implements DomainParameterSet, TlvConstants 
 			ecPublicKey = (ECPublicKey) keyPair.getPublic();
 			ecPrivateKey = (ECPrivateKey) keyPair.getPrivate();
 		} catch (ClassCastException e) {
-			throw new IllegalArgumentException("key pair must be EC");
+			throw new IllegalArgumentException("key pair must be EC", e);
 		}
 
 		EllipticCurve ec = ecParameterSpec.getCurve();
@@ -334,9 +334,9 @@ public class DomainParameterSetEcdh implements DomainParameterSet, TlvConstants 
 			KeyFactory keyFactory = KeyFactory.getInstance(getKeyAgreementAlgorithm(), cryptoProvider);
 			mappedPublicKey = keyFactory.generatePublic(reconstructedPublicKeySpec);
 		} catch (NoSuchAlgorithmException e) {
-			throw new IllegalArgumentException("invalid key agreement algorithm");
+			throw new IllegalArgumentException("invalid key agreement algorithm", e);
 		} catch (InvalidKeySpecException e) {
-			throw new IllegalArgumentException(INVALID_PUBLIC_KEY);
+			throw new IllegalArgumentException(INVALID_PUBLIC_KEY, e);
 		}
 
 		return (ECPublicKey) mappedPublicKey;
@@ -350,9 +350,9 @@ public class DomainParameterSetEcdh implements DomainParameterSet, TlvConstants 
 			KeyFactory keyFactory = KeyFactory.getInstance(getKeyAgreementAlgorithm(), Crypto.getCryptoProvider());
 			privateKey = keyFactory.generatePrivate(reconstructedPrivateKeySpec);
 		} catch (NoSuchAlgorithmException e) {
-			throw new IllegalArgumentException("invalid key agreement algorithm");
+			throw new IllegalArgumentException("invalid key agreement algorithm", e);
 		} catch (InvalidKeySpecException e) {
-			throw new IllegalArgumentException(INVALID_PUBLIC_KEY);
+			throw new IllegalArgumentException(INVALID_PUBLIC_KEY, e);
 		}
 
 		return (ECPrivateKey) privateKey;

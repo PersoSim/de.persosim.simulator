@@ -90,7 +90,7 @@ public class Ca3Protocol extends de.persosim.simulator.protocols.ca.CaProtocol {
 		try {
 			ephemeralKeyPairPicc = CryptoUtil.generateKeyPair(caDomainParameters, Crypto.getSecureRandom());
 		} catch (NoSuchAlgorithmException | NoSuchProviderException | InvalidAlgorithmParameterException e) {
-			throw new ProcessingException(Iso7816.SW_6FFF_IMPLEMENTATION_ERROR, e.getMessage());
+			throw new ProcessingException(Iso7816.SW_6FFF_IMPLEMENTATION_ERROR, e.getMessage(), e);
 		}
 		return ephemeralKeyPairPicc;
 	}

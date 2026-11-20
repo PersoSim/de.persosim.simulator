@@ -8,4 +8,8 @@ public class CarParameterInvalidException extends Exception {
 		super(arg0);
 	}
 
+	public CarParameterInvalidException(String message, Throwable cause) {
+		super(message, cause);
+	}
+
 }

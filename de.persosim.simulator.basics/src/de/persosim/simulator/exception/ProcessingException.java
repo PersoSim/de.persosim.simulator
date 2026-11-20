@@ -11,6 +11,10 @@ public class ProcessingException extends GeneralException {
 	public ProcessingException(short statusWord, String message) {
 		super(statusWord, message);
 	}
+
+	public ProcessingException(short statusWord, String message, Throwable cause) {
+		super(statusWord, message, cause);
+	}
 	
 	public static void throwIt(short reason) {
 		throw new ProcessingException(reason, "");

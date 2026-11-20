@@ -248,7 +248,7 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 					new ProtocolUpdate(true));
 		} catch (AccessDeniedException e) {
 			throw new ProcessingException(Iso7816.SW_6982_SECURITY_STATUS_NOT_SATISFIED,
-					"The used file can not be erased due to access conditions.");
+					"The used file can not be erased due to access conditions.", e);
 		}
 	}
 
@@ -300,9 +300,9 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 					new ProtocolUpdate(true));
 
 		} catch (AccessDeniedException e) {
-			throw new ProcessingException(Iso7816.SW_6982_SECURITY_STATUS_NOT_SATISFIED, "The used file can not be erased due to access conditions.");
+			throw new ProcessingException(Iso7816.SW_6982_SECURITY_STATUS_NOT_SATISFIED, "The used file can not be erased due to access conditions.", e);
 		} catch (IllegalArgumentException e){
-			throw new ProcessingException(Iso7816.SW_6984_REFERENCE_DATA_NOT_USABLE, "The given offsets are invalid.");
+			throw new ProcessingException(Iso7816.SW_6984_REFERENCE_DATA_NOT_USABLE, "The given offsets are invalid.", e);
 		}
 
 	}

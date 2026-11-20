@@ -82,7 +82,7 @@ public class CertificateBody extends ReducedCertificateBody {
 			certificateExpirationDate = Tr03110Utils.parseDate(tagExpDate.getValueField(), false);
 			certificateEffectiveDate = Tr03110Utils.parseDate(tagEffDate.getValueField(), false);
 		} catch (NotParseableException | IllegalArgumentException e) {
-			throw new CertificateNotParseableException("The date could not be parsed: " + e.getMessage());
+			throw new CertificateNotParseableException("The date could not be parsed: " + e.getMessage(), e);
 		}
 		
 		if (certificateExpirationDate.before(certificateEffectiveDate)){

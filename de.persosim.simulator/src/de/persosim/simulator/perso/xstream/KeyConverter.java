@@ -116,6 +116,7 @@ public class KeyConverter implements Converter
 			}
 			catch (InvalidKeySpecException | NoSuchAlgorithmException e2) {
 				log("this is also not a valid private key", LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
+				e2.addSuppressed(e1);
 				throw new XStreamException("Neither a valid public nor private key could be extracted", e2);
 			}
 		}

@@ -200,7 +200,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 					return TerminalType.getFromOid(ceMechanism.getOidForTa());
 				} catch (IllegalArgumentException e) {
 					throw new ProcessingException(Iso7816.SW_6982_SECURITY_STATUS_NOT_SATISFIED,
-							"Previous PACE protocol did not provide information about terminal type.");
+							"Previous PACE protocol did not provide information about terminal type.", e);
 				}
 			}
 		} else if (CAPAMechanism.class.getCanonicalName().equals(secMechanism.getCanonicalName())) {
@@ -214,7 +214,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 					return TerminalType.getFromOid(ceMechanism.getTerminalTypeOid());
 				} catch (IllegalArgumentException e) {
 					throw new ProcessingException(Iso7816.SW_6982_SECURITY_STATUS_NOT_SATISFIED,
-							"Previous CAPA protocol did not provide information about terminal type.");
+							"Previous CAPA protocol did not provide information about terminal type.", e);
 				}
 			}
 		}
@@ -374,7 +374,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 			try {
 				return new TaOid(cryptographicMechanismReferenceDataReconstructed.getValueField());
 			} catch (IllegalArgumentException e) {
-				throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "The cryptographic mechanism reference encoding is invalid");
+				throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "The cryptographic mechanism reference encoding is invalid", e);
 			}
 		} else {
 			throw new ProcessingException(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "The public key reference data is missing");
@@ -391,7 +391,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 					throw new ProcessingException(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "The referenced public key could not be found");
 				}
 			} catch (CarParameterInvalidException e) {
-				throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "The public key reference data is invalid");
+				throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "The public key reference data is invalid", e);
 			}
 		} else {
 			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "The public key reference data is missing");
@@ -419,7 +419,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 					try {
 						foundAuxData.add(new AuthenticatedAuxiliaryData(new GenericOid(objectIdentifier.getValueField()), discretionaryData.getValueField()));
 					} catch (IllegalArgumentException e) {
-						throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "Invalid encoding of the auxiliary data, object identifier not parseable");
+						throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "Invalid encoding of the auxiliary data, object identifier not parseable", e);
 					}
 				}
 			} else {

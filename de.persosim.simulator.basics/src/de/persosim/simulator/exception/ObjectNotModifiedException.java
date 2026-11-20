@@ -15,4 +15,8 @@ public class ObjectNotModifiedException extends RuntimeException {
 		super(message);
 	}
 
+	public ObjectNotModifiedException(String message, Throwable cause) {
+		super(message, cause);
+	}
+
 }

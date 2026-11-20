@@ -17,6 +17,11 @@ public abstract class GeneralException extends RuntimeException {
 		this.statusWord = statusWord;
 	}
 	
+	public GeneralException(short statusWord, String message, Throwable cause) {
+		super(message, cause);
+		this.statusWord = statusWord;
+	}
+
 	public GeneralException(short statusWord) {
 		this(statusWord, "");
 	}
