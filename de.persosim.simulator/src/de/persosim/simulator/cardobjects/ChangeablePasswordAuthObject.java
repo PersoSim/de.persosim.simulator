@@ -12,6 +12,8 @@ import de.persosim.simulator.seccondition.SecCondition;
  *
  */
 public class ChangeablePasswordAuthObject extends PasswordAuthObject {
+	private static final String BYTES_LONG = " bytes long";
+
 
 	protected int minLengthOfPasswordInBytes;
 	protected int maxLengthOfPasswordInBytes;
@@ -46,11 +48,11 @@ public class ChangeablePasswordAuthObject extends PasswordAuthObject {
 
 		if (password.length < minLengthOfPasswordInBytes) {
 			throw new IllegalArgumentException(passwordName + " must be at least " + minLengthOfPasswordInBytes
-					+ " bytes long but is only " + password.length + " bytes long");
+					+ " bytes long but is only " + password.length + BYTES_LONG);
 		}
 		if (password.length > maxLengthOfPasswordInBytes) {
 			throw new IllegalArgumentException(passwordName + " must be at most " + maxLengthOfPasswordInBytes
-					+ " bytes long but is " + password.length + " bytes long");
+					+ " bytes long but is " + password.length + BYTES_LONG);
 		}
 
 		this.minLengthOfPasswordInBytes = minLengthOfPasswordInBytes;
@@ -77,11 +79,11 @@ public class ChangeablePasswordAuthObject extends PasswordAuthObject {
 		if (!getLifeCycleState().isPersonalizationPhase()) {
 			if (newPassword.length < minLengthOfPasswordInBytes) {
 				throw new IllegalArgumentException("new " + passwordName + " must be at least "
-						+ minLengthOfPasswordInBytes + " bytes long but is only " + newPassword.length + " bytes long");
+						+ minLengthOfPasswordInBytes + " bytes long but is only " + newPassword.length + BYTES_LONG);
 			}
 			if (newPassword.length > maxLengthOfPasswordInBytes) {
 				throw new IllegalArgumentException("new " + passwordName + " must be at most "
-						+ maxLengthOfPasswordInBytes + " bytes long but is " + newPassword.length + " bytes long");
+						+ maxLengthOfPasswordInBytes + " bytes long but is " + newPassword.length + BYTES_LONG);
 			}
 
 		}

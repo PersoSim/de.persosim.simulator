@@ -46,6 +46,12 @@ import de.persosim.simulator.utils.Utils;
 
 public class PinProtocol implements Protocol, Iso7816, Tr03110, TlvConstants, ApduSpecificationConstants, InfoSource
 {
+
+	private static final String VALUE_IS = " is: ";
+	private static final String RETRY_COUNTER_IS = " retry counter is: ";
+	private static final String NOT_APPLICABLE = "APDU can not be processed, this protocol is not applicable.";
+	private static final String PIN_NOT_FOUND = "PIN object not found";
+
 	protected ApduSpecification apduSpecification;
 	protected CardStateAccessor cardState;
 	protected ProcessingData processingData;
@@ -125,7 +131,7 @@ public class PinProtocol implements Protocol, Iso7816, Tr03110, TlvConstants, Ap
 							break;
 						}
 						else {
-							log("APDU can not be processed, this protocol is not applicable.", LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
+							log(NOT_APPLICABLE, LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 							break;
 						}
 					case INS_44_ACTIVATE_FILE:
@@ -134,7 +140,7 @@ public class PinProtocol implements Protocol, Iso7816, Tr03110, TlvConstants, Ap
 							break;
 						}
 						else {
-							log("APDU can not be processed, this protocol is not applicable.", LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
+							log(NOT_APPLICABLE, LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 							break;
 						}
 					case INS_04_DEACTIVATE_FILE:
@@ -143,11 +149,11 @@ public class PinProtocol implements Protocol, Iso7816, Tr03110, TlvConstants, Ap
 							break;
 						}
 						else {
-							log("APDU can not be processed, this protocol is not applicable.", LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
+							log(NOT_APPLICABLE, LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 							break;
 						}
 					default:
-						log("APDU can not be processed, this protocol is not applicable.", LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
+						log(NOT_APPLICABLE, LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 						break;
 				}
 			}
@@ -155,7 +161,7 @@ public class PinProtocol implements Protocol, Iso7816, Tr03110, TlvConstants, Ap
 		else
 
 		{
-			log("APDU can not be processed, this protocol is not applicable.", LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
+			log(NOT_APPLICABLE, LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 		}
 	}
 
@@ -186,7 +192,7 @@ public class PinProtocol implements Protocol, Iso7816, Tr03110, TlvConstants, Ap
 		CardObject object = CardObjectUtils.findObject(cardState.getMasterFile(), new AuthObjectIdentifier(identifier));
 		if (!(object instanceof PasswordAuthObjectWithRetryCounter)) {
 			ResponseApdu resp = new ResponseApdu(SW_6984_REFERENCE_DATA_NOT_USABLE);
-			this.processingData.updateResponseAPDU(this, "PIN object not found", resp);
+			this.processingData.updateResponseAPDU(this, PIN_NOT_FOUND, resp);
 			/* there is nothing more to be done here */
 			return;
 		}
@@ -256,10 +262,10 @@ public class PinProtocol implements Protocol, Iso7816, Tr03110, TlvConstants, Ap
 
 		byte[] newPasswordPlain = tlvData.toByteArray();
 
-		log("received data of " + newPasswordPlain.length + " bytes length for new " + passwordName + " is: " + HexString.dump(newPasswordPlain), LogLevel.DEBUG,
+		log("received data of " + newPasswordPlain.length + " bytes length for new " + passwordName + VALUE_IS + HexString.dump(newPasswordPlain), LogLevel.DEBUG,
 				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 
-		log("old " + passwordName + " is: " + HexString.dump(passwordObject.getPassword()), LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
+		log("old " + passwordName + VALUE_IS + HexString.dump(passwordObject.getPassword()), LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 
 		try {
 			passwordObject.setPassword(newPasswordPlain);
@@ -282,7 +288,7 @@ public class PinProtocol implements Protocol, Iso7816, Tr03110, TlvConstants, Ap
 			/* there is nothing more to be done here */
 			return;
 		}
-		log("new " + passwordName + " is: " + HexString.dump(newPasswordPlain), LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
+		log("new " + passwordName + VALUE_IS + HexString.dump(newPasswordPlain), LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 
 		ResponseApdu resp = new ResponseApdu(SW_9000_NO_ERROR);
 		this.processingData.updateResponseAPDU(this, passwordName + " successfully changed", resp);
@@ -299,7 +305,7 @@ public class PinProtocol implements Protocol, Iso7816, Tr03110, TlvConstants, Ap
 		CardObject object = CardObjectUtils.findObject(cardState.getMasterFile(), new AuthObjectIdentifier(identifier));
 		if (!(object instanceof PasswordAuthObjectWithRetryCounter)) {
 			ResponseApdu resp = new ResponseApdu(SW_6984_REFERENCE_DATA_NOT_USABLE);
-			this.processingData.updateResponseAPDU(this, "PIN object not found", resp);
+			this.processingData.updateResponseAPDU(this, PIN_NOT_FOUND, resp);
 			/* there is nothing more to be done here */
 			return;
 		}
@@ -339,7 +345,7 @@ public class PinProtocol implements Protocol, Iso7816, Tr03110, TlvConstants, Ap
 
 		if (!(object instanceof PasswordAuthObjectWithRetryCounter)) {
 			ResponseApdu resp = new ResponseApdu(SW_6984_REFERENCE_DATA_NOT_USABLE);
-			this.processingData.updateResponseAPDU(this, "PIN object not found", resp);
+			this.processingData.updateResponseAPDU(this, PIN_NOT_FOUND, resp);
 			/* there is nothing more to be done here */
 			return;
 		}
@@ -376,7 +382,7 @@ public class PinProtocol implements Protocol, Iso7816, Tr03110, TlvConstants, Ap
 			return;
 		}
 
-		log("old " + passwordName + " retry counter is: " + pinObject.getRetryCounterCurrentValue(), LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
+		log("old " + passwordName + RETRY_COUNTER_IS + pinObject.getRetryCounterCurrentValue(), LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 
 		try {
 			pinObject.resetRetryCounterToAtLeast(Tr03110.PIN_RETRY_COUNTER);
@@ -400,7 +406,7 @@ public class PinProtocol implements Protocol, Iso7816, Tr03110, TlvConstants, Ap
 			return;
 		}
 
-		log("new " + passwordName + " retry counter is: " + pinObject.getRetryCounterCurrentValue(), LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
+		log("new " + passwordName + RETRY_COUNTER_IS + pinObject.getRetryCounterCurrentValue(), LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 
 		// Only now, after the PIN really was unblocked: a failed unblocking must not cost a use.
 		if (pinObject.isResetRetryCounterAvailable()) {
@@ -441,14 +447,14 @@ public class PinProtocol implements Protocol, Iso7816, Tr03110, TlvConstants, Ap
 
 		if (!(object instanceof PasswordAuthObjectWithRetryCounter)) {
 			ResponseApdu resp = new ResponseApdu(SW_6984_REFERENCE_DATA_NOT_USABLE);
-			this.processingData.updateResponseAPDU(this, "PIN object not found", resp);
+			this.processingData.updateResponseAPDU(this, PIN_NOT_FOUND, resp);
 			/* there is nothing more to be done here */
 			return;
 		}
 		PasswordAuthObjectWithRetryCounter pinObject = (PasswordAuthObjectWithRetryCounter) object;
 		String passwordName = pinObject.getPasswordName();
 		ResponseApdu resp = new ResponseApdu((short) (SW_63C0_COUNTER_IS_0 + (pinObject.getRetryCounterCurrentValue())));
-		this.processingData.updateResponseAPDU(this, passwordName + " retry counter is: " + pinObject.getRetryCounterCurrentValue(), resp);
+		this.processingData.updateResponseAPDU(this, passwordName + RETRY_COUNTER_IS + pinObject.getRetryCounterCurrentValue(), resp);
 
 		log("processed COMMAND_VERIFY_PASSWORD", LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 	}

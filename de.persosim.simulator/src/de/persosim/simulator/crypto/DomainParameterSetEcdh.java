@@ -44,6 +44,8 @@ import de.persosim.simulator.utils.Utils;
  *
  */
 public class DomainParameterSetEcdh implements DomainParameterSet, TlvConstants {
+	private static final String INVALID_PUBLIC_KEY = "invalid public ECDH key";
+
 
 	protected static final byte[] id_ecPublicKey = HexString.toByteArray("2A8648CE3D0201");
 	protected static final byte[] id_primeField = HexString.toByteArray("2A8648CE3D0101");
@@ -334,7 +336,7 @@ public class DomainParameterSetEcdh implements DomainParameterSet, TlvConstants 
 		} catch (NoSuchAlgorithmException e) {
 			throw new IllegalArgumentException("invalid key agreement algorithm");
 		} catch (InvalidKeySpecException e) {
-			throw new IllegalArgumentException("invalid public ECDH key");
+			throw new IllegalArgumentException(INVALID_PUBLIC_KEY);
 		}
 
 		return (ECPublicKey) mappedPublicKey;
@@ -350,7 +352,7 @@ public class DomainParameterSetEcdh implements DomainParameterSet, TlvConstants 
 		} catch (NoSuchAlgorithmException e) {
 			throw new IllegalArgumentException("invalid key agreement algorithm");
 		} catch (InvalidKeySpecException e) {
-			throw new IllegalArgumentException("invalid public ECDH key");
+			throw new IllegalArgumentException(INVALID_PUBLIC_KEY);
 		}
 
 		return (ECPrivateKey) privateKey;
@@ -380,7 +382,7 @@ public class DomainParameterSetEcdh implements DomainParameterSet, TlvConstants 
 		if(publicKey instanceof ECPublicKey instance) {
 			ecPublicKey = instance;
 		} else{
-			throw new IllegalArgumentException("invalid public ECDH key");
+			throw new IllegalArgumentException(INVALID_PUBLIC_KEY);
 		}
 
 		return encodePoint(ecPublicKey.getW(), encoding);

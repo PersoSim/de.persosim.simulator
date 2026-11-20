@@ -43,6 +43,8 @@ import de.persosim.simulator.utils.HexString;
  */
 public class CommandParser
 {
+	private static final String PERSONALIZATION_FOR_IDENTIFIER = "Personalization for identifier '";
+
 
 	public static final int DEFAULT_SIM_PORT = 9876;
 	public static final String DEFAULT_SIM_HOST = "localhost";
@@ -340,9 +342,9 @@ public class CommandParser
 		try {
 			perso = (Personalization) PersonalizationFactory.unmarshal(stream);
 			if (perso != null)
-				log(CommandParser.class, "Personalization for identifier '" + identifier + "' (Profile: '" + perso.getClass().getSimpleName() + "') loaded.", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+				log(CommandParser.class, PERSONALIZATION_FOR_IDENTIFIER + identifier + "' (Profile: '" + perso.getClass().getSimpleName() + "') loaded.", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 			else {
-				String message = "Personalization for identifier '" + identifier + "' could not be loaded!";
+				String message = PERSONALIZATION_FOR_IDENTIFIER + identifier + "' could not be loaded!";
 				log(CommandParser.class, message, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 				throw new IllegalArgumentException(message);
 			}
@@ -353,7 +355,7 @@ public class CommandParser
 		if (withOverlayProfile)
 			ProfileHelper.handleOverlayProfile(perso);
 		else
-			log("Personalization for identifier '" + identifier + "' (Profile: '" + perso.getClass().getSimpleName() + "') will NOT be overlaid.", LogLevel.INFO,
+			log(PERSONALIZATION_FOR_IDENTIFIER + identifier + "' (Profile: '" + perso.getClass().getSimpleName() + "') will NOT be overlaid.", LogLevel.INFO,
 					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 
 		return perso;

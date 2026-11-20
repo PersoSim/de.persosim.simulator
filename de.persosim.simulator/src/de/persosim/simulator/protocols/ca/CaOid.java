@@ -13,6 +13,8 @@ import de.persosim.simulator.utils.HexString;
 import de.persosim.simulator.utils.Utils;
 
 public class CaOid extends GenericOid implements Ca {
+	private static final String AES_CBC_NO_PADDING = "AES/CBC/NoPadding";
+
 	
 	/**
 	 * This constructor constructs a {@link CaOid} based on a byte array representation of a CA OID.
@@ -101,11 +103,11 @@ public class CaOid extends GenericOid implements Ca {
 	public String getSymmetricCipherAlgorithmNameModePadding() {
 		switch (this.getSymmetricCipherAndKeySizeAsByte()) {
 		case Tr03110.AES_CBC_CMAC_128:
-			return "AES/CBC/NoPadding";
+			return AES_CBC_NO_PADDING;
 		case Tr03110.AES_CBC_CMAC_192:
-			return "AES/CBC/NoPadding";
+			return AES_CBC_NO_PADDING;
 		case Tr03110.AES_CBC_CMAC_256:
-			return "AES/CBC/NoPadding";
+			return AES_CBC_NO_PADDING;
 		default:
 			throw new InvalidParameterException("no or invalid symmetric cipher selected");
 		}

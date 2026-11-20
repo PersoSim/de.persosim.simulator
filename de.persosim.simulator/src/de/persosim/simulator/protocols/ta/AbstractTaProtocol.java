@@ -74,6 +74,8 @@ import de.persosim.simulator.utils.Utils;
  *
  */
 public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine implements TlvConstants {
+	private static final String CHAT_MISSING = "CHAT is missing";
+
 
 	/*--------------------------------------------------------------------------------*/
 
@@ -727,7 +729,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 	private static boolean isDomesticDvCertificate(CardVerifiableCertificate certificate) {
 		CertificateHolderAuthorizationTemplate chat = certificate.getCertificateHolderAuthorizationTemplate();
 		if (chat == null || chat.getRelativeAuthorization() == null)
-			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "CHAT is missing");
+			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, CHAT_MISSING);
 		return CertificateRole.DV_TYPE_1.equals(chat.getRelativeAuthorization().getRole());
 	}
 
@@ -738,7 +740,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 	private static boolean isDvCertificate(CardVerifiableCertificate certificate) {
 		CertificateHolderAuthorizationTemplate chat = certificate.getCertificateHolderAuthorizationTemplate();
 		if (chat == null || chat.getRelativeAuthorization() == null)
-			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "CHAT is missing");
+			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, CHAT_MISSING);
 		return CertificateRole.DV_TYPE_1.equals(chat.getRelativeAuthorization().getRole())
 				|| CertificateRole.DV_TYPE_2.equals(chat.getRelativeAuthorization().getRole());
 	}
@@ -751,7 +753,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 	private static boolean isCvcaCertificate(CardVerifiableCertificate certificate) {
 		CertificateHolderAuthorizationTemplate chat = certificate.getCertificateHolderAuthorizationTemplate();
 		if (chat == null || chat.getRelativeAuthorization() == null)
-			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "CHAT is missing");
+			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, CHAT_MISSING);
 		return CertificateRole.CVCA.equals(chat.getRelativeAuthorization().getRole());
 	}
 
@@ -790,7 +792,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 	public static boolean isTerminalCertificate(CardVerifiableCertificate certificate) {
 		CertificateHolderAuthorizationTemplate chat = certificate.getCertificateHolderAuthorizationTemplate();
 		if (chat == null || chat.getRelativeAuthorization() == null)
-			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "CHAT is missing");
+			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, CHAT_MISSING);
 		return CertificateRole.TERMINAL.equals(chat.getRelativeAuthorization().getRole());
 	}
 

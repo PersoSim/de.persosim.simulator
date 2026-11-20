@@ -88,6 +88,8 @@ import de.persosim.simulator.utils.HexString;
  */
 public abstract class AbstractPaceProtocol extends AbstractProtocolStateMachine implements Pace, TlvConstants
 {
+	private static final String KEY_IS = " key is ";
+
 
 	/*--------------------------------------------------------------------------------*/
 
@@ -589,9 +591,9 @@ public abstract class AbstractPaceProtocol extends AbstractProtocolStateMachine 
 		}
 
 
-		log("PICC's ephemeral public  mapped " + keyAgreementName + " key is " + new TlvDataObjectContainer(ephemeralKeyPairPicc.getPublic().getEncoded()), LogLevel.TRACE,
+		log("PICC's ephemeral public  mapped " + keyAgreementName + KEY_IS + new TlvDataObjectContainer(ephemeralKeyPairPicc.getPublic().getEncoded()), LogLevel.TRACE,
 				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
-		log("PICC's ephemeral private mapped " + keyAgreementName + " key is " + new TlvDataObjectContainer(ephemeralKeyPairPicc.getPrivate().getEncoded()), LogLevel.TRACE,
+		log("PICC's ephemeral private mapped " + keyAgreementName + KEY_IS + new TlvDataObjectContainer(ephemeralKeyPairPicc.getPrivate().getEncoded()), LogLevel.TRACE,
 				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 
 		// Build response data
@@ -637,7 +639,7 @@ public abstract class AbstractPaceProtocol extends AbstractProtocolStateMachine 
 		try {
 			ephemeralPublicKeyPcd = paceDomainParametersMapped.reconstructPublicKey(rawKeyPlain);
 			ephemeralPublicKeyComponentPicc = paceDomainParametersMapped.encodePublicKey(ephemeralKeyPairPicc.getPublic());
-			log("PCD's  ephemeral public  mapped " + paceDomainParametersMapped.getKeyAgreementAlgorithm() + " key is " + new TlvDataObjectContainer(ephemeralPublicKeyPcd.getEncoded()),
+			log("PCD's  ephemeral public  mapped " + paceDomainParametersMapped.getKeyAgreementAlgorithm() + KEY_IS + new TlvDataObjectContainer(ephemeralPublicKeyPcd.getEncoded()),
 					LogLevel.TRACE, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 		}
 		catch (IllegalArgumentException e) {

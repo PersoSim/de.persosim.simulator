@@ -20,6 +20,9 @@ import de.persosim.simulator.utils.HexString;
 import de.persosim.simulator.utils.Utils;
 
 public class DateAuxObject extends AuxDataObject {
+
+	private static final String AGE_VERIFICATION_NOT_ALLOWED = "Age verification not allowed";
+
 	Date date;
 
 	public DateAuxObject(OidIdentifier identifier, Date date) {
@@ -57,20 +60,20 @@ public class DateAuxObject extends AuxDataObject {
 			}
 			
 			if((taMechanism == null) || (authMechanism == null)) {
-				throw new AccessDeniedException("Age verification not allowed");
+				throw new AccessDeniedException(AGE_VERIFICATION_NOT_ALLOWED);
 			}
 			
 			if (identifier.getOid().equals(AuxOid.id_DateOfBirth)) {
 				
 				if (taMechanism.getTerminalType().equals(TerminalType.ST)) {
-					throw new AccessDeniedException("Age verification not allowed");
+					throw new AccessDeniedException(AGE_VERIFICATION_NOT_ALLOWED);
 				}
 				
 				if (taMechanism.getTerminalType().equals(TerminalType.AT)) {
 					Authorization auth = authMechanism.getAuthorization(RoleOid.id_AT);
 					
 					if(!auth.getAuthorization().getBit(0)) {
-							throw new AccessDeniedException("Age verification not allowed");
+							throw new AccessDeniedException(AGE_VERIFICATION_NOT_ALLOWED);
 					}
 				}
 				

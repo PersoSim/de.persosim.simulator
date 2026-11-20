@@ -15,6 +15,8 @@ import de.persosim.simulator.utils.Utils;
  *
  */
 public final class TlvTag extends TlvElement implements Asn1 {
+	private static final String TAG_NULL = "tag field must not be null";
+
 	
 	private byte[] tagField;
 	
@@ -39,7 +41,7 @@ public final class TlvTag extends TlvElement implements Asn1 {
 		if(performValidityChecks == PERFORM_VALIDITY_CHECKS) {
 			this.setTagField(tagFieldInput, minOffset, maxOffset);
 		} else{
-			if(tagFieldInput == null) {throw new NullPointerException("tag field must not be null");}
+			if(tagFieldInput == null) {throw new NullPointerException(TAG_NULL);}
 			if(minOffset < 0) {throw new IllegalArgumentException("min offset must not be less than 0");}
 			if(maxOffset < minOffset) {throw new IllegalArgumentException("max offset must not be smaller than min offset");}
 			if(maxOffset > tagFieldInput.length) {throw new IllegalArgumentException("selected array area must not lie outside of data array");}
@@ -163,7 +165,7 @@ public final class TlvTag extends TlvElement implements Asn1 {
 	 * @param maxOffset the first offset no longer belonging to the range containing the tag field (exclusive)
 	 */
 	private void setTagField(byte[] tagFieldInput, int minOffset, int maxOffset) {
-		if(tagFieldInput == null) {throw new NullPointerException("tag field must not be null");}
+		if(tagFieldInput == null) {throw new NullPointerException(TAG_NULL);}
 		if(minOffset < 0) {throw new IllegalArgumentException("min offset must not be less than 0");}
 		if(maxOffset < minOffset) {throw new IllegalArgumentException("max offset must not be smaller than min offset");}
 		if(maxOffset > tagFieldInput.length) {throw new IllegalArgumentException("selected array area must not lie outside of data array");}
@@ -357,7 +359,7 @@ public final class TlvTag extends TlvElement implements Asn1 {
 	 * @return the class of the provided tag field
 	 */
 	public static byte getEncodedClass(byte[] tagField) {
-		if(tagField == null) {throw new NullPointerException("tag field must not be null");}
+		if(tagField == null) {throw new NullPointerException(TAG_NULL);}
 		return (byte) (tagField[0] & CLASS);
 	}
 	
@@ -367,7 +369,7 @@ public final class TlvTag extends TlvElement implements Asn1 {
 	 * @return the encoding of the provided tag field
 	 */
 	public static byte getEncoding(byte[] tagField) {
-		if(tagField == null) {throw new NullPointerException("tag field must not be null");}
+		if(tagField == null) {throw new NullPointerException(TAG_NULL);}
 		return (byte) (tagField[0] & ENCODING);
 	}
 	

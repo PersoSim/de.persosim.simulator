@@ -17,6 +17,8 @@ import de.persosim.simulator.tlv.ConstructedTlvDataObject;
  *
  */
 public class ElementaryFileReadWriteCounterWrapper extends ElementaryFile implements CardObjectWrapper {
+	private static final String NOT_INITIALIZED = "Wraper object not correctly initialized";
+
 
 	private int readCounter;
 	private int writeCounter;
@@ -48,7 +50,7 @@ public class ElementaryFileReadWriteCounterWrapper extends ElementaryFile implem
 	@Override
 	public byte[] getContent() throws AccessDeniedException {
 		if (containedFile == null) {
-			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "Wraper object not correctly initialized");
+			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, NOT_INITIALIZED);
 		}
 		
 		byte[] content = containedFile.getContent();
@@ -61,7 +63,7 @@ public class ElementaryFileReadWriteCounterWrapper extends ElementaryFile implem
 	@Override
 	public void update(int offset, byte[] data) throws AccessDeniedException {
 		if (containedFile == null) {
-			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "Wraper object not correctly initialized");
+			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, NOT_INITIALIZED);
 		}
 		
 		containedFile.update(offset, data);
@@ -75,7 +77,7 @@ public class ElementaryFileReadWriteCounterWrapper extends ElementaryFile implem
 	@Override
 	public Collection<CardObject> getChildren() {
 		if (containedFile == null) {
-			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "Wraper object not correctly initialized");
+			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, NOT_INITIALIZED);
 		}
 		
 		return containedFile.getChildren();
@@ -84,7 +86,7 @@ public class ElementaryFileReadWriteCounterWrapper extends ElementaryFile implem
 	@Override
 	public void setReadingConditions(SecCondition readingConditions) throws AccessDeniedException {
 		if (containedFile == null) {
-			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "Wraper object not correctly initialized");
+			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, NOT_INITIALIZED);
 		}
 		
 		containedFile.setReadingConditions(readingConditions);
@@ -93,7 +95,7 @@ public class ElementaryFileReadWriteCounterWrapper extends ElementaryFile implem
 	@Override
 	public void setWritingConditions(SecCondition writingConditions) throws AccessDeniedException {
 		if (containedFile == null) {
-			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "Wraper object not correctly initialized");
+			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, NOT_INITIALIZED);
 		}
 		
 		containedFile.setWritingConditions(writingConditions);
@@ -102,7 +104,7 @@ public class ElementaryFileReadWriteCounterWrapper extends ElementaryFile implem
 	@Override
 	public void setErasingConditions(SecCondition erasingConditions) throws AccessDeniedException {
 		if (containedFile == null) {
-			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "Wraper object not correctly initialized");
+			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, NOT_INITIALIZED);
 		}
 		
 		containedFile.setErasingConditions(erasingConditions);
@@ -111,7 +113,7 @@ public class ElementaryFileReadWriteCounterWrapper extends ElementaryFile implem
 	@Override
 	public void setDeletionConditions(SecCondition deletionConditions) throws AccessDeniedException {
 		if (containedFile == null) {
-			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "Wraper object not correctly initialized");
+			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, NOT_INITIALIZED);
 		}
 		
 		containedFile.setDeletionConditions(deletionConditions);
@@ -120,7 +122,7 @@ public class ElementaryFileReadWriteCounterWrapper extends ElementaryFile implem
 	@Override
 	public void setShortFileIdentifier(ShortFileIdentifier shortFileIdentifier) throws AccessDeniedException {
 		if (containedFile == null) {
-			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "Wraper object not correctly initialized");
+			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, NOT_INITIALIZED);
 		}
 		
 		containedFile.setShortFileIdentifier(shortFileIdentifier);
@@ -129,7 +131,7 @@ public class ElementaryFileReadWriteCounterWrapper extends ElementaryFile implem
 	@Override
 	public void setContent(byte[] content) throws AccessDeniedException {
 		if (containedFile == null) {
-			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "Wraper object not correctly initialized");
+			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, NOT_INITIALIZED);
 		}
 		
 		containedFile.setContent(content);
@@ -138,7 +140,7 @@ public class ElementaryFileReadWriteCounterWrapper extends ElementaryFile implem
 	@Override
 	public void replace(byte[] data) throws AccessDeniedException {
 		if (containedFile == null) {
-			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "Wraper object not correctly initialized");
+			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, NOT_INITIALIZED);
 		}
 		
 		containedFile.replace(data);
@@ -147,7 +149,7 @@ public class ElementaryFileReadWriteCounterWrapper extends ElementaryFile implem
 	@Override
 	public void addChild(CardObject newChild) {
 		if (containedFile == null) {
-			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "Wraper object not correctly initialized");
+			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, NOT_INITIALIZED);
 		}
 		
 		containedFile.addChild(newChild);
@@ -156,7 +158,7 @@ public class ElementaryFileReadWriteCounterWrapper extends ElementaryFile implem
 	@Override
 	public ConstructedTlvDataObject getFileControlParameterDataObject() {
 		if (containedFile == null) {
-			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "Wraper object not correctly initialized");
+			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, NOT_INITIALIZED);
 		}
 		
 		return containedFile.getFileControlParameterDataObject();
@@ -165,7 +167,7 @@ public class ElementaryFileReadWriteCounterWrapper extends ElementaryFile implem
 	@Override
 	public Collection<CardObjectIdentifier> getAllIdentifiers() {
 		if (containedFile == null) {
-			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "Wraper object not correctly initialized");
+			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, NOT_INITIALIZED);
 		}
 		
 		return containedFile.getAllIdentifiers();
@@ -174,7 +176,7 @@ public class ElementaryFileReadWriteCounterWrapper extends ElementaryFile implem
 	@Override
 	public void delete() throws AccessDeniedException {
 		if (containedFile == null) {
-			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "Wraper object not correctly initialized");
+			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, NOT_INITIALIZED);
 		}
 
 		try {
@@ -188,7 +190,7 @@ public class ElementaryFileReadWriteCounterWrapper extends ElementaryFile implem
 	@Override
 	public void erase(int startingOffset, int endingOffset) throws AccessDeniedException {
 		if (containedFile == null) {
-			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "Wraper object not correctly initialized");
+			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, NOT_INITIALIZED);
 		}
 		
 		containedFile.erase(startingOffset, endingOffset);
@@ -197,7 +199,7 @@ public class ElementaryFileReadWriteCounterWrapper extends ElementaryFile implem
 	@Override
 	public void erase() throws AccessDeniedException {
 		if (containedFile == null) {
-			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "Wraper object not correctly initialized");
+			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, NOT_INITIALIZED);
 		}
 		
 		containedFile.erase();
@@ -206,7 +208,7 @@ public class ElementaryFileReadWriteCounterWrapper extends ElementaryFile implem
 	@Override
 	public void erase(int startingOffset) throws AccessDeniedException {
 		if (containedFile == null) {
-			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "Wraper object not correctly initialized");
+			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, NOT_INITIALIZED);
 		}
 		
 		containedFile.erase(startingOffset);
@@ -224,7 +226,7 @@ public class ElementaryFileReadWriteCounterWrapper extends ElementaryFile implem
 	@Override
 	public ConstructedTlvDataObject getFileManagementDataObject() {
 		if (containedFile == null) {
-			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "Wraper object not correctly initialized");
+			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, NOT_INITIALIZED);
 		}
 		
 		return containedFile.getFileManagementDataObject();
@@ -233,7 +235,7 @@ public class ElementaryFileReadWriteCounterWrapper extends ElementaryFile implem
 	@Override
 	public void setSecStatus(SecStatus securityStatus) throws AccessDeniedException {
 		if (containedFile == null) {
-			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "Wraper object not correctly initialized");
+			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, NOT_INITIALIZED);
 		}
 		
 		containedFile.setSecStatus(securityStatus);
@@ -251,7 +253,7 @@ public class ElementaryFileReadWriteCounterWrapper extends ElementaryFile implem
 	@Override
 	public void updateLifeCycleState(Iso7816LifeCycleState state) throws AccessDeniedException {
 		if (containedFile == null) {
-			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "Wraper object not correctly initialized");
+			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, NOT_INITIALIZED);
 		}
 		
 		containedFile.updateLifeCycleState(state);
@@ -260,7 +262,7 @@ public class ElementaryFileReadWriteCounterWrapper extends ElementaryFile implem
 	@Override
 	public Collection<CardObject> findChildren(CardObjectIdentifier... cardObjectIdentifiers) {
 		if (containedFile == null) {
-			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "Wraper object not correctly initialized");
+			throw new ISO7816Exception(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, NOT_INITIALIZED);
 		}
 		
 		return containedFile.findChildren(cardObjectIdentifiers);

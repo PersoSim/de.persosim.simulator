@@ -13,6 +13,9 @@ import de.persosim.simulator.utils.HexString;
 import de.persosim.simulator.utils.Utils;
 
 public class PaceOid extends GenericOid implements Pace {
+
+	private static final String AES_CBC_NO_PADDING = "AES/CBC/NoPadding";
+
 	public static final int HASHCODEMULTIPLICATOR = 3;
 	
 	/*----------------------------------------------------------------*/
@@ -132,11 +135,11 @@ public class PaceOid extends GenericOid implements Pace {
 	public String getSymmetricCipherAlgorithmNameModePadding() {
 		switch (this.getSymmetricCipherAndKeySizeAsByte()) {
 		case Tr03110.AES_CBC_CMAC_128:
-			return "AES/CBC/NoPadding";
+			return AES_CBC_NO_PADDING;
 		case Tr03110.AES_CBC_CMAC_192:
-			return "AES/CBC/NoPadding";
+			return AES_CBC_NO_PADDING;
 		case Tr03110.AES_CBC_CMAC_256:
-			return "AES/CBC/NoPadding";
+			return AES_CBC_NO_PADDING;
 		default:
 			throw new InvalidParameterException("no or invalid symmetric cipher selected");
 		}

@@ -14,6 +14,8 @@ import de.persosim.simulator.checkers.FieldCheckResult.State;
  * whatever tracks which password is currently requested.
  */
 public class PasswordChecker implements ValueChecker {
+	private static final String DIGITS = " digits.";
+
 
 	/** The password the value is checked against. */
 	public enum PasswordType {
@@ -37,9 +39,9 @@ public class PasswordChecker implements ValueChecker {
 	public static final int PUK_LENGTH = 10;
 
 	private static final String DIGITS_MESSAGE = "Only digits are allowed.";
-	private static final String PIN_MESSAGE = "T-PIN has " + T_PIN_LENGTH + "; PIN has " + PIN_LENGTH + " digits.";
-	private static final String CAN_MESSAGE = "CAN has " + CAN_LENGTH + " digits.";
-	private static final String PUK_MESSAGE = "PUK has " + PUK_LENGTH + " digits.";
+	private static final String PIN_MESSAGE = "T-PIN has " + T_PIN_LENGTH + "; PIN has " + PIN_LENGTH + DIGITS;
+	private static final String CAN_MESSAGE = "CAN has " + CAN_LENGTH + DIGITS;
+	private static final String PUK_MESSAGE = "PUK has " + PUK_LENGTH + DIGITS;
 
 	private final Supplier<PasswordType> type;
 	private final State lengthState;
