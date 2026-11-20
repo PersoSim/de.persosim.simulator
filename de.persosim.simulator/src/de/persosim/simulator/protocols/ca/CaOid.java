@@ -191,7 +191,7 @@ public class CaOid extends GenericOid implements Ca {
 	public static Oid getKeyAgreementOid(Oid oid) {
 		if (oid.startsWithPrefix(id_CA_DH)) {
 			return id_CA_DH;
-		} if (oid.startsWithPrefix(id_CA_ECDH)) {
+		} else if (oid.startsWithPrefix(id_CA_ECDH)) {
 			return id_CA_ECDH;
 		} else {
 			throw new InvalidParameterException("no valid CA Oid supplied");
