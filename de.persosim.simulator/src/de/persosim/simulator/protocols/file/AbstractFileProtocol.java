@@ -61,6 +61,7 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 		super("FM");
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	protected void processCommandSelectFile() {
 		CommandApdu cmdApdu = processingData.getCommandApdu();
 		byte p1 = cmdApdu.getP1();
@@ -209,6 +210,7 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 		}
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	protected void processCommandEraseBinary(){
 		CardFile file;
 		try {
@@ -252,6 +254,7 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 		}
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	protected void processCommandEraseBinaryOdd(){
 		CardFile file;
 		try {
@@ -307,6 +310,7 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	protected void processCommandUpdateBinary() {
 
 		boolean isOddInstruction = ((processingData.getCommandApdu().getIns() & INS_MASK_ODDINS) == INS_MASK_ODDINS);
@@ -536,6 +540,7 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 		}
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	protected void processCommandReadBinary() {
 		byte ins = processingData.getCommandApdu().getIns();
 

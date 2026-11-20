@@ -230,6 +230,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 		return cardState.getCurrentMechanisms(SecContext.APPLICATION, previousMechanisms);
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	protected void processCommandSetDst() {
 		try {
 			if (!checkSecureMessagingApdu()){
@@ -438,6 +439,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 		}
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	protected void processCommandSetAt() {
 		try {
 			if (!checkSecureMessagingApdu()){
@@ -516,6 +518,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 		return false;
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	protected void processCommandPsoVerifyCertificate() {
 		if (!checkSecureMessagingApdu()){
 			return;
@@ -825,6 +828,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 		}
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	protected void processCommandExternalAuthenticate() {
 		ResponseApdu resp;
 

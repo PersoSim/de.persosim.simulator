@@ -183,6 +183,7 @@ public class PinProtocol implements Protocol, Iso7816, Tr03110, TlvConstants, Ap
 		return "Personal Identification Number";
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	private void processCommandActivatePassword()
 	{
 		CommandApdu cApdu = processingData.getCommandApdu();
@@ -223,6 +224,7 @@ public class PinProtocol implements Protocol, Iso7816, Tr03110, TlvConstants, Ap
 		log("processed COMMAND_ACTIVATE_PASSWORD", LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	private void processCommandChangePassword()
 	{
 		CommandApdu cApdu = processingData.getCommandApdu();
@@ -296,6 +298,7 @@ public class PinProtocol implements Protocol, Iso7816, Tr03110, TlvConstants, Ap
 		log("processed COMMAND_CHANGE_PASSWORD", LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	private void processCommandDeactivatePassword()
 	{
 		CommandApdu cApdu = processingData.getCommandApdu();
@@ -336,6 +339,7 @@ public class PinProtocol implements Protocol, Iso7816, Tr03110, TlvConstants, Ap
 		log("processed COMMAND_DEACTIVATE_PASSWORD", LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	private void processCommandUnblockPassword()
 	{
 		CommandApdu cApdu = processingData.getCommandApdu();

@@ -53,6 +53,7 @@ public abstract class AbstractCommandProcessor extends Layer implements CardStat
 	}
 
 	@Override
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	public boolean processAscending()
 	{
 		log("will now begin processing of ascending APDU", LogLevel.TRACE, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));

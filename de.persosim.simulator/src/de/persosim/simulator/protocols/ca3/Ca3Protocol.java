@@ -112,6 +112,7 @@ public class Ca3Protocol extends de.persosim.simulator.protocols.ca.CaProtocol {
 	}
 	
 	@Override
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	public void processCommandSetAT() {
 		try {
 			checkForPrecedingCa3();
@@ -154,6 +155,7 @@ public class Ca3Protocol extends de.persosim.simulator.protocols.ca.CaProtocol {
 	}
 	
 	@Override
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	public void processCommandGeneralAuthenticate() {
 		try {
 			checkForPrecedingCa3();

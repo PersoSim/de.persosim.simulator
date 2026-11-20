@@ -175,6 +175,7 @@ public abstract class AbstractPaceProtocol extends AbstractProtocolStateMachine 
 	/**
 	 * This method processes the command APDU SET_AT.
 	 */
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	public void processCommandSetAT()
 	{
 		forgetTheChatOfThePreviousRun();
@@ -373,6 +374,7 @@ public abstract class AbstractPaceProtocol extends AbstractProtocolStateMachine 
 		return true;
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	public HashMap<Oid, Authorization> getAuthorizationsFromCommandData(TlvDataObjectContainer commandData)
 	{
 		HashMap<Oid, Authorization> authorizations = new HashMap<>();
@@ -683,6 +685,7 @@ public abstract class AbstractPaceProtocol extends AbstractProtocolStateMachine 
 	/**
 	 * This method processes the command APDU MUTUAL_AUTHENTICATE.
 	 */
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	public void processCommandMutualAuthenticate()
 	{
 
