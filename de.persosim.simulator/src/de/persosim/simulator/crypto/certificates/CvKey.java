@@ -16,6 +16,7 @@ public abstract class CvKey implements Key {
 	
 	private static final long serialVersionUID = 1L;
 	
+	@SuppressWarnings("java:S1948") // XStream stores the field in the profiles, Java serialization is not used
 	protected CvOid cvOid;
 	protected Key key;
 	
