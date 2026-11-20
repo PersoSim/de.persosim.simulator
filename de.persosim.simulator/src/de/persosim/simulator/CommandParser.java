@@ -636,6 +636,7 @@ public class CommandParser
 	 * @return the file it loaded: the given path where it exists, else the shipped profile it names (by id,
 	 *         file name or number); {@code null} where it names no file
 	 */
+	@SuppressWarnings("java:S1166") // a text that is no path may still name a shipped profile
 	static Path loadedProfilePath(String identifier) {
 		if (identifier == null || identifier.isBlank()) {
 			return null;

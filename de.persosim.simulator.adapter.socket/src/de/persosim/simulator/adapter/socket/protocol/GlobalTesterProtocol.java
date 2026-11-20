@@ -28,6 +28,7 @@ public class GlobalTesterProtocol implements SocketProtocol {
 	}
 
 	@Override
+	@SuppressWarnings("java:S1166") // the other side closed the connection
 	public boolean handleConnectionExchange(InputStream inputStream, OutputStream outputStream) throws IOException {
 		BufferedReader in = new BufferedReader(new InputStreamReader(inputStream));
 		PrintStream out = new PrintStream(outputStream);

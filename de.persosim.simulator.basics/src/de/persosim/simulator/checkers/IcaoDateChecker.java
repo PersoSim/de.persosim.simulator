@@ -30,6 +30,7 @@ public class IcaoDateChecker implements ValueChecker {
 	}
 
 	@Override
+	@SuppressWarnings("java:S1166") // the next allowed format is tried
 	public FieldCheckResult check(String value) {
 		for (DateFormat format : allowedFormats) {
 			try {

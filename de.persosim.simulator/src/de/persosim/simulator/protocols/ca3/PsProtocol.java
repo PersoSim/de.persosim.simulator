@@ -193,6 +193,7 @@ public abstract class PsProtocol implements Protocol, Iso7816, ApduSpecification
 	 * @param commandData
 	 * @return ECPublicKey
 	 */
+	@SuppressWarnings("java:S1166") // extensions that are no terminal sector extension are skipped
 	protected ECPublicKey extractPublicKeySector(TlvDataObjectContainer commandData) {
 		TlvTag dataTag = getDataTag();
 		TlvDataObject dynamicAuthenticationData = commandData.getTlvDataObject(dataTag);

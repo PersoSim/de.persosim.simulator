@@ -451,6 +451,7 @@ public class PersoSimController implements IApplication
 		}
 	}
 
+	@SuppressWarnings("java:S1166") // an unreachable remote control is reported with its message only
 	private PersoSimRemoteControlService getService()
 	{
 		PersoSimRemoteControlService service = null;

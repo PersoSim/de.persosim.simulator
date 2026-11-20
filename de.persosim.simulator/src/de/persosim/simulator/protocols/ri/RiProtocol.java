@@ -238,6 +238,7 @@ public class RiProtocol implements Protocol, Iso7816, ApduSpecificationConstants
 	 *            {@link MessageDigest} to use
 	 * @return the sector identifier as byte array or null in case of errors
 	 */
+	@SuppressWarnings("java:S1166") // null is the documented result on errors
 	private byte[] calculateSectorIdentifier(PrivateKey staticPrivateKey, PublicKey sectorPublicKey,
 			KeyAgreement keyAgreement, MessageDigest hash) {
 		byte[] result;
