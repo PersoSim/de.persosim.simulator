@@ -3,7 +3,6 @@ package de.persosim.simulator.cardobjects;
 import java.util.Calendar;
 import java.util.Collection;
 import java.util.Date;
-import java.util.GregorianCalendar;
 import java.util.HashSet;
 
 import de.persosim.simulator.exception.AccessDeniedException;
@@ -100,7 +99,7 @@ public class DateAuxObject extends AuxDataObject {
 		String monthString = dateString.substring(4, 6);
 		String dayString = dateString.substring(6, 8);
 		
-		Calendar cal = GregorianCalendar.getInstance();
+		Calendar cal = Calendar.getInstance();
 		cal.set(Calendar.HOUR_OF_DAY, 0);
 		cal.set(Calendar.MINUTE, 0);
 		cal.set(Calendar.SECOND, 0);

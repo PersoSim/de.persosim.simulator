@@ -1,5 +1,6 @@
 package de.persosim.simulator.protocols.pace;
 
+import de.persosim.simulator.protocols.Tr03110;
 import java.security.InvalidParameterException;
 import java.util.Arrays;
 
@@ -130,11 +131,11 @@ public class PaceOid extends GenericOid implements Pace {
 	 */
 	public String getSymmetricCipherAlgorithmNameModePadding() {
 		switch (this.getSymmetricCipherAndKeySizeAsByte()) {
-		case Pace.AES_CBC_CMAC_128:
+		case Tr03110.AES_CBC_CMAC_128:
 			return "AES/CBC/NoPadding";
-		case Pace.AES_CBC_CMAC_192:
+		case Tr03110.AES_CBC_CMAC_192:
 			return "AES/CBC/NoPadding";
-		case Pace.AES_CBC_CMAC_256:
+		case Tr03110.AES_CBC_CMAC_256:
 			return "AES/CBC/NoPadding";
 		default:
 			throw new InvalidParameterException("no or invalid symmetric cipher selected");
@@ -171,11 +172,11 @@ public class PaceOid extends GenericOid implements Pace {
 	 */
 	public int getSymmetricCipherKeyLengthInBytes() {
 		switch (this.getSymmetricCipherAndKeySizeAsByte()) {
-		case Pace.AES_CBC_CMAC_128:
+		case Tr03110.AES_CBC_CMAC_128:
 			return 16;
-		case Pace.AES_CBC_CMAC_192:
+		case Tr03110.AES_CBC_CMAC_192:
 			return 24;
-		case Pace.AES_CBC_CMAC_256:
+		case Tr03110.AES_CBC_CMAC_256:
 			return 32;
 		default:
 			throw new InvalidParameterException("no or invalid symmetric cipher selected");

@@ -1,5 +1,6 @@
 package de.persosim.simulator.protocols.ca;
 
+import de.persosim.simulator.protocols.Tr03110;
 import java.security.InvalidParameterException;
 import java.util.Arrays;
 
@@ -99,11 +100,11 @@ public class CaOid extends GenericOid implements Ca {
 	 */
 	public String getSymmetricCipherAlgorithmNameModePadding() {
 		switch (this.getSymmetricCipherAndKeySizeAsByte()) {
-		case Ca.AES_CBC_CMAC_128:
+		case Tr03110.AES_CBC_CMAC_128:
 			return "AES/CBC/NoPadding";
-		case Ca.AES_CBC_CMAC_192:
+		case Tr03110.AES_CBC_CMAC_192:
 			return "AES/CBC/NoPadding";
-		case Ca.AES_CBC_CMAC_256:
+		case Tr03110.AES_CBC_CMAC_256:
 			return "AES/CBC/NoPadding";
 		default:
 			throw new InvalidParameterException("no or invalid symmetric cipher selected");
@@ -140,11 +141,11 @@ public class CaOid extends GenericOid implements Ca {
 	 */
 	public int getSymmetricCipherKeyLengthInBytes() {
 		switch (this.getSymmetricCipherAndKeySizeAsByte()) {
-		case Ca.AES_CBC_CMAC_128:
+		case Tr03110.AES_CBC_CMAC_128:
 			return 16;
-		case Ca.AES_CBC_CMAC_192:
+		case Tr03110.AES_CBC_CMAC_192:
 			return 24;
-		case Ca.AES_CBC_CMAC_256:
+		case Tr03110.AES_CBC_CMAC_256:
 			return 32;
 		default:
 			throw new InvalidParameterException("no or invalid symmetric cipher selected");

@@ -770,12 +770,12 @@ public abstract class AbstractPaceProtocol extends AbstractProtocolStateMachine 
 			else {
 				// PACE failed
 				log("Token received from PCD does NOT match expected one", LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
-				if (pacePassword.getPasswordIdentifier() == Pace.ID_PIN) {
+				if (pacePassword.getPasswordIdentifier() == Tr03110.ID_PIN) {
 					ResponseData pinResponse = getMutualAuthenticatePinManagementResponseCEFailed((PasswordAuthObjectWithRetryCounter) pacePassword, cardState);
 					sw = pinResponse.getStatusWord();
 					note = pinResponse.getResponse();
 				}
-				else if (pacePassword.getPasswordIdentifier() == Pace.ID_PUK) {
+				else if (pacePassword.getPasswordIdentifier() == Tr03110.ID_PUK) {
 					ResponseData pukResponse = getMutualAuthenticatePukResponsePaceFailed(pacePassword, protocolName);
 					sw = pukResponse.getStatusWord();
 					note = pukResponse.getResponse();
@@ -1103,13 +1103,13 @@ public abstract class AbstractPaceProtocol extends AbstractProtocolStateMachine 
 	public static String getPasswordName(int pwdIdentifier)
 	{
 		switch (pwdIdentifier) {
-			case Pace.ID_CAN:
+			case Tr03110.ID_CAN:
 				return "CAN";
-			case Pace.ID_MRZ:
+			case Tr03110.ID_MRZ:
 				return "MRZ";
-			case Pace.ID_PIN:
+			case Tr03110.ID_PIN:
 				return "PIN";
-			case Pace.ID_PUK:
+			case Tr03110.ID_PUK:
 				return "PUK";
 			default:
 				return "unknown password identifier " + pwdIdentifier;
@@ -1139,7 +1139,7 @@ public abstract class AbstractPaceProtocol extends AbstractProtocolStateMachine 
 			int previouslyUsedPasswordIdentifier = previouslyUsedPwd.getPasswordIdentifier();
 			log("last successful " + protocolName + " run used " + getPasswordName(previouslyUsedPasswordIdentifier) + " as password with value " + HexString.encode(previouslyUsedPwd.getPassword()),
 					LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
-			return previouslyUsedPasswordIdentifier == Pace.ID_CAN;
+			return previouslyUsedPasswordIdentifier == Tr03110.ID_CAN;
 		}
 		else {
 			return false;

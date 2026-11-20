@@ -33,7 +33,7 @@ public abstract class PsOid extends GenericOid implements Ps {
 	 */	
 	public String getMessageDigestName() {
 		switch (this.getMessageDigestIdentifier()) {
-		case Psa.SHA_256:
+		case Ps.SHA_256:
 			return "SHA-256";
 		default:
 			throw new NullPointerException("no message digest specified");
@@ -46,7 +46,7 @@ public abstract class PsOid extends GenericOid implements Ps {
 	 */	
 	public int getMessageDigestSize(){
 		switch (this.getMessageDigestIdentifier()) {
-		case Psa.SHA_256:
+		case Ps.SHA_256:
 			return 32;
 		default:
 			throw new NullPointerException("no message digest specified");
@@ -68,7 +68,7 @@ public abstract class PsOid extends GenericOid implements Ps {
 	 */	
 	public String getKeyAgreementName() {
 		switch (this.getKeyAgreementAsByte()) {
-		case Psa.ECDH:
+		case Ps.ECDH:
 			return "ECDH";
 		default:
 			throw new InvalidParameterException("no or invalid key agreement selected");
