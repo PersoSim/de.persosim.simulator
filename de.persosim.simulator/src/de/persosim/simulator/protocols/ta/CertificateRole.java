@@ -73,8 +73,9 @@ public enum CertificateRole {
 			return DV_TYPE_2;
 		case 0b00:
 			return TERMINAL;
+		default:
+			return null;
 		}
-		return null;
 	}
 	
 	/**

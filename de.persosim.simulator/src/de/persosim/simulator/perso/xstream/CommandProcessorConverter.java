@@ -65,6 +65,9 @@ public class CommandProcessorConverter implements Converter {
 			case "protocols":
 				protocols = (List<Protocol>) context.convertAnother(reader, ArrayList.class);
 				break;
+			default:
+				// other elements are ignored
+				break;
 			}
 
 			if (reader.hasMoreChildren()) {

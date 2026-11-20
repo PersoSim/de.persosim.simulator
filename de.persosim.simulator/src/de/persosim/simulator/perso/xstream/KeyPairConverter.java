@@ -58,6 +58,9 @@ public class KeyPairConverter implements Converter {
 			case "publicKey":
 				pk = (PublicKey) context.convertAnother(reader, PublicKey.class, new KeyConverter());
 				break;
+			default:
+				// other elements are ignored
+				break;
 			}
 			
 			if(reader.hasMoreChildren()) {

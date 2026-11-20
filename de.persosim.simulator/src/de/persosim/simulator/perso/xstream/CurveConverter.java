@@ -79,6 +79,9 @@ public class CurveConverter implements Converter {
 			case "b":
 				b = new BigInteger(reader.getValue());
 				break;
+			default:
+				// other elements are ignored
+				break;
 			}
 			
 			if(reader.hasMoreChildren()) {
