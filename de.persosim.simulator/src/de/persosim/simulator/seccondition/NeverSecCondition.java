@@ -14,6 +14,7 @@ import de.persosim.simulator.secstatus.SecMechanism;
 public final class NeverSecCondition implements SecCondition {
 	
 	public NeverSecCondition() {
+		// nothing to initialize
 	}
 	
 	@Override

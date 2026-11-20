@@ -252,6 +252,7 @@ public class ElementaryFile extends AbstractFile {
 
 	@Override
 	public void addChild(CardObject newChild) {
+		// an elementary file has no children
 	}
 
 	@Override
