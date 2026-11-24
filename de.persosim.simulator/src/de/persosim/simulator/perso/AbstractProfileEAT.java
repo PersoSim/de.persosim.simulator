@@ -152,7 +152,7 @@ public abstract class AbstractProfileEAT extends AbstractProfile {
         ConstructedTlvDataObject dgTlv = new ConstructedTlvDataObject(new TlvTag(tag));
         // The text as the free-text choice. An empty string gives the data group empty but present.
         ConstructedTlvDataObject freeText = new ConstructedTlvDataObject(new TlvTag((byte) 0xA1));
-        freeText.addTlvDataObject(new PrimitiveTlvDataObject(new TlvTag(Asn1.UNIVERSAL_UTF8String),
+        freeText.addTlvDataObject(new PrimitiveTlvDataObject(new TlvTag(Asn1.UNIVERSAL_UTF8_STRING),
                 text.getBytes(StandardCharsets.UTF_8)));
         dgTlv.addTlvDataObject(freeText);
 

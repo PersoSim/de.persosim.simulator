@@ -117,7 +117,7 @@ public class ProfileSP08 extends AbstractProfile {
 	protected void addEidDg1(DedicatedFile eIdAppl) throws AccessDeniedException {
 		initPersonalizationDataContainer();
 		eIdAppl.addChild(new ElementaryFile(new FileIdentifier(0x0101), new ShortFileIdentifier(0x01),
-				dataGroup((byte) 0x61, Asn1.UNIVERSAL_UTF8String, persoDataContainer.getDg1PlainData()),
+				dataGroup((byte) 0x61, Asn1.UNIVERSAL_UTF8_STRING, persoDataContainer.getDg1PlainData()),
 				getAccessRightReadEidDg(1), SecCondition.DENIED, SecCondition.DENIED));
 	}
 

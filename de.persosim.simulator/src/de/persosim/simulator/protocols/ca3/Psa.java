@@ -7,6 +7,7 @@ import de.persosim.simulator.protocols.Oid;
 /**
  * This interface provides constants used in the context of the PSA protocol according to TR-03110.
  */
+@SuppressWarnings("java:S115") // names follow the OID names of BSI TR-03110
 public interface Psa extends Ps {
 	
 	public final static Oid id_PSA                                                 = new GenericOid(id_PS, new byte[] {0x01});

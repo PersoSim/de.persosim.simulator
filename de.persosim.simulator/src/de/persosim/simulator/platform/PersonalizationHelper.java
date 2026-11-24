@@ -384,7 +384,7 @@ public final class PersonalizationHelper {
 		}
 		ConstructedTlvDataObject dgTlv = new ConstructedTlvDataObject(new TlvTag((byte) (0x60 + dgNumber)));
 		ConstructedTlvDataObject freeText = new ConstructedTlvDataObject(new TlvTag((byte) 0xA1));
-		freeText.addTlvDataObject(new PrimitiveTlvDataObject(new TlvTag(Asn1.UNIVERSAL_UTF8String),
+		freeText.addTlvDataObject(new PrimitiveTlvDataObject(new TlvTag(Asn1.UNIVERSAL_UTF8_STRING),
 				text == null ? new byte[0] : text.getBytes(StandardCharsets.UTF_8)));
 		dgTlv.addTlvDataObject(freeText);
 		return dgTlv.toByteArray();

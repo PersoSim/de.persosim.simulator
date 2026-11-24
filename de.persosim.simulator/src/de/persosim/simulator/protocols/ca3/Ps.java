@@ -9,6 +9,7 @@ import de.persosim.simulator.protocols.Oid;
  * @author slutters
  *
  */
+@SuppressWarnings("java:S115") // names follow the OID names of BSI TR-03110
 public interface Ps extends de.persosim.simulator.protocols.Tr03110 {
 	
 	public static final Oid id_PS 									= new GenericOid(id_BSI, new byte[] {0x02, 0x02, 0x0B });

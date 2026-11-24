@@ -14,6 +14,7 @@ import de.persosim.simulator.protocols.Tr03110;
 import de.persosim.simulator.utils.HexString;
 import de.persosim.simulator.utils.Utils;
 
+@SuppressWarnings("java:S115") // names follow the OID names of BSI TR-03110
 public class TaOid extends GenericOid implements Tr03110, CvOid {
 	public static final Oid id_TA                  = new GenericOid(id_BSI, new byte[]{0x02, 0x02, 0x02});
 	public static final String ID_TA_STRING = "id-TA";
@@ -32,7 +33,7 @@ public class TaOid extends GenericOid implements Tr03110, CvOid {
 	public static final String id_TA_RSA_PSS_SHA_1_STRING    = "id-TA-RSA-PSS-SHA-1";
 	public static final String id_TA_RSA_PSS_SHA_256_STRING  = "id-TA-RSA-PSS-SHA-256";
 	public static final String id_TA_RSA_v1_5_SHA_512_STRING = "id-TA-RSA-v1-5-SHA-512";
-	public static final String id_TA_RSA_PSS_SHA_512_STING   = "id-TA-RSA-PSS-SHA-512";
+	public static final String id_TA_RSA_PSS_SHA_512_STRING   = "id-TA-RSA-PSS-SHA-512";
 
 	public static final TaOid id_TA_ECDSA            = new TaOid(id_TA,       (byte) 0x02);
 	public static final TaOid id_TA_ECDSA_SHA_1      = new TaOid(id_TA_ECDSA, (byte) 0x01);
@@ -76,7 +77,7 @@ public class TaOid extends GenericOid implements Tr03110, CvOid {
 		if (Arrays.equals(oidByteArray, id_TA_RSA_PSS_SHA_1    .toByteArray())) return id_TA_RSA_PSS_SHA_1_STRING   ;
 		if (Arrays.equals(oidByteArray, id_TA_RSA_PSS_SHA_256  .toByteArray())) return id_TA_RSA_PSS_SHA_256_STRING ;
 		if (Arrays.equals(oidByteArray, id_TA_RSA_v1_5_SHA_512 .toByteArray())) return id_TA_RSA_v1_5_SHA_512_STRING;
-		if (Arrays.equals(oidByteArray, id_TA_RSA_PSS_SHA_512  .toByteArray())) return id_TA_RSA_PSS_SHA_512_STING  ;
+		if (Arrays.equals(oidByteArray, id_TA_RSA_PSS_SHA_512  .toByteArray())) return id_TA_RSA_PSS_SHA_512_STRING  ;
 
 		if (Arrays.equals(oidByteArray, id_TA_ECDSA            .toByteArray())) return id_TA_ECDSA_STRING        ; 
 		if (Arrays.equals(oidByteArray, id_TA_ECDSA_SHA_1      .toByteArray())) return id_TA_ECDSA_SHA_1_STRING  ; 
