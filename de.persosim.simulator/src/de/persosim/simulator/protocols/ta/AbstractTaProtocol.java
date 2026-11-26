@@ -74,6 +74,8 @@ import de.persosim.simulator.utils.Utils;
  *
  */
 public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine implements TlvConstants {
+	private static final String CHAT_MISSING = "CHAT is missing";
+
 
 	/*--------------------------------------------------------------------------------*/
 
@@ -198,7 +200,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 					return TerminalType.getFromOid(ceMechanism.getOidForTa());
 				} catch (IllegalArgumentException e) {
 					throw new ProcessingException(Iso7816.SW_6982_SECURITY_STATUS_NOT_SATISFIED,
-							"Previous PACE protocol did not provide information about terminal type.");
+							"Previous PACE protocol did not provide information about terminal type.", e);
 				}
 			}
 		} else if (CAPAMechanism.class.getCanonicalName().equals(secMechanism.getCanonicalName())) {
@@ -212,7 +214,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 					return TerminalType.getFromOid(ceMechanism.getTerminalTypeOid());
 				} catch (IllegalArgumentException e) {
 					throw new ProcessingException(Iso7816.SW_6982_SECURITY_STATUS_NOT_SATISFIED,
-							"Previous CAPA protocol did not provide information about terminal type.");
+							"Previous CAPA protocol did not provide information about terminal type.", e);
 				}
 			}
 		}
@@ -228,6 +230,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 		return cardState.getCurrentMechanisms(SecContext.APPLICATION, previousMechanisms);
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	protected void processCommandSetDst() {
 		try {
 			if (!checkSecureMessagingApdu()){
@@ -372,7 +375,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 			try {
 				return new TaOid(cryptographicMechanismReferenceDataReconstructed.getValueField());
 			} catch (IllegalArgumentException e) {
-				throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "The cryptographic mechanism reference encoding is invalid");
+				throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "The cryptographic mechanism reference encoding is invalid", e);
 			}
 		} else {
 			throw new ProcessingException(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "The public key reference data is missing");
@@ -389,7 +392,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 					throw new ProcessingException(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "The referenced public key could not be found");
 				}
 			} catch (CarParameterInvalidException e) {
-				throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "The public key reference data is invalid");
+				throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "The public key reference data is invalid", e);
 			}
 		} else {
 			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "The public key reference data is missing");
@@ -417,7 +420,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 					try {
 						foundAuxData.add(new AuthenticatedAuxiliaryData(new GenericOid(objectIdentifier.getValueField()), discretionaryData.getValueField()));
 					} catch (IllegalArgumentException e) {
-						throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "Invalid encoding of the auxiliary data, object identifier not parseable");
+						throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "Invalid encoding of the auxiliary data, object identifier not parseable", e);
 					}
 				}
 			} else {
@@ -436,6 +439,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 		}
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	protected void processCommandSetAt() {
 		try {
 			if (!checkSecureMessagingApdu()){
@@ -514,6 +518,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 		return false;
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	protected void processCommandPsoVerifyCertificate() {
 		if (!checkSecureMessagingApdu()){
 			return;
@@ -727,7 +732,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 	private static boolean isDomesticDvCertificate(CardVerifiableCertificate certificate) {
 		CertificateHolderAuthorizationTemplate chat = certificate.getCertificateHolderAuthorizationTemplate();
 		if (chat == null || chat.getRelativeAuthorization() == null)
-			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "CHAT is missing");
+			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, CHAT_MISSING);
 		return CertificateRole.DV_TYPE_1.equals(chat.getRelativeAuthorization().getRole());
 	}
 
@@ -738,7 +743,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 	private static boolean isDvCertificate(CardVerifiableCertificate certificate) {
 		CertificateHolderAuthorizationTemplate chat = certificate.getCertificateHolderAuthorizationTemplate();
 		if (chat == null || chat.getRelativeAuthorization() == null)
-			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "CHAT is missing");
+			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, CHAT_MISSING);
 		return CertificateRole.DV_TYPE_1.equals(chat.getRelativeAuthorization().getRole())
 				|| CertificateRole.DV_TYPE_2.equals(chat.getRelativeAuthorization().getRole());
 	}
@@ -751,7 +756,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 	private static boolean isCvcaCertificate(CardVerifiableCertificate certificate) {
 		CertificateHolderAuthorizationTemplate chat = certificate.getCertificateHolderAuthorizationTemplate();
 		if (chat == null || chat.getRelativeAuthorization() == null)
-			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "CHAT is missing");
+			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, CHAT_MISSING);
 		return CertificateRole.CVCA.equals(chat.getRelativeAuthorization().getRole());
 	}
 
@@ -790,7 +795,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 	public static boolean isTerminalCertificate(CardVerifiableCertificate certificate) {
 		CertificateHolderAuthorizationTemplate chat = certificate.getCertificateHolderAuthorizationTemplate();
 		if (chat == null || chat.getRelativeAuthorization() == null)
-			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "CHAT is missing");
+			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, CHAT_MISSING);
 		return CertificateRole.TERMINAL.equals(chat.getRelativeAuthorization().getRole());
 	}
 
@@ -823,6 +828,7 @@ public abstract class AbstractTaProtocol extends AbstractProtocolStateMachine im
 		}
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	protected void processCommandExternalAuthenticate() {
 		ResponseApdu resp;
 

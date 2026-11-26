@@ -8,6 +8,7 @@ import java.util.Arrays;
 import org.junit.Before;
 import org.junit.Test;
 
+import de.persosim.simulator.platform.Iso7816;
 import de.persosim.simulator.test.PersoSimTestCase;
 import de.persosim.simulator.utils.Utils;
 
@@ -39,6 +40,15 @@ public class IsoCompatibleProprietaryCommandApduTest extends PersoSimTestCase {
 		assertEquals(apdu.getCommandData(), result.getCommandData());
 		assertArrayEquals(expectedHeader, result.getHeader());
 		assertArrayEquals(Utils.concatByteArrays(apduHeader, lc, commandData), result.getPredecessor().toByteArray());
+	}
+
+	@Test
+	public void testRewrapApduSetsOnlySecureMessagingBits(){
+		IsoSecureMessagingCommandApdu apdu = new IsoCompatibleProprietaryCommandApdu(Utils.concatByteArrays(new byte[] {(byte) 0x81, 0x20, (byte) 0x80, 0x00}, lc, commandData), null);
+		IsoSecureMessagingCommandApdu result = (IsoSecureMessagingCommandApdu) apdu.rewrapApdu(Iso7816.SM_COMMAND_HEADER_AUTHENTICATED, Utils.concatByteArrays(lc, commandData));
+
+		assertEquals((byte) 0x8D, result.getHeader()[0]);
+		assertEquals(Iso7816.SM_COMMAND_HEADER_AUTHENTICATED, result.getSecureMessaging());
 	}
 	
 }

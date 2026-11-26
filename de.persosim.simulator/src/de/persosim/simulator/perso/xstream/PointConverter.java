@@ -67,6 +67,9 @@ public class PointConverter implements Converter {
 			case "y":
 				y = new BigInteger(reader.getValue());
 				break;
+			default:
+				// other elements are ignored
+				break;
 			}
 			
 			if(reader.hasMoreChildren()) {

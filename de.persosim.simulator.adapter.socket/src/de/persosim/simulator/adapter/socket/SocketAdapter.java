@@ -81,7 +81,9 @@ public class SocketAdapter implements Runnable
 
 		// wait until the just started Thread begins execution (or fails to)
 		try {
-			started.await(STARTUP_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS);
+			if (!started.await(STARTUP_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)) {
+				BasicLogger.log("Socket adapter thread did not start within " + STARTUP_TIMEOUT_MILLIS + " ms", LogLevel.WARN, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
+			}
 		}
 		catch (InterruptedException e) {
 			BasicLogger.logException("Interrupted", e, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));

@@ -10,7 +10,7 @@ public class UpperCaseChecker implements ValueChecker {
 
 	@Override
 	public FieldCheckResult check(String value) {
-		if (value.matches(".*[a-z].*")) {
+		if (value.chars().anyMatch(c -> c >= 'a' && c <= 'z')) {
 			return new FieldCheckResult("Only uppercase letters are allowed", State.WARNING);
 		}
 		return FieldCheckResult.OK;

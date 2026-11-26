@@ -11,6 +11,7 @@ import de.persosim.simulator.utils.HexString;
  * @author slutters
  *
  */
+@SuppressWarnings("java:S115") // names follow the OID names of BSI TR-03110
 public interface Ca extends Tr03110 {
 	/* CA OIDs according to TR-03110 v2.1 part 3 */
 	

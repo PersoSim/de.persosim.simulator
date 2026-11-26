@@ -1,6 +1,7 @@
 package de.persosim.simulator.ui.utils;
 
 import java.io.File;
+import java.io.Serializable;
 import java.util.Comparator;
 
 /**
@@ -16,7 +17,9 @@ import java.util.Comparator;
  * @author slutters
  *
  */
-public class FileComparator implements Comparator<File> {
+public class FileComparator implements Comparator<File>, Serializable {
+
+	private static final long serialVersionUID = 1L;
 
 	/** By path ignoring case, and by the exact path where two differ only in case, so the order is total. */
 	private static final Comparator<File> BY_NAME = Comparator

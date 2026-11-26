@@ -834,6 +834,7 @@ public abstract class DefaultPersonalization extends PersonalizationImpl impleme
 		layers.add(commandProcessor);
 	}
 
+	@SuppressWarnings("java:S1452") // the personalizations return collections of their own layer types
 	protected abstract Collection<? extends Layer> addLayersBetweenIoManagerAndSecureMessaging();
 
 }

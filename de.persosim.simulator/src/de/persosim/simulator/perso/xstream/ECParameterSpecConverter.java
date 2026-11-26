@@ -78,6 +78,9 @@ public class ECParameterSpecConverter implements Converter {
 			case "h":
 				h = Integer.parseInt(reader.getValue());
 				break;
+			default:
+				// other elements are ignored
+				break;
 			}
 			
 			if(reader.hasMoreChildren()) {

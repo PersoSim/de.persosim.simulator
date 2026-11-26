@@ -918,6 +918,8 @@ public abstract class ProfileHelper
 			overlaySerialized = ProfileHelper.readOverlayProfileFromFile(overlayProfileFilePath);
 		}
 		catch (IOException e) {
+			BasicLogger.logException(ProfileHelper.class, "Overlay profile " + overlayProfileFilePath + " could not be read", e,
+					LogLevel.WARN);
 			return null;
 		}
 		return (OverlayProfile) ProfileBase.deserialize(overlaySerialized, OverlayProfile.class);

@@ -65,6 +65,9 @@ public class CommandProcessorConverter implements Converter {
 			case "protocols":
 				protocols = (List<Protocol>) context.convertAnother(reader, ArrayList.class);
 				break;
+			default:
+				// other elements are ignored
+				break;
 			}
 
 			if (reader.hasMoreChildren()) {
@@ -90,7 +93,7 @@ public class CommandProcessorConverter implements Converter {
 		} catch (AccessDeniedException e) {
 			String message = "can not create CommandProcessor object, unmarshal failed!";
 			log(getClass(), message, LogLevel.ERROR);
-			throw new XStreamException(message);
+			throw new XStreamException(message, e);
 		}
 	}
 

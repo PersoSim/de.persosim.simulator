@@ -165,6 +165,7 @@ public class TerminalSectorForPseudonymousSignaturesCertificateExtension extends
 	 * @param extensionData the data to parse from
 	 * @return the parsed object or null
 	 */
+	@SuppressWarnings("java:S1166") // null is the documented result when the data is no such extension
 	public static TerminalSectorForPseudonymousSignaturesCertificateExtension parse(ConstructedTlvDataObject extensionData) {
 		TerminalSectorForPseudonymousSignaturesCertificateExtension extension;
 		
@@ -181,6 +182,7 @@ public class TerminalSectorForPseudonymousSignaturesCertificateExtension extends
 	 * @param certificateExtension the certificate extension to parse
 	 * @return the parsed object or null 
 	 */
+	@SuppressWarnings("java:S1166") // null is the documented result when the data is no such extension
 	public static TerminalSectorForPseudonymousSignaturesCertificateExtension parse(CertificateExtension certificateExtension) {
 		TerminalSectorForPseudonymousSignaturesCertificateExtension extension;
 		

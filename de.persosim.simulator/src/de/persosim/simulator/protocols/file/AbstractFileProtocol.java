@@ -61,6 +61,7 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 		super("FM");
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	protected void processCommandSelectFile() {
 		CommandApdu cmdApdu = processingData.getCommandApdu();
 		byte p1 = cmdApdu.getP1();
@@ -209,6 +210,7 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 		}
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	protected void processCommandEraseBinary(){
 		CardFile file;
 		try {
@@ -248,10 +250,11 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 					new ProtocolUpdate(true));
 		} catch (AccessDeniedException e) {
 			throw new ProcessingException(Iso7816.SW_6982_SECURITY_STATUS_NOT_SATISFIED,
-					"The used file can not be erased due to access conditions.");
+					"The used file can not be erased due to access conditions.", e);
 		}
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	protected void processCommandEraseBinaryOdd(){
 		CardFile file;
 		try {
@@ -300,13 +303,14 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 					new ProtocolUpdate(true));
 
 		} catch (AccessDeniedException e) {
-			throw new ProcessingException(Iso7816.SW_6982_SECURITY_STATUS_NOT_SATISFIED, "The used file can not be erased due to access conditions.");
+			throw new ProcessingException(Iso7816.SW_6982_SECURITY_STATUS_NOT_SATISFIED, "The used file can not be erased due to access conditions.", e);
 		} catch (IllegalArgumentException e){
-			throw new ProcessingException(Iso7816.SW_6984_REFERENCE_DATA_NOT_USABLE, "The given offsets are invalid.");
+			throw new ProcessingException(Iso7816.SW_6984_REFERENCE_DATA_NOT_USABLE, "The given offsets are invalid.", e);
 		}
 
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	protected void processCommandUpdateBinary() {
 
 		boolean isOddInstruction = ((processingData.getCommandApdu().getIns() & INS_MASK_ODDINS) == INS_MASK_ODDINS);
@@ -536,6 +540,7 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 		}
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	protected void processCommandReadBinary() {
 		byte ins = processingData.getCommandApdu().getIns();
 

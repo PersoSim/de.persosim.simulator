@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.NoSuchElementException;
 
 import org.globaltester.logging.BasicLogger;
 import org.globaltester.logging.tags.LogLevel;
@@ -53,6 +52,7 @@ public abstract class AbstractCommandProcessor extends Layer implements CardStat
 	}
 
 	@Override
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	public boolean processAscending()
 	{
 		log("will now begin processing of ascending APDU", LogLevel.TRACE, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
@@ -242,19 +242,13 @@ public abstract class AbstractCommandProcessor extends Layer implements CardStat
 	{
 		LinkedList<UpdatePropagation> protocolUpdates = processingData.getUpdatePropagations(ProtocolUpdate.class);
 
-		try {
-			UpdatePropagation lastProtocolUpdate = protocolUpdates.getLast();
-
-			if (lastProtocolUpdate instanceof ProtocolUpdate protocolUpdate) {
-				return protocolUpdate.isFinished();
-			}
-			else {
-				return false;
-			}
-		}
-		catch (NoSuchElementException e) {
+		if (protocolUpdates.isEmpty()) {
 			return false;
 		}
+		if (protocolUpdates.getLast() instanceof ProtocolUpdate protocolUpdate) {
+			return protocolUpdate.isFinished();
+		}
+		return false;
 	}
 
 	public void removeCurrentProtocolAndAboveFromStack()
@@ -436,7 +430,7 @@ public abstract class AbstractCommandProcessor extends Layer implements CardStat
 			getObjectTree().setSecStatus(securityStatus);
 		}
 		catch (AccessDeniedException e) {
-			throw new ProcessingException(SW_6FFF_IMPLEMENTATION_ERROR, "something went wrong reinitializing the command processor");
+			throw new ProcessingException(SW_6FFF_IMPLEMENTATION_ERROR, "something went wrong reinitializing the command processor", e);
 		}
 
 		for (Protocol protocol : protocols) {

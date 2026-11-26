@@ -3,6 +3,7 @@ package de.persosim.simulator.protocols.pin;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -503,5 +504,34 @@ public class PinProtocolTest extends PersoSimTestCase implements Tr03110 {
 		assertEquals("Statusword", SW_9000_NO_ERROR, processingData.getResponseApdu().getStatusWord());
 		assertFalse("the PUK must not get a counter", pukWithoutCounter.isResetRetryCounterAvailable());
 		assertEquals("RetryCounterValue", 3, pin.getRetryCounterCurrentValue());
+	}
+
+	/**
+	 * Commands with other parameters, another instruction or a proprietary class are left to the other
+	 * protocols: no response.
+	 */
+	@Test
+	public void testNotApplicableCommands() {
+		for (String apdu : new String[] { "002C0103", "00440003", "00040003", "00CA0000", "802C0203" }) {
+			ProcessingData processingData = new ProcessingData();
+			processingData.updateCommandApdu(this, "not applicable APDU", CommandApduFactory.createCommandApdu(HexString.toByteArray(apdu)));
+
+			protocol.process(processingData);
+
+			assertNull(apdu, processingData.getResponseApdu());
+		}
+	}
+
+	@Test
+	public void testPasswordObjectNotFound() {
+		protocol.setCardStateAccessor(new TestCardStateAccessor(new MasterFile()));
+		for (String apdu : new String[] { "00441003", "00041003", "002C0303" }) {
+			ProcessingData processingData = new ProcessingData();
+			processingData.updateCommandApdu(this, "APDU for a missing password", CommandApduFactory.createCommandApdu(HexString.toByteArray(apdu)));
+
+			protocol.process(processingData);
+
+			assertEquals(apdu, SW_6984_REFERENCE_DATA_NOT_USABLE, processingData.getResponseApdu().getStatusWord());
+		}
 	}
 }

@@ -1,5 +1,6 @@
 package de.persosim.simulator.protocols.pace;
 
+import de.persosim.simulator.protocols.Tr03110;
 import java.security.InvalidParameterException;
 import java.util.Arrays;
 
@@ -12,6 +13,9 @@ import de.persosim.simulator.utils.HexString;
 import de.persosim.simulator.utils.Utils;
 
 public class PaceOid extends GenericOid implements Pace {
+
+	private static final String AES_CBC_NO_PADDING = "AES/CBC/NoPadding";
+
 	public static final int HASHCODEMULTIPLICATOR = 3;
 	
 	/*----------------------------------------------------------------*/
@@ -62,12 +66,10 @@ public class PaceOid extends GenericOid implements Pace {
 	 * @return the common name of the used key agreement
 	 */
 	public String getKeyAgreementName() {
-		switch (this.getKeyAgreementAndMappingAsByte()) {
-		case Pace.ECDH_GM:
-			return "ECDH";
-		default:
+		if (this.getKeyAgreementAndMappingAsByte() != Pace.ECDH_GM) {
 			throw new InvalidParameterException("no or invalid key agreement selected");
 		}
+		return "ECDH";
 	}
 	
 	/**
@@ -75,12 +77,10 @@ public class PaceOid extends GenericOid implements Pace {
 	 * @return the mapping used with the key agreement
 	 */
 	public String getMappingName() {
-		switch (this.getKeyAgreementAndMappingAsByte()) {
-		case Pace.ECDH_GM:
-			return "GM";
-		default:
+		if (this.getKeyAgreementAndMappingAsByte() != Pace.ECDH_GM) {
 			throw new InvalidParameterException("no or invalid mapping selected");
 		}
+		return "GM";
 	}
 	
 	/**
@@ -88,12 +88,10 @@ public class PaceOid extends GenericOid implements Pace {
 	 * @return the mapping function to be used for mapping
 	 */
 	public Mapping getMapping() {
-		switch (this.getKeyAgreementAndMappingAsByte()) {
-		case Pace.ECDH_GM:
-			return new GenericMappingEcdh();
-		default:
+		if (this.getKeyAgreementAndMappingAsByte() != Pace.ECDH_GM) {
 			throw new InvalidParameterException("selected mapping not supported");
 		}
+		return new GenericMappingEcdh();
 	}
 	
 	protected CryptoSupport cryptoSupportCache = null;
@@ -114,12 +112,10 @@ public class PaceOid extends GenericOid implements Pace {
 		String cipherName = getSymmetricCipherAlgorithmNameModePadding();
 		String macName = getMacName();
 		
-		switch (CryptoUtil.getCipherNameAsString(cipherName)) {
-		case "AES":
-			return new CryptoSupportAes(cipherName, macName);
-		default:
+		if (!"AES".equals(CryptoUtil.getCipherNameAsString(cipherName))) {
 			throw new IllegalArgumentException("algorithm " + cipherName + " is unknown or not supported");
 		}
+		return new CryptoSupportAes(cipherName, macName);
 	}
 	
 	/*----------------------------------------------------------------*/
@@ -129,16 +125,11 @@ public class PaceOid extends GenericOid implements Pace {
 	 * @return the symmetric cipher algorithm's name, mode and padding
 	 */
 	public String getSymmetricCipherAlgorithmNameModePadding() {
-		switch (this.getSymmetricCipherAndKeySizeAsByte()) {
-		case Pace.AES_CBC_CMAC_128:
-			return "AES/CBC/NoPadding";
-		case Pace.AES_CBC_CMAC_192:
-			return "AES/CBC/NoPadding";
-		case Pace.AES_CBC_CMAC_256:
-			return "AES/CBC/NoPadding";
-		default:
+		byte cipher = this.getSymmetricCipherAndKeySizeAsByte();
+		if (cipher != Tr03110.AES_CBC_CMAC_128 && cipher != Tr03110.AES_CBC_CMAC_192 && cipher != Tr03110.AES_CBC_CMAC_256) {
 			throw new InvalidParameterException("no or invalid symmetric cipher selected");
 		}
+		return AES_CBC_NO_PADDING;
 	}
 	
 	/**
@@ -171,11 +162,11 @@ public class PaceOid extends GenericOid implements Pace {
 	 */
 	public int getSymmetricCipherKeyLengthInBytes() {
 		switch (this.getSymmetricCipherAndKeySizeAsByte()) {
-		case Pace.AES_CBC_CMAC_128:
+		case Tr03110.AES_CBC_CMAC_128:
 			return 16;
-		case Pace.AES_CBC_CMAC_192:
+		case Tr03110.AES_CBC_CMAC_192:
 			return 24;
-		case Pace.AES_CBC_CMAC_256:
+		case Tr03110.AES_CBC_CMAC_256:
 			return 32;
 		default:
 			throw new InvalidParameterException("no or invalid symmetric cipher selected");
@@ -187,12 +178,10 @@ public class PaceOid extends GenericOid implements Pace {
 	 * @return the MAC name as indicated by the OID
 	 */
 	public String getMacName() {
-		switch (this.getSymmetricCipherAlgorithmName()) {
-		case "AES":
-			return "aescmac";
-		default:
+		if (!"AES".equals(this.getSymmetricCipherAlgorithmName())) {
 			throw new InvalidParameterException("no or invalid mac selected");
 		}
+		return "aescmac";
 	}
 	
 	/**

@@ -31,7 +31,7 @@ public class NullCardObject extends AbstractCardObject {
 
 	@Override
 	public void updateLifeCycleState(Iso7816LifeCycleState state) {
-		
+		// the null object has no life cycle state
 	}
 
 	@Override

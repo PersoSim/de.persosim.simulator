@@ -62,6 +62,7 @@ public class GenericOid implements Oid{
 	}
 	
 	@Override
+	@SuppressWarnings("java:S2162") // all Oid implementations with the same value are equal
 	final public boolean equals(Object anotherOid) {
 		if (anotherOid == null) return false;
 		

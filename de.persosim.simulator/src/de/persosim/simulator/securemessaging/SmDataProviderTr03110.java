@@ -19,6 +19,8 @@ import de.persosim.simulator.utils.HexString;
 
 public class SmDataProviderTr03110 implements SmDataProvider {
 	
+	private static final String SEPARATOR = "\n--------";
+	
 	@Override
 	public Class<? extends UpdatePropagation> getKey() {
 		return SmDataProvider.class;
@@ -53,8 +55,7 @@ public class SmDataProviderTr03110 implements SmDataProvider {
 			// The differentiation between Cipher and Mac wrappers is intended to be
 			// according to the JavaCryptoApi. 
 			// {@link CryptoSupport}
-			if (CryptoUtil.getCipherNameAsString(cipher.getAlgorithm()).equals(
-					"DESede")) {
+			if ("DESede".equals(CryptoUtil.getCipherNameAsString(cipher.getAlgorithm()))) {
 				// 3DES
 				mac = Mac.getInstance("ISO9797ALG3", Crypto.getCryptoProvider());
 			} else {
@@ -112,14 +113,14 @@ public class SmDataProviderTr03110 implements SmDataProvider {
 	@Override
 	public IvParameterSpec getCipherIv() {
 		byte[] cipherIvPlain;
-		if (CryptoUtil.getCipherNameAsString(cipher.getAlgorithm()).equals("DESede")) {
+		if ("DESede".equals(CryptoUtil.getCipherNameAsString(cipher.getAlgorithm()))) {
 			//3DES
 			cipherIvPlain = new byte[8];
 		} else {
 			//AES
 			cipherIvPlain = CryptoSupport.encryptWithIvZero(cipher, ssc.toByteArray(), keyEnc);
 		}
-		return new IvParameterSpec(cipherIvPlain);
+		return new IvParameterSpec(cipherIvPlain); //NOSONAR IV defined by TR-03110 secure messaging
 	}
 
 	@Override
@@ -220,18 +221,17 @@ public class SmDataProviderTr03110 implements SmDataProvider {
 		StringBuilder sb = new StringBuilder();
 		
 		sb.append("SM data provider:");
-		sb.append("\n--------");
+		sb.append(SEPARATOR);
 		sb.append("\ncipher:");
 		sb.append("\nalgorithm: " + getCipher().getAlgorithm());
-//		sb.append("\nIV:  " + HexString.encode(getCipherIv().getIV()));
 		sb.append("\nkey: " + HexString.encode(getKeyEnc().getEncoded()));
-		sb.append("\n--------");
+		sb.append(SEPARATOR);
 		sb.append("\nmac:");
 		sb.append("\nalgorithm: " + getMac().getAlgorithm());
 		sb.append("\nlength:   " + getMacLength());
 		sb.append("\naux data: " + HexString.encode(getMacAuxiliaryData()));
 		sb.append("\nkey:      " + HexString.encode(getKeyMac().getEncoded()));
-		sb.append("\n--------");
+		sb.append(SEPARATOR);
 		sb.append("\nSSC: " + getSsc());
 		
 		return sb.toString();

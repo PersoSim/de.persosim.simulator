@@ -1,5 +1,6 @@
 package de.persosim.simulator.tlv;
 
+import java.io.Serializable;
 import java.util.Comparator;
 
 import de.persosim.simulator.utils.Utils;
@@ -17,8 +18,10 @@ import de.persosim.simulator.utils.Utils;
  * @author slutters
  * 
  */
-public class TlvDataObjectComparatorDer implements Comparator<TlvDataObject> {
-	
+public class TlvDataObjectComparatorDer implements Comparator<TlvDataObject>, Serializable {
+
+	private static final long serialVersionUID = 1L;
+
 	@Override
 	public int compare(TlvDataObject tlvdo1, TlvDataObject tlvdo2) {
 		TlvTag tlvTag1;

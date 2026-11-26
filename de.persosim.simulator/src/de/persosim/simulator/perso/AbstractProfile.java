@@ -604,9 +604,9 @@ public abstract class AbstractProfile extends DefaultPersoTestPki {
 
 		ConstructedTlvDataObject sequence = new ConstructedTlvDataObject(new TlvTag((byte) 0x30));
 		// Street, city and state are UTF8Strings, country and zip are PrintableStrings (ASCII).
-		addPlaceField(sequence, TAG_STREET, street, Asn1.UNIVERSAL_UTF8String, StandardCharsets.UTF_8);
-		addPlaceField(sequence, TAG_CITY, city, Asn1.UNIVERSAL_UTF8String, StandardCharsets.UTF_8);
-		addPlaceField(sequence, TAG_STATE, state, Asn1.UNIVERSAL_UTF8String, StandardCharsets.UTF_8);
+		addPlaceField(sequence, TAG_STREET, street, Asn1.UNIVERSAL_UTF8_STRING, StandardCharsets.UTF_8);
+		addPlaceField(sequence, TAG_CITY, city, Asn1.UNIVERSAL_UTF8_STRING, StandardCharsets.UTF_8);
+		addPlaceField(sequence, TAG_STATE, state, Asn1.UNIVERSAL_UTF8_STRING, StandardCharsets.UTF_8);
 		addPlaceField(sequence, TAG_COUNTRY, country, (byte) 0x13, StandardCharsets.US_ASCII);
 		addPlaceField(sequence, TAG_ZIP, zip, (byte) 0x13, StandardCharsets.US_ASCII);
 		return sequence;
@@ -615,7 +615,7 @@ public abstract class AbstractProfile extends DefaultPersoTestPki {
 	/** One CHOICE alternative that carries just a UTF8String: freeTextPlace or noPlaceInfo. */
 	private static ConstructedTlvDataObject textChoice(byte choiceTag, String text) {
 		ConstructedTlvDataObject choice = new ConstructedTlvDataObject(new TlvTag(choiceTag));
-		choice.addTlvDataObject(new PrimitiveTlvDataObject(new TlvTag(Asn1.UNIVERSAL_UTF8String),
+		choice.addTlvDataObject(new PrimitiveTlvDataObject(new TlvTag(Asn1.UNIVERSAL_UTF8_STRING),
 				text.getBytes(StandardCharsets.UTF_8)));
 		return choice;
 	}

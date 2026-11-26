@@ -27,6 +27,7 @@ public class ObjectFactory {
      * 
      */
     public ObjectFactory() {
+        // nothing to initialize
     }
 
     /**

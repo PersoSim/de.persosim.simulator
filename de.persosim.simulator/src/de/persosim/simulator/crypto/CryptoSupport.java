@@ -9,6 +9,7 @@ import java.security.InvalidKeyException;
 import java.security.Key;
 import java.security.spec.AlgorithmParameterSpec;
 import java.util.Arrays;
+import java.util.Objects;
 
 import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
@@ -35,12 +36,12 @@ public abstract class CryptoSupport {
 
 	/*--------------------------------------------------------------------------------*/
 
-	public CryptoSupport() {
+	protected CryptoSupport() {
 
 	}
 
-	public CryptoSupport(String algorithmNameModePadding, String macName) {
-		if(algorithmNameModePadding == null) {throw new NullPointerException("algorithm must not be null");}
+	protected CryptoSupport(String algorithmNameModePadding, String macName) {
+		Objects.requireNonNull(algorithmNameModePadding, "algorithm must not be null");
 
 		this.setCipherAlgorithmNameModePadding(algorithmNameModePadding);
 		this.setMacName(macName);
@@ -58,7 +59,7 @@ public abstract class CryptoSupport {
 		return cipherAlgorithmNameModePadding;
 	}
 
-	public void setCipherAlgorithmNameModePadding(String cipherAlgorithmNameModePadding) {
+	public final void setCipherAlgorithmNameModePadding(String cipherAlgorithmNameModePadding) {
 		String cipherAlgorithmExpected;
 		String cipherAlgorithmReceived;
 
@@ -79,7 +80,7 @@ public abstract class CryptoSupport {
 		}
 	}
 
-	public void setMacName(String macName) {
+	public final void setMacName(String macName) {
 		this.macName = macName;
 
 		try {
@@ -117,19 +118,19 @@ public abstract class CryptoSupport {
 		byte[] encryptedNonce;
 
 		try {
-			cipher.init(Cipher.ENCRYPT_MODE, key, ivParams);
+			cipher.init(Cipher.ENCRYPT_MODE, key, ivParams); //NOSONAR IV is defined by the calling protocol
 
 			encryptedNonce = cipher.doFinal(plainText);
 
 			return encryptedNonce;
 		} catch (InvalidKeyException e) {
-			throw new IllegalArgumentException("invalid key");
+			throw new IllegalArgumentException("invalid key", e);
 		} catch (InvalidAlgorithmParameterException e) {
-			throw new IllegalArgumentException("invalid ivParams");
+			throw new IllegalArgumentException("invalid ivParams", e);
 		} catch (IllegalBlockSizeException e) {
-			throw new IllegalArgumentException("illegal blocksize");
+			throw new IllegalArgumentException("illegal blocksize", e);
 		} catch (BadPaddingException e) {
-			throw new IllegalArgumentException("bad padding");
+			throw new IllegalArgumentException("bad padding", e);
 		}
 	}
 
@@ -192,7 +193,7 @@ public abstract class CryptoSupport {
 		}
 	}
 
-	public static byte[] mac(Mac mac, byte[] auxiliaryBlock, Cipher cipherEnc, byte[] macInput, Key macKey, int macLength) {
+	public static byte[] mac(Mac mac, byte[] auxiliaryBlock, byte[] macInput, Key macKey, int macLength) {
 		byte[] processedMacInput = new byte[auxiliaryBlock.length + macInput.length];
 		System.arraycopy(auxiliaryBlock, 0, processedMacInput, 0, auxiliaryBlock.length);
 		System.arraycopy(macInput, 0, processedMacInput, auxiliaryBlock.length, macInput.length);
@@ -247,7 +248,7 @@ public abstract class CryptoSupport {
 		Arrays.fill(ivMaterial, (byte) 0x00);
 
 		/* initialization vector for block cipher */
-		return new IvParameterSpec(ivMaterial);
+		return new IvParameterSpec(ivMaterial); //NOSONAR zero IV is defined by the protocol specifications
 	}
 
 	public String getCipherNameModePadding() {

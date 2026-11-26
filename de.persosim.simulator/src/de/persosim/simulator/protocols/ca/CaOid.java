@@ -1,5 +1,6 @@
 package de.persosim.simulator.protocols.ca;
 
+import de.persosim.simulator.protocols.Tr03110;
 import java.security.InvalidParameterException;
 import java.util.Arrays;
 
@@ -12,6 +13,8 @@ import de.persosim.simulator.utils.HexString;
 import de.persosim.simulator.utils.Utils;
 
 public class CaOid extends GenericOid implements Ca {
+	private static final String AES_CBC_NO_PADDING = "AES/CBC/NoPadding";
+
 	
 	/**
 	 * This constructor constructs a {@link CaOid} based on a byte array representation of a CA OID.
@@ -77,13 +80,10 @@ public class CaOid extends GenericOid implements Ca {
 			String cipherName = getSymmetricCipherAlgorithmNameModePadding();
 			String macName = getMacName();
 			
-			switch (CryptoUtil.getCipherNameAsString(cipherName)) {
-			case "AES":
-				cryptoSupportCache = new CryptoSupportAes(cipherName, macName);
-				break;
-			default:
+			if (!"AES".equals(CryptoUtil.getCipherNameAsString(cipherName))) {
 				throw new IllegalArgumentException("algorithm " + cipherName + " is unknown or not supported");
 			}
+			cryptoSupportCache = new CryptoSupportAes(cipherName, macName);
 		}
 		
 		return cryptoSupportCache;
@@ -98,16 +98,11 @@ public class CaOid extends GenericOid implements Ca {
 	 * @return the used cipher algorithm name, mode and padding
 	 */
 	public String getSymmetricCipherAlgorithmNameModePadding() {
-		switch (this.getSymmetricCipherAndKeySizeAsByte()) {
-		case Ca.AES_CBC_CMAC_128:
-			return "AES/CBC/NoPadding";
-		case Ca.AES_CBC_CMAC_192:
-			return "AES/CBC/NoPadding";
-		case Ca.AES_CBC_CMAC_256:
-			return "AES/CBC/NoPadding";
-		default:
+		byte cipher = this.getSymmetricCipherAndKeySizeAsByte();
+		if (cipher != Tr03110.AES_CBC_CMAC_128 && cipher != Tr03110.AES_CBC_CMAC_192 && cipher != Tr03110.AES_CBC_CMAC_256) {
 			throw new InvalidParameterException("no or invalid symmetric cipher selected");
 		}
+		return AES_CBC_NO_PADDING;
 	}
 	
 	/**
@@ -140,11 +135,11 @@ public class CaOid extends GenericOid implements Ca {
 	 */
 	public int getSymmetricCipherKeyLengthInBytes() {
 		switch (this.getSymmetricCipherAndKeySizeAsByte()) {
-		case Ca.AES_CBC_CMAC_128:
+		case Tr03110.AES_CBC_CMAC_128:
 			return 16;
-		case Ca.AES_CBC_CMAC_192:
+		case Tr03110.AES_CBC_CMAC_192:
 			return 24;
-		case Ca.AES_CBC_CMAC_256:
+		case Tr03110.AES_CBC_CMAC_256:
 			return 32;
 		default:
 			throw new InvalidParameterException("no or invalid symmetric cipher selected");
@@ -156,12 +151,10 @@ public class CaOid extends GenericOid implements Ca {
 	 * @return the MAC name indicated by the OID
 	 */
 	public String getMacName() {
-		switch (this.getSymmetricCipherAlgorithmName()) {
-		case "AES":
-			return "aescmac";
-		default:
+		if (!"AES".equals(this.getSymmetricCipherAlgorithmName())) {
 			throw new InvalidParameterException("no or invalid mac selected");
 		}
+		return "aescmac";
 	}
 	
 	/*----------------------------------------------------------------*/
@@ -190,7 +183,7 @@ public class CaOid extends GenericOid implements Ca {
 	public static Oid getKeyAgreementOid(Oid oid) {
 		if (oid.startsWithPrefix(id_CA_DH)) {
 			return id_CA_DH;
-		} if (oid.startsWithPrefix(id_CA_ECDH)) {
+		} else if (oid.startsWithPrefix(id_CA_ECDH)) {
 			return id_CA_ECDH;
 		} else {
 			throw new InvalidParameterException("no valid CA Oid supplied");

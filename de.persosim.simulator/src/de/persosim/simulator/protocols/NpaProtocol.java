@@ -166,7 +166,7 @@ public class NpaProtocol implements Protocol, Iso7816, InfoSource, TlvConstants 
 		try {
 			fileContent = curFile.getContent();
 		} catch (AccessDeniedException e1) {
-			throw new ProcessingException(SW_6982_SECURITY_STATUS_NOT_SATISFIED, "access denied to " + curFile);
+			throw new ProcessingException(SW_6982_SECURITY_STATUS_NOT_SATISFIED, "access denied to " + curFile, e1);
 		}
 		return fileContent;
 	}

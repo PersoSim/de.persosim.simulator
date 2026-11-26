@@ -6,6 +6,7 @@ package de.persosim.simulator.tlv;
  * @author slutters
  *
  */
+@SuppressWarnings("java:S1214") // implemented by many classes, also in other repositories and test scripts
 public interface TlvConstants {
 	public static final TlvTag TAG_06 = new TlvTag((byte) 0x06);
 	public static final TlvTag TAG_42 = new TlvTag((byte) 0x42);
@@ -68,7 +69,7 @@ public interface TlvConstants {
 	public static final TlvTag TAG_SET = new TlvTag(Asn1.SET);
 	public static final TlvTag TAG_IA5_STRING = new TlvTag(Asn1.IA5_STRING);
 	public static final TlvTag TAG_PRINTABLE_STRING = new TlvTag(Asn1.UNIVERSAL_PRINTABLE_STRING);
-	public static final TlvTag TAG_UTF8_STRING = new TlvTag(Asn1.UNIVERSAL_UTF8String);
+	public static final TlvTag TAG_UTF8_STRING = new TlvTag(Asn1.UNIVERSAL_UTF8_STRING);
 	
 	
 	public static final TlvValuePlain DER_BOOLEAN_TRUE = new TlvValuePlain(new byte [] {(byte) 0xFF});

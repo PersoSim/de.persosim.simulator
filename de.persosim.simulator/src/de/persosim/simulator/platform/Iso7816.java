@@ -4,6 +4,7 @@ package de.persosim.simulator.platform;
  * @author slutters
  *
  */
+@SuppressWarnings("java:S1214") // implemented by many protocols, also in other repositories
 public interface Iso7816 {
 	/*
 	 * APDU byte offsets as defined in ISO7816-4

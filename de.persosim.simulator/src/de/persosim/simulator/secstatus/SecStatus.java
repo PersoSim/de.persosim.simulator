@@ -252,6 +252,7 @@ public class SecStatus implements InfoSource{
 	 * @param processingData the processing data
 	 * @param update the SecStatusStoreUpdatePropagation 
 	 */
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	private void storeRestoreSession(ProcessingData processingData, SecStatusStoreUpdatePropagation ... update) {
 		try {
 			for (SecStatusStoreUpdatePropagation curUpdate : update) {

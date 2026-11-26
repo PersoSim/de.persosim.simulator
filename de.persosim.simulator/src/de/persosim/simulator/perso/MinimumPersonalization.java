@@ -47,6 +47,7 @@ public class MinimumPersonalization extends PersonalizationImpl {
 		return protocols;
 	}
 	
+	@SuppressWarnings("java:S1166") // EF.CardAccess is optional here
 	public MasterFile buildObjectTree() {
 		MasterFile mf = new MasterFile(new FileIdentifier(0x3F00),
 				new DedicatedFileIdentifier(new byte[] { (byte) 0xA0, 0x0,

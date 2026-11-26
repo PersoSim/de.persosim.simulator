@@ -43,6 +43,8 @@ import de.persosim.simulator.utils.HexString;
  */
 public class CommandParser
 {
+	private static final String PERSONALIZATION_FOR_IDENTIFIER = "Personalization for identifier '";
+
 
 	public static final int DEFAULT_SIM_PORT = 9876;
 	public static final String DEFAULT_SIM_HOST = "localhost";
@@ -340,9 +342,9 @@ public class CommandParser
 		try {
 			perso = (Personalization) PersonalizationFactory.unmarshal(stream);
 			if (perso != null)
-				log(CommandParser.class, "Personalization for identifier '" + identifier + "' (Profile: '" + perso.getClass().getSimpleName() + "') loaded.", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
+				log(CommandParser.class, PERSONALIZATION_FOR_IDENTIFIER + identifier + "' (Profile: '" + perso.getClass().getSimpleName() + "') loaded.", LogLevel.INFO, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 			else {
-				String message = "Personalization for identifier '" + identifier + "' could not be loaded!";
+				String message = PERSONALIZATION_FOR_IDENTIFIER + identifier + "' could not be loaded!";
 				log(CommandParser.class, message, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 				throw new IllegalArgumentException(message);
 			}
@@ -353,7 +355,7 @@ public class CommandParser
 		if (withOverlayProfile)
 			ProfileHelper.handleOverlayProfile(perso);
 		else
-			log("Personalization for identifier '" + identifier + "' (Profile: '" + perso.getClass().getSimpleName() + "') will NOT be overlaid.", LogLevel.INFO,
+			log(PERSONALIZATION_FOR_IDENTIFIER + identifier + "' (Profile: '" + perso.getClass().getSimpleName() + "') will NOT be overlaid.", LogLevel.INFO,
 					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.PERSO_TAG_ID));
 
 		return perso;
@@ -585,7 +587,7 @@ public class CommandParser
 	{
 		log(CommandParser.class, "Exception: " + e.getMessage(), LogLevel.INFO);
 		logException(e.getMessage(), e, LogLevel.ERROR, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
-		e.printStackTrace();
+		BasicLogger.logException(CommandParser.class, e, LogLevel.ERROR);
 	}
 
 	/**
@@ -634,6 +636,7 @@ public class CommandParser
 	 * @return the file it loaded: the given path where it exists, else the shipped profile it names (by id,
 	 *         file name or number); {@code null} where it names no file
 	 */
+	@SuppressWarnings("java:S1166") // a text that is no path may still name a shipped profile
 	static Path loadedProfilePath(String identifier) {
 		if (identifier == null || identifier.isBlank()) {
 			return null;

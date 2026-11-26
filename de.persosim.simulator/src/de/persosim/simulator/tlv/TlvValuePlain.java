@@ -76,9 +76,7 @@ public class TlvValuePlain extends TlvValue {
 	
 	@Override
 	public boolean equals(Object anotherTlvValuePlainInput) {
-		if(anotherTlvValuePlainInput == null) {return false;}
-		
-		if (!(anotherTlvValuePlainInput instanceof TlvValuePlain)) {
+		if (anotherTlvValuePlainInput == null || getClass() != anotherTlvValuePlainInput.getClass()) {
 			return false;
 		}
 		

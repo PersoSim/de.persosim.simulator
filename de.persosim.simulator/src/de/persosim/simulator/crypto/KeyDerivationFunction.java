@@ -23,6 +23,9 @@ import de.persosim.simulator.utils.Utils;
  * Implementation of Key Derivation Function (KDF) accoring to TR-03110 A.2.3. Key Derivation Function
  */
 public class KeyDerivationFunction {
+
+	private static final String NEGATIVE_KEY_LENGTH = "key length must be >= 0";
+
 	public static final String[] DIGEST_ORDER = new String[]{"SHA-1", "SHA-256"};
 
 	public static final byte[] COUNTER_ENC = new byte[]{(byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x01};
@@ -43,7 +46,7 @@ public class KeyDerivationFunction {
 	 */
 	public KeyDerivationFunction(MessageDigest messageDigest, int keyLengthInBytes) {
 		if(messageDigest == null) {throw new NullPointerException();}
-		if(keyLengthInBytes < 0) {throw new IllegalArgumentException("key length must be >= 0");}
+		if(keyLengthInBytes < 0) {throw new IllegalArgumentException(NEGATIVE_KEY_LENGTH);}
 		if(messageDigest.getDigestLength() < keyLengthInBytes) {throw new IllegalArgumentException("key length must be smaller than or equal to digest length");}
 
 		this.messageDigest = messageDigest;
@@ -51,7 +54,7 @@ public class KeyDerivationFunction {
 	}
 
 	public KeyDerivationFunction(int keyLengthInBytes) {
-		if(keyLengthInBytes < 0) {throw new IllegalArgumentException("key length must be >= 0");}
+		if(keyLengthInBytes < 0) {throw new IllegalArgumentException(NEGATIVE_KEY_LENGTH);}
 		if(keyLengthInBytes > 32) {throw new IllegalArgumentException("key length must be <= 32");}
 
 		this.keyLengthInBytes = keyLengthInBytes;
@@ -64,7 +67,7 @@ public class KeyDerivationFunction {
 			}
 		} catch (NoSuchAlgorithmException e) {
 			/* this is not supposed to happen */
-			e.printStackTrace();
+			BasicLogger.logException(KeyDerivationFunction.class, e, LogLevel.ERROR);
 		}
 	}
 
@@ -210,7 +213,7 @@ public class KeyDerivationFunction {
 	 */
 	public void setKeyLengthInBytes(int keyLengthInBytes) {
 		if(keyLengthInBytes < 0) {
-			throw new IllegalArgumentException("key length must be >= 0");
+			throw new IllegalArgumentException(NEGATIVE_KEY_LENGTH);
 		}
 
 		if(this.messageDigest.getDigestLength() < keyLengthInBytes) {

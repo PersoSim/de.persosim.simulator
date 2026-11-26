@@ -12,6 +12,7 @@ import de.persosim.simulator.tlv.TlvTag;
  * @author mboonk
  * 
  */
+@SuppressWarnings("java:S115") // names follow the OID names of BSI TR-03110
 public interface Ri extends Tr03110 {
 	public final static Oid id_RI = new GenericOid(id_BSI, new byte[] {0x02, 0x02, 0x05 });
 

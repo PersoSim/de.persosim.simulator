@@ -91,10 +91,7 @@ public class Activator implements BundleActivator
 	{
 		BasicLogger.log("START Activator Simulator UI", LogLevel.TRACE, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
 
-		Activator.context = context;
-		plugin = this;
-		serviceTrackerDriverConnectorFactory = new ServiceTracker<>(context, DriverConnectorFactory.class.getName(), null);
-		serviceTrackerDriverConnectorFactory.open();
+		startTracker(context, this);
 
 		BasicLogger.log("END Activator Simulator UI", LogLevel.TRACE, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.SYSTEM_TAG_ID));
 	}
@@ -106,7 +103,20 @@ public class Activator implements BundleActivator
 	 */
 	public void stop(BundleContext context) throws Exception
 	{
-		Activator.context = null;
+		stopTracker();
+	}
+
+	private static void startTracker(BundleContext bundleContext, Activator activator)
+	{
+		context = bundleContext;
+		plugin = activator;
+		serviceTrackerDriverConnectorFactory = new ServiceTracker<>(bundleContext, DriverConnectorFactory.class.getName(), null);
+		serviceTrackerDriverConnectorFactory.open();
+	}
+
+	private static void stopTracker()
+	{
+		context = null;
 		serviceTrackerDriverConnectorFactory.close();
 	}
 
@@ -147,7 +157,12 @@ public class Activator implements BundleActivator
 
 	public void setListLogListener(LinkedListLogListener linkedListLogListenerExt)
 	{
-		linkedListLogger = linkedListLogListenerExt;
+		setLinkedListLogger(linkedListLogListenerExt);
+	}
+
+	private static void setLinkedListLogger(LinkedListLogListener logger)
+	{
+		linkedListLogger = logger;
 	}
 
 	public static LinkedListLogListener getListLogListener()

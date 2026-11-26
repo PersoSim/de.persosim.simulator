@@ -11,6 +11,7 @@ import de.persosim.simulator.utils.HexString;
  * @author slutters
  *
  */
+@SuppressWarnings("java:S115") // names follow the OID names of BSI TR-03110
 public interface Pace extends Tr03110 {
 	
 	/* PACE OIDs according to TR-03110 v2.1 part 3 */

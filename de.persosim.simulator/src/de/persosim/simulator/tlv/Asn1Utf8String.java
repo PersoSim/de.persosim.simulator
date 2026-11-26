@@ -10,7 +10,7 @@ public class Asn1Utf8String extends Asn1Primitive implements Asn1 {
 	private static Asn1Utf8String instance = null;
 	
 	private Asn1Utf8String() {
-		super(new TlvTag(UNIVERSAL_UTF8String), null, Charset.forName("UTF-8"));
+		super(new TlvTag(UNIVERSAL_UTF8_STRING), null, Charset.forName("UTF-8"));
 	}
 	
 	public static Asn1Utf8String getInstance() {

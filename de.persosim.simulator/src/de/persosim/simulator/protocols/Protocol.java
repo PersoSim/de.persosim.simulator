@@ -51,6 +51,7 @@ public interface Protocol {
 	 * @param mf the masterfile that contains the objecttree
 	 * @return set of SecurityInfos. May be an immutable collection.
 	 */
+	@SuppressWarnings("java:S1452") // overridden by every protocol, also in other repositories, with its own TLV types
 	public abstract Collection<? extends TlvDataObject> getSecInfos(SecInfoPublicity publicity, MasterFile mf);
 	
 

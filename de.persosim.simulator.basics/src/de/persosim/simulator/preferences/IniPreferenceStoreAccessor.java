@@ -23,7 +23,7 @@ public class IniPreferenceStoreAccessor implements PreferenceAccessor {
 			try (InputStream inputStream = Files.newInputStream(path)) {
 				props.load(inputStream);
 			} catch (IOException e) {
-				BasicLogger.log(getClass(), "Failure during load of properties file", LogLevel.WARN);
+				BasicLogger.logException(getClass(), "Failure during load of properties file", e, LogLevel.WARN);
 			}
 		} else {
 			store();
@@ -34,7 +34,7 @@ public class IniPreferenceStoreAccessor implements PreferenceAccessor {
 		try (OutputStream outputStream = Files.newOutputStream(path)) {	
 			props.store(outputStream, null);
 		} catch (IOException e) {
-			BasicLogger.log(getClass(), "Failure during store of properties file", LogLevel.ERROR);
+			BasicLogger.logException(getClass(), "Failure during store of properties file", e, LogLevel.ERROR);
 		}
 	}
 	

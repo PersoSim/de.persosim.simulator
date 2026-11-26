@@ -40,7 +40,7 @@ public class PublicKeyReference {
 			holderMnemonic = new String(Arrays.copyOfRange(referenceData, 2, referenceData.length - 5));
 			sequenceNumber = new String(Arrays.copyOfRange(referenceData, referenceData.length - 5, referenceData.length));
 		} catch (ArrayIndexOutOfBoundsException e){
-			throw new CarParameterInvalidException("Invalid CAR encoding");
+			throw new CarParameterInvalidException("Invalid CAR encoding", e);
 		}
 	}
 	

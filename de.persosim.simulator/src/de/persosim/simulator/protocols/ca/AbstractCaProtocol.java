@@ -2,6 +2,7 @@ package de.persosim.simulator.protocols.ca;
 
 import static de.persosim.simulator.protocols.Tr03110Utils.buildAuthenticationTokenInput;
 import static org.globaltester.logging.BasicLogger.log;
+import static org.globaltester.logging.BasicLogger.logException;
 
 import java.security.InvalidKeyException;
 import java.security.KeyPair;
@@ -13,6 +14,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 
 import javax.crypto.KeyAgreement;
 import javax.crypto.spec.SecretKeySpec;
@@ -78,6 +80,8 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 {
 	protected CaOid caOid;
 
+	private static final String BYTES_LENGTH_IS = " bytes length is: ";
+
 	protected DomainParameterSet caDomainParameters;
 	protected String keyAgreementAlgorithmName;
 
@@ -94,7 +98,7 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 	private int numberOfKeyObjects = 0;
 
 
-	public AbstractCaProtocol()
+	protected AbstractCaProtocol()
 	{
 		super("CA");
 	}
@@ -122,17 +126,17 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 		/* tlvObject will never be null if APDU passed check against APDU specification */
 		TlvDataObject tlvObject = commandData.getTlvDataObject(TAG_80);
 
-		CaOid caOid;
+		CaOid extractedOid;
 
 		try {
-			caOid = getOid(tlvObject.getValueField());
+			extractedOid = getOid(tlvObject.getValueField());
 		}
 		catch (RuntimeException e) {
-			throw new ProcessingException(PlatformUtil.SW_4A80_WRONG_DATA, e.getMessage());
+			throw processingException(PlatformUtil.SW_4A80_WRONG_DATA, e.getMessage(), e);
 		}
 
-		log("new OID is " + caOid, LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
-		return caOid;
+		log("new OID is " + extractedOid, LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
+		return extractedOid;
 	}
 
 	protected KeyIdentifier extractKeyIdentifierFromCommandData(TlvDataObjectContainer commandData)
@@ -159,12 +163,10 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 			cardObject = CardObjectUtils.getSpecificChild(cardState.getMasterFile(), keyIdentifier);
 		}
 		catch (IllegalArgumentException e) {
-			throw new ProcessingException(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, e.getMessage());
+			throw processingException(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, e.getMessage(), e);
 		}
 
-		KeyObject keyObject;
-		if ((cardObject instanceof KeyObject)) {
-			keyObject = (KeyObject) cardObject;
+		if (cardObject instanceof KeyObject keyObject) {
 
 			if (cardObjectIdentifier != null) {
 				for (CardObjectIdentifier coi : cardObjectIdentifier) {
@@ -215,8 +217,7 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 			OidIdentifier caOidIdentifier = new OidIdentifier(caOid);
 			KeyObject keyObject = getkeyObjectForKeyIdentifier(keyIdentifier, caOidIdentifier);
 
-			if (keyObject instanceof KeyPairObject) {
-				KeyPairObject keyPairObject = (KeyPairObject) keyObject;
+			if (keyObject instanceof KeyPairObject keyPairObject) {
 				staticKeyPairPicc = keyPairObject.getKeyPair();
 			}
 			else {
@@ -236,6 +237,7 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 			processingData.updateResponseAPDU(this, "Command Set AT successfully processed", resp);
 		}
 		catch (ProcessingException e) {
+			logException(e.getMessage(), e, LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 			ResponseApdu resp = new ResponseApdu(PlatformUtil.convertTo4xxxStatusWord(e.getStatusWord()));
 			processingData.updateResponseAPDU(this, e.getMessage(), resp);
 		}
@@ -258,10 +260,10 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 					new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 		}
 		catch (IllegalArgumentException e) {
-			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, e.getMessage());
+			throw processingException(Iso7816.SW_6A80_WRONG_DATA, e.getMessage(), e);
 		}
-		catch (Exception e) {
-			throw new ProcessingException(Iso7816.SW_6FFF_IMPLEMENTATION_ERROR, e.getMessage());
+		catch (RuntimeException e) {
+			throw processingException(Iso7816.SW_6FFF_IMPLEMENTATION_ERROR, e.getMessage(), e);
 		}
 
 		return ephemeralPublicKeyPcd;
@@ -286,9 +288,9 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 			throw new ProcessingException(Iso7816.SW_6982_SECURITY_STATUS_NOT_SATISFIED, "PICC's compressed ephemeral public key from TA is missing. Maybe TA was not performed.");
 		}
 
-		log("expected compressed PCD's ephemeral public " + keyAgreementAlgorithmName + " key of " + ephemeralPublicKeyPcdCompressedExpected.length + " bytes length is: "
+		log("expected compressed PCD's ephemeral public " + keyAgreementAlgorithmName + " key of " + ephemeralPublicKeyPcdCompressedExpected.length + BYTES_LENGTH_IS
 				+ HexString.encode(ephemeralPublicKeyPcdCompressedExpected), LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
-		log("received compressed PCD's ephemeral public " + keyAgreementAlgorithmName + " key of " + ephemeralPublicKeyPcdCompressedReceived.length + " bytes length is: "
+		log("received compressed PCD's ephemeral public " + keyAgreementAlgorithmName + " key of " + ephemeralPublicKeyPcdCompressedReceived.length + BYTES_LENGTH_IS
 				+ HexString.encode(ephemeralPublicKeyPcdCompressedReceived), LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 
 		if (Arrays.equals(ephemeralPublicKeyPcdCompressedExpected, ephemeralPublicKeyPcdCompressedReceived)) {
@@ -323,13 +325,13 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 			sharedSecret = keyAgreement.generateSecret();
 		}
 		catch (InvalidKeyException e) {
-			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "invalid key");
+			throw processingException(Iso7816.SW_6A80_WRONG_DATA, "invalid key", e);
 		}
 		catch (NoSuchAlgorithmException | IllegalStateException e) {
-			throw new ProcessingException(Iso7816.SW_6FFF_IMPLEMENTATION_ERROR, e.getMessage());
+			throw processingException(Iso7816.SW_6FFF_IMPLEMENTATION_ERROR, e.getMessage(), e);
 		}
 
-		log("shared secret K of " + sharedSecret.length + " bytes length is: " + HexString.encode(sharedSecret), LogLevel.DEBUG,
+		log("shared secret K of " + sharedSecret.length + BYTES_LENGTH_IS + HexString.encode(sharedSecret), LogLevel.DEBUG,
 				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 
 		return sharedSecret;
@@ -358,9 +360,9 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 		byte[] keyMaterialMac = kdf.deriveMAC(sharedSecret, rPiccNonce);
 		byte[] keyMaterialEnc = kdf.deriveENC(sharedSecret, rPiccNonce);
 
-		log("chip's session key for MAC of " + keyMaterialMac.length + " bytes length is: " + HexString.encode(keyMaterialMac), LogLevel.DEBUG,
+		log("chip's session key for MAC of " + keyMaterialMac.length + BYTES_LENGTH_IS + HexString.encode(keyMaterialMac), LogLevel.DEBUG,
 				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
-		log("chip's session key for ENC of " + keyMaterialMac.length + " bytes length is: " + HexString.encode(keyMaterialEnc), LogLevel.DEBUG,
+		log("chip's session key for ENC of " + keyMaterialMac.length + BYTES_LENGTH_IS + HexString.encode(keyMaterialEnc), LogLevel.DEBUG,
 				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 
 		secretKeySpecMAC = cryptoSupport.generateSecretKeySpecMac(keyMaterialMac);
@@ -378,7 +380,7 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 		int nonceSizeInBytes = 8;
 		byte[] rPiccNonce = new byte[nonceSizeInBytes];
 		Crypto.getSecureRandom().nextBytes(rPiccNonce);
-		log("nonce r_PICC of " + nonceSizeInBytes + " bytes length is: " + HexString.encode(rPiccNonce), LogLevel.DEBUG,
+		log("nonce r_PICC of " + nonceSizeInBytes + BYTES_LENGTH_IS + HexString.encode(rPiccNonce), LogLevel.DEBUG,
 				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 		return rPiccNonce;
 	}
@@ -405,7 +407,7 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 		TlvDataObjectContainer authenticationTokenInput = buildAuthenticationTokenInput(ephemeralPublicKeyPcd, caDomainParameters, caOid);
 		log(AbstractCaProtocol.class, "authentication token raw data " + authenticationTokenInput, LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 		byte[] authenticationTokenTpicc = Arrays.copyOf(cryptoSupport.macAuthenticationToken(authenticationTokenInput.toByteArray(), secretKeySpecMAC), 8);
-		log(AbstractCaProtocol.class, "PICC's authentication token T_PICC of " + authenticationTokenTpicc.length + " bytes length is: " + HexString.encode(authenticationTokenTpicc), LogLevel.DEBUG,
+		log(AbstractCaProtocol.class, "PICC's authentication token T_PICC of " + authenticationTokenTpicc.length + BYTES_LENGTH_IS + HexString.encode(authenticationTokenTpicc), LogLevel.DEBUG,
 				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 
 		return authenticationTokenTpicc;
@@ -467,7 +469,7 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 			processingData.addUpdatePropagation(this, "init SM after successful CA", smDataProvider);
 		}
 		catch (CryptoException e) {
-			throw new ProcessingException(Iso7816.SW_6FFF_IMPLEMENTATION_ERROR, "Unable to initialize new secure messaging");
+			throw processingException(Iso7816.SW_6FFF_IMPLEMENTATION_ERROR, "Unable to initialize new secure messaging", e);
 		}
 	}
 
@@ -491,7 +493,7 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 		byte[] pcdPublicKeyMaterial = tlvObject.getValueField();
 
 		keyAgreementAlgorithmName = caDomainParameters.getKeyAgreementAlgorithm();
-		log("PCD's ephemeral public " + keyAgreementAlgorithmName + " key material of " + pcdPublicKeyMaterial.length + " bytes length is: " + HexString.encode(pcdPublicKeyMaterial), LogLevel.TRACE,
+		log("PCD's ephemeral public " + keyAgreementAlgorithmName + " key material of " + pcdPublicKeyMaterial.length + BYTES_LENGTH_IS + HexString.encode(pcdPublicKeyMaterial), LogLevel.TRACE,
 				new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 
 		return pcdPublicKeyMaterial;
@@ -543,6 +545,7 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 			processingData.addUpdatePropagation(this, "Command General Authenticate successfully processed - Protocol CAv" + getVersion() + " completed", new ProtocolUpdate(true));
 		}
 		catch (ProcessingException e) {
+			logException(e.getMessage(), e, LogLevel.DEBUG, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
 			ResponseApdu resp = new ResponseApdu(e.getStatusWord());
 			processingData.updateResponseAPDU(this, e.getMessage(), resp);
 		}
@@ -618,8 +621,8 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 		Collection<SecMechanism> currentMechanisms = cardState.getCurrentMechanisms(SecContext.APPLICATION, wantedMechanisms);
 
 		for (SecMechanism secMechanism : currentMechanisms) {
-			if (secMechanism instanceof SessionContextIdMechanism) {
-				id = ((SessionContextIdMechanism) secMechanism).getSessionContextId();
+			if (secMechanism instanceof SessionContextIdMechanism sessionContextIdMechanism) {
+				id = sessionContextIdMechanism.getSessionContextId();
 				break;
 			}
 		}
@@ -641,8 +644,8 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 		Collection<SecMechanism> currentMechanisms = cardState.getCurrentMechanisms(SecContext.APPLICATION, wantedMechanisms);
 
 		for (SecMechanism secMechanism : currentMechanisms) {
-			if (secMechanism instanceof TerminalAuthenticationMechanism) {
-				ephemeralPublicKeyPcdCompressedReceived = ((TerminalAuthenticationMechanism) secMechanism).getCompressedTerminalEphemeralPublicKey();
+			if (secMechanism instanceof TerminalAuthenticationMechanism terminalAuthenticationMechanism) {
+				ephemeralPublicKeyPcdCompressedReceived = terminalAuthenticationMechanism.getCompressedTerminalEphemeralPublicKey();
 				break; // there is at most one TerminalAuthenticationMechanism
 			}
 		}
@@ -692,40 +695,29 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 		HashMap<KeyPairObject, Integer> caKeyPairObjects = new HashMap<>();
 
 		for (CardObject curObject : caKeyCardObjects) {
-			if (!(curObject instanceof KeyPairObject)) {
-				continue;
-			}
-
-			KeyPairObject curKey = (KeyPairObject) curObject;
-			Collection<CardObjectIdentifier> identifiers = curKey.getAllIdentifiers();
-
-			// extract keyId
-			int keyId = -1;
-			for (CardObjectIdentifier curIdentifier : identifiers) {
-				if (curIdentifier instanceof KeyIdentifier) {
-					keyId = ((KeyIdentifier) curIdentifier).getKeyReference();
-					break;
+			if (curObject instanceof KeyPairObject curKey) {
+				int keyId = getKeyId(curKey);
+				// skip keys that dont't provide a keyId
+				if (keyId != -1) {
+					caKeyPairObjects.put(curKey, keyId);
 				}
 			}
-			if (keyId == -1)
-				continue; // skip keys that dont't provide a keyId
-
-			caKeyPairObjects.put(curKey, keyId);
 		}
 
 		numberOfKeyObjects = caKeyPairObjects.size();
 
-		for (KeyPairObject curKey : caKeyPairObjects.keySet()) {
+		for (Map.Entry<KeyPairObject, Integer> caKeyPairEntry : caKeyPairObjects.entrySet()) {
+			KeyPairObject curKey = caKeyPairEntry.getKey();
 
 			// cached values
 			byte[] genericCaOidBytes = null;
-			int keyId = caKeyPairObjects.get(curKey);
+			int keyId = caKeyPairEntry.getValue();
 
 			// construct and add ChipAuthenticationInfo object(s)
 			Collection<CardObjectIdentifier> identifiers = curKey.getAllIdentifiers();
 			for (CardObjectIdentifier curIdentifier : identifiers) {
-				if (curIdentifier instanceof OidIdentifier) {
-					Oid curOid = ((OidIdentifier) curIdentifier).getOid();
+				if (curIdentifier instanceof OidIdentifier oidIdentifier) {
+					Oid curOid = oidIdentifier.getOid();
 					if (curOid.startsWithPrefix(id_CA)) {
 						byte[] oidBytes = curOid.toByteArray();
 						genericCaOidBytes = Arrays.copyOfRange(oidBytes, 0, 9);
@@ -745,6 +737,11 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 						}
 					}
 				}
+			}
+
+			if (genericCaOidBytes == null) {
+				log("CA key " + keyId + " has no CA OID, no SecInfos created for it", LogLevel.WARN, new LogTag(BasicLogger.LOG_TAG_TAG_ID, PersoSimLogTags.COMMAND_PROCESSOR_TAG_ID));
+				continue;
 			}
 
 			// extract required data from curKey
@@ -901,6 +898,21 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 	public SecretKeySpec getSecretKeySpecENC()
 	{
 		return secretKeySpecENC;
+	}
+
+	private static ProcessingException processingException(short statusWord, String message, Throwable cause) {
+		ProcessingException exception = new ProcessingException(statusWord, message);
+		exception.initCause(cause);
+		return exception;
+	}
+
+	private static int getKeyId(KeyPairObject key) {
+		for (CardObjectIdentifier curIdentifier : key.getAllIdentifiers()) {
+			if (curIdentifier instanceof KeyIdentifier keyIdentifier) {
+				return keyIdentifier.getKeyReference();
+			}
+		}
+		return -1;
 	}
 
 }

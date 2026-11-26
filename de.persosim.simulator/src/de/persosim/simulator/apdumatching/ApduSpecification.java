@@ -231,6 +231,7 @@ public class ApduSpecification implements Iso7816, ApduSpecificationConstants
 	 *            the {@link CommandApdu} to match
 	 * @return whether the specification defined within this object matches against the provided {@link CommandApduImpl}
 	 */
+	@SuppressWarnings("java:S1166") // data that is not TLV does not match the specification
 	public boolean matchesFullApdu(CommandApdu apdu)
 	{
 		byte isoCaseReceived;

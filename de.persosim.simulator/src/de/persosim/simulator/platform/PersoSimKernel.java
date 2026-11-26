@@ -112,6 +112,7 @@ public class PersoSimKernel implements InfoSource
 	 * @return the {@link MasterFile} of the currently loaded personalization (reflecting the live card
 	 *         state, e.g. decremented retry counters), or {@code null} if none is loaded.
 	 */
+	@SuppressWarnings("java:S1166") // null is the documented result without a loaded personalization
 	public MasterFile getMasterFile()
 	{
 		if (layers == null) {

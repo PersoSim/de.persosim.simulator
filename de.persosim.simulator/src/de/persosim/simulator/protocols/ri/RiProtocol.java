@@ -238,6 +238,7 @@ public class RiProtocol implements Protocol, Iso7816, ApduSpecificationConstants
 	 *            {@link MessageDigest} to use
 	 * @return the sector identifier as byte array or null in case of errors
 	 */
+	@SuppressWarnings("java:S1166") // null is the documented result on errors
 	private byte[] calculateSectorIdentifier(PrivateKey staticPrivateKey, PublicKey sectorPublicKey,
 			KeyAgreement keyAgreement, MessageDigest hash) {
 		byte[] result;
@@ -287,6 +288,7 @@ public class RiProtocol implements Protocol, Iso7816, ApduSpecificationConstants
 		return null;
 	}
 	
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	private void processCommandGeneralAuthenticate(ProcessingData processingData) {
 		if (processingData.getCommandApdu().getCommandDataObjectContainer().getTlvDataObject(TlvConstants.TAG_7C) instanceof ConstructedTlvDataObject){
 			ConstructedTlvDataObject dynamicAuthenticationData = (ConstructedTlvDataObject)processingData.getCommandApdu()
@@ -422,6 +424,7 @@ public class RiProtocol implements Protocol, Iso7816, ApduSpecificationConstants
 
 	}
 
+	@SuppressWarnings("java:S1166") // caught exceptions become the status word of the response
 	private void processCommandSetAt(ProcessingData processingData) {
 
 		TlvDataObject cryptographicMechanismReferenceData = processingData

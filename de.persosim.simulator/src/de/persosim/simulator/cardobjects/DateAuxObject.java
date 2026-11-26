@@ -3,7 +3,6 @@ package de.persosim.simulator.cardobjects;
 import java.util.Calendar;
 import java.util.Collection;
 import java.util.Date;
-import java.util.GregorianCalendar;
 import java.util.HashSet;
 
 import de.persosim.simulator.exception.AccessDeniedException;
@@ -21,6 +20,9 @@ import de.persosim.simulator.utils.HexString;
 import de.persosim.simulator.utils.Utils;
 
 public class DateAuxObject extends AuxDataObject {
+
+	private static final String AGE_VERIFICATION_NOT_ALLOWED = "Age verification not allowed";
+
 	Date date;
 
 	public DateAuxObject(OidIdentifier identifier, Date date) {
@@ -58,20 +60,20 @@ public class DateAuxObject extends AuxDataObject {
 			}
 			
 			if((taMechanism == null) || (authMechanism == null)) {
-				throw new AccessDeniedException("Age verification not allowed");
+				throw new AccessDeniedException(AGE_VERIFICATION_NOT_ALLOWED);
 			}
 			
 			if (identifier.getOid().equals(AuxOid.id_DateOfBirth)) {
 				
 				if (taMechanism.getTerminalType().equals(TerminalType.ST)) {
-					throw new AccessDeniedException("Age verification not allowed");
+					throw new AccessDeniedException(AGE_VERIFICATION_NOT_ALLOWED);
 				}
 				
 				if (taMechanism.getTerminalType().equals(TerminalType.AT)) {
 					Authorization auth = authMechanism.getAuthorization(RoleOid.id_AT);
 					
 					if(!auth.getAuthorization().getBit(0)) {
-							throw new AccessDeniedException("Age verification not allowed");
+							throw new AccessDeniedException(AGE_VERIFICATION_NOT_ALLOWED);
 					}
 				}
 				
@@ -100,7 +102,7 @@ public class DateAuxObject extends AuxDataObject {
 		String monthString = dateString.substring(4, 6);
 		String dayString = dateString.substring(6, 8);
 		
-		Calendar cal = GregorianCalendar.getInstance();
+		Calendar cal = Calendar.getInstance();
 		cal.set(Calendar.HOUR_OF_DAY, 0);
 		cal.set(Calendar.MINUTE, 0);
 		cal.set(Calendar.SECOND, 0);
