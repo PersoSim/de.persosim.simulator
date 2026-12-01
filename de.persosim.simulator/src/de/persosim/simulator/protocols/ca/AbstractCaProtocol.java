@@ -27,7 +27,6 @@ import org.globaltester.logging.tags.LogTag;
 import de.persosim.simulator.apdu.ResponseApdu;
 import de.persosim.simulator.cardobjects.CardObject;
 import de.persosim.simulator.cardobjects.CardObjectIdentifier;
-import de.persosim.simulator.cardobjects.CardObjectUtils;
 import de.persosim.simulator.cardobjects.KeyIdentifier;
 import de.persosim.simulator.cardobjects.KeyObject;
 import de.persosim.simulator.cardobjects.KeyPairObject;
@@ -156,29 +155,61 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 		return keyIdentifier;
 	}
 
+	/**
+	 * Returns the identifier that restricts the key selection to the keys of this protocol. Keys
+	 * of other protocols (e.g. Restricted Identification) neither make an implicit selection
+	 * ambiguous nor collide with an explicit key reference.
+	 *
+	 * @return the identifier all selectable keys have to match
+	 */
+	protected CardObjectIdentifier getKeyFamilyIdentifier()
+	{
+		return new OidIdentifier(id_CA);
+	}
+
+	/**
+	 * @param key a key matching the key reference and {@link #getKeyFamilyIdentifier()}
+	 * @return true if this protocol can use the given key
+	 */
+	protected boolean isSelectableKey(CardObject key)
+	{
+		return key instanceof KeyPairObject;
+	}
+
+	/**
+	 * Selects the key referenced by the private key reference (tag 84). Without key reference the
+	 * key is selected implicitly, which requires that exactly one key of this protocol exists.
+	 *
+	 * @param keyIdentifier the key reference, may match all keys
+	 * @param cardObjectIdentifier further identifiers the selected key has to match
+	 * @return the selected key
+	 */
 	protected KeyObject getkeyObjectForKeyIdentifier(KeyIdentifier keyIdentifier, CardObjectIdentifier... cardObjectIdentifier)
 	{
-		CardObject cardObject;
-		try {
-			cardObject = CardObjectUtils.getSpecificChild(cardState.getMasterFile(), keyIdentifier);
-		}
-		catch (IllegalArgumentException e) {
-			throw processingException(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, e.getMessage(), e);
+		ArrayList<KeyObject> candidates = new ArrayList<>();
+		for (CardObject cardObject : cardState.getMasterFile().findChildren(keyIdentifier, getKeyFamilyIdentifier())) {
+			if (isSelectableKey(cardObject)) {
+				candidates.add((KeyObject) cardObject);
+			}
 		}
 
-		if (cardObject instanceof KeyObject keyObject) {
+		if (candidates.isEmpty()) {
+			throw new ProcessingException(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "no fitting key object found");
+		}
+		if (candidates.size() > 1) {
+			throw new ProcessingException(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "key selection is ambiguous, key reference required");
+		}
 
-			if (cardObjectIdentifier != null) {
-				for (CardObjectIdentifier coi : cardObjectIdentifier) {
-					if (!coi.matches(keyObject)) {
-						throw new ProcessingException(Iso7816.SW_6985_CONDITIONS_OF_USE_NOT_SATISFIED, "invalid key reference");
-					}
+		KeyObject keyObject = candidates.get(0);
+		if (cardObjectIdentifier != null) {
+			for (CardObjectIdentifier coi : cardObjectIdentifier) {
+				if (!coi.matches(keyObject)) {
+					throw new ProcessingException(Iso7816.SW_6985_CONDITIONS_OF_USE_NOT_SATISFIED, "invalid key reference");
 				}
 			}
-
-			return keyObject;
 		}
-		throw new ProcessingException(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "no fitting key object found");
+
+		return keyObject;
 	}
 
 	/**

@@ -95,6 +95,16 @@ public class Ca3Protocol extends de.persosim.simulator.protocols.ca.CaProtocol {
 		return ephemeralKeyPairPicc;
 	}
 	
+	@Override
+	protected CardObjectIdentifier getKeyFamilyIdentifier() {
+		return new OidIdentifier(Psa.id_PSA_ECDH_ECSchnorr);
+	}
+
+	@Override
+	protected boolean isSelectableKey(CardObject key) {
+		return key instanceof KeyObjectIcc;
+	}
+
 	/**
 	 * This method checks that no preceding CA3 has been performed
 	 */
