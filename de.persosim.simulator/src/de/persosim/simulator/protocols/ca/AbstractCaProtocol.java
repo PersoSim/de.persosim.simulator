@@ -44,11 +44,14 @@ import de.persosim.simulator.platform.PlatformUtil;
 import de.persosim.simulator.protocols.AbstractProtocolStateMachine;
 import de.persosim.simulator.protocols.Oid;
 import de.persosim.simulator.protocols.ProtocolUpdate;
+import de.persosim.simulator.protocols.RoleOid;
 import de.persosim.simulator.protocols.SecInfoPublicity;
 import de.persosim.simulator.protocols.Tr03110;
 import de.persosim.simulator.protocols.Tr03110Utils;
+import de.persosim.simulator.protocols.ta.Authorization;
 import de.persosim.simulator.protocols.ta.TerminalAuthenticationMechanism;
 import de.persosim.simulator.secstatus.AbstractSecMechanism;
+import de.persosim.simulator.secstatus.EffectiveAuthorizationMechanism;
 import de.persosim.simulator.secstatus.SecMechanism;
 import de.persosim.simulator.secstatus.SecStatus.SecContext;
 import de.persosim.simulator.secstatus.SecStatusMechanismUpdatePropagation;
@@ -212,7 +215,49 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 			}
 		}
 
+		if (keyObject.isPrivilegedOnly() && !isPrivilegedTerminal()) {
+			throw new ProcessingException(Iso7816.SW_6982_SECURITY_STATUS_NOT_SATISFIED, "key is restricted to privileged terminals");
+		}
+
 		return keyObject;
+	}
+
+	/**
+	 * Inspection Systems and Authentication Terminals with the effective authorization
+	 * "Privileged Terminal" are privileged terminals, Signature Terminals never (TR-03110-2 2.1.4).
+	 *
+	 * @return true if Terminal Authentication was performed by a privileged terminal
+	 */
+	protected boolean isPrivilegedTerminal()
+	{
+		HashSet<Class<? extends SecMechanism>> wantedMechanisms = new HashSet<>();
+		wantedMechanisms.add(TerminalAuthenticationMechanism.class);
+		wantedMechanisms.add(EffectiveAuthorizationMechanism.class);
+		Collection<SecMechanism> currentMechanisms = cardState.getCurrentMechanisms(SecContext.APPLICATION, wantedMechanisms);
+
+		TerminalAuthenticationMechanism taMechanism = null;
+		EffectiveAuthorizationMechanism authMechanism = null;
+		for (SecMechanism mechanism : currentMechanisms) {
+			if (mechanism instanceof TerminalAuthenticationMechanism ta) {
+				taMechanism = ta;
+			}
+			if (mechanism instanceof EffectiveAuthorizationMechanism auth) {
+				authMechanism = auth;
+			}
+		}
+
+		if (taMechanism == null || taMechanism.getTerminalType() == null) {
+			return false;
+		}
+		switch (taMechanism.getTerminalType()) {
+		case IS:
+			return true;
+		case AT:
+			Authorization authorization = authMechanism == null ? null : authMechanism.getAuthorization(RoleOid.id_AT);
+			return authorization != null && authorization.getAuthorization().getBit(Tr03110Utils.ACCESS_RIGHTS_AT_PRIVILEGED_TERMINAL_BIT);
+		default:
+			return false;
+		}
 	}
 
 	/**
