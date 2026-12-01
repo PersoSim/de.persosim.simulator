@@ -144,15 +144,16 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 		/* tlvObject may be null if key material is to be implicitly selected */
 		TlvDataObject tlvObject = commandData.getTlvDataObject(TAG_84);
 
-		KeyIdentifier keyIdentifier;
 		if (tlvObject == null) {
-			keyIdentifier = new KeyIdentifier();
-		}
-		else {
-			keyIdentifier = new KeyIdentifier(tlvObject.getValueField());
+			return new KeyIdentifier();
 		}
 
-		return keyIdentifier;
+		// the key reference is the keyId of the SecurityInfos as unsigned integer
+		byte[] keyReference = tlvObject.getValueField();
+		if (keyReference.length == 0 || keyReference.length > 4 || (keyReference.length == 4 && (keyReference[0] & 0x80) != 0)) {
+			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "invalid private key reference " + HexString.encode(keyReference));
+		}
+		return new KeyIdentifier(keyReference);
 	}
 
 	/**
