@@ -433,7 +433,7 @@ public abstract class Mrz {
 	/*--------------------------------------------------------------------------------*/
 	
 	private boolean safetyOn;
-	private String originalMRZ;
+	private String mrz;
 	
 	/*--------------------------------------------------------------------------------*/
 	
@@ -445,12 +445,12 @@ public abstract class Mrz {
 	 * @param mrzString
 	 *            String representation of a MRZ
 	 */
-	public Mrz(String mrz, boolean safety) {
+	public Mrz(String mrzStr, boolean safety) {
+		this.setMRZ(mrzStr);
+
 		DocumentFormat docFormat;
 		
 		this.safetyOn = safety;
-		
-		this.originalMRZ = mrz;
 		
 		docFormat = this.getDocumentFormat();
 		
@@ -462,8 +462,8 @@ public abstract class Mrz {
 		this.setDateOfExpiryCd(Mrz.extractDoECd(mrz, docFormat));
 	}
 	
-	public Mrz(String mrz) {
-		this(mrz, false);
+	public Mrz(String mrzStr) {
+		this(mrzStr, false);
 	}
 	
 	/**
@@ -483,6 +483,13 @@ public abstract class Mrz {
 	/*--------------------------------------------------------------------------------*/
 	
 	protected abstract DocumentFormat getDocumentFormat();
+
+	/**
+	 * Returns the MRZ split into its document format's lines, in order.
+	 *
+	 * @return the MRZ lines
+	 */
+	public abstract String[] getMrzLines();
 	
 	/*--------------------------------------------------------------------------------*/
 	
@@ -490,7 +497,7 @@ public abstract class Mrz {
 	
 	@Override
 	public String toString() {
-		return this.getOriginalMRZ();
+		return this.getMRZ();
 	}
 	
 	/**
@@ -996,17 +1003,18 @@ public abstract class Mrz {
 	}
 	
 	/**
-	 * @return the originalMRZ
+	 * @return the MRZ without line breaks
 	 */
-	public String getOriginalMRZ() {
-		return originalMRZ;
+	public String getMRZ() {
+		return mrz;
 	}
 
 	/**
-	 * @param originalMRZ the originalMRZ to set
+	 * @param mrz the mrz to set
 	 */
-	public void setOriginalMRZ(String originalMRZ) {
-		this.originalMRZ = originalMRZ;
+	public void setMRZ(String mrz) {
+		mrz = mrz.replace("\r", "").replace("\n", "");
+		this.mrz = mrz;
 	}
 	
 	

@@ -15,6 +15,12 @@ public class MrzTD2 extends Mrz {
 	public MrzTD2(String mrz) {
 		super(mrz);
 	}
+
+	@Override
+	public String[] getMrzLines() {
+		String mrz = getMRZ();
+		return new String[] { mrz.substring(0, 36), mrz.substring(36, 72) };
+	}
 	
 	@Override
 	protected DocumentFormat getDocumentFormat() {

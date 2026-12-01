@@ -14,10 +14,16 @@ public class MrzTD1 extends Mrz {
 	public MrzTD1(String mrz) {
 		super(mrz);
 	}
+
+	@Override
+	public String[] getMrzLines() {
+		String mrz = getMRZ();
+		return new String[] { mrz.substring(0, 30), mrz.substring(30, 60), mrz.substring(60, 90) };
+	}
 	
 	@Override
 	protected DocumentFormat getDocumentFormat() {
-		String mrz = getOriginalMRZ();
+		String mrz = getMRZ();
 
 		int offsetDocNoEnd = 14; // exclusive
 		
