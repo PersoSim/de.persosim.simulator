@@ -129,6 +129,8 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 
 		try {
 			extractedOid = getOid(tlvObject.getValueField());
+			// rejects OIDs without (supported) symmetric cipher, e.g. id-CA-ECDH
+			extractedOid.getCryptoSupport();
 		}
 		catch (RuntimeException e) {
 			throw processingException(PlatformUtil.SW_4A80_WRONG_DATA, e.getMessage(), e);
