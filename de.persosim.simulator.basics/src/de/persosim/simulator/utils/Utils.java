@@ -219,6 +219,19 @@ public abstract class Utils {
 	}
 
 	/**
+	 * Returns the content octets of the DER encoded ASN.1 INTEGER with the given value, i.e. the
+	 * shortest two's complement representation. In contrast to
+	 * {@link #toShortestUnsignedByteArray(int)} values with the most significant bit set get a
+	 * leading 0x00 (e.g. 128 is encoded as 00 80).
+	 *
+	 * @param input the value
+	 * @return the value field of the DER encoded INTEGER
+	 */
+	public static byte[] toDerIntegerValue(int input) {
+		return BigInteger.valueOf(input).toByteArray();
+	}
+
+	/**
 	 * Returns an unsigned byte array representation of an unsigned int.
 	 * Returned Array has length 4; unused bytes are padded to 0x00.
 	 * @param input the int

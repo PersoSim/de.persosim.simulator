@@ -40,7 +40,7 @@ public final class CaSecInfoHelper implements Ca, TlvConstants {
 	 */
 	public static ConstructedTlvDataObject constructChipAuthenticationInfoObject(Oid oid, byte version, int keyId) {
 		ConstructedTlvDataObject caInfo = constructChipAuthenticationInfoObject(oid, version);
-		caInfo.addTlvDataObject(new PrimitiveTlvDataObject(TAG_INTEGER, Utils.toShortestUnsignedByteArray(keyId)));
+		caInfo.addTlvDataObject(new PrimitiveTlvDataObject(TAG_INTEGER, Utils.toDerIntegerValue(keyId)));
 		return caInfo;
 	}
 	
@@ -118,7 +118,7 @@ public final class CaSecInfoHelper implements Ca, TlvConstants {
 	 */
 	public static ConstructedTlvDataObject constructChipAuthenticationDomainParameterInfo(byte[] genericCaOidBytes, TlvDataObject algorithmIdentifier, int keyId) {
 		ConstructedTlvDataObject chipAuthenticationDomainParameterInfo = constructChipAuthenticationDomainParameterInfo(genericCaOidBytes, algorithmIdentifier);
-		chipAuthenticationDomainParameterInfo.addTlvDataObject(new PrimitiveTlvDataObject(TAG_INTEGER, Utils.toShortestUnsignedByteArray(keyId)));
+		chipAuthenticationDomainParameterInfo.addTlvDataObject(new PrimitiveTlvDataObject(TAG_INTEGER, Utils.toDerIntegerValue(keyId)));
 		
 		return chipAuthenticationDomainParameterInfo;
 	}
@@ -169,7 +169,7 @@ public final class CaSecInfoHelper implements Ca, TlvConstants {
 	public static ConstructedTlvDataObject constructChipAuthenticationPublicKeyInfo(ConstructedTlvDataObject subjectPublicKeyInfo, byte[] objectIdentifierBytes, int keyId) {
 		ConstructedTlvDataObject chipAuthenticationPublicKeyInfo = constructChipAuthenticationPublicKeyInfo(subjectPublicKeyInfo, objectIdentifierBytes);
 		
-		chipAuthenticationPublicKeyInfo.addTlvDataObject(new PrimitiveTlvDataObject(TAG_INTEGER, new byte[]{(byte) keyId}));
+		chipAuthenticationPublicKeyInfo.addTlvDataObject(new PrimitiveTlvDataObject(TAG_INTEGER, Utils.toDerIntegerValue(keyId)));
 		
 		return chipAuthenticationPublicKeyInfo;
 	}

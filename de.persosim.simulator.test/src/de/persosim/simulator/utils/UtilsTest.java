@@ -25,6 +25,15 @@ public class UtilsTest {
 	}
 
 	@Test
+	public void testToDerIntegerValue() {
+		assertArrayEquals(new byte[] { 0x00 }, Utils.toDerIntegerValue(0));
+		assertArrayEquals(new byte[] { 0x7F }, Utils.toDerIntegerValue(127));
+		assertArrayEquals(new byte[] { 0x00, (byte) 0x80 }, Utils.toDerIntegerValue(128));
+		assertArrayEquals(new byte[] { 0x01, 0x00 }, Utils.toDerIntegerValue(256));
+		assertArrayEquals(new byte[] { (byte) 0xFF }, Utils.toDerIntegerValue(-1));
+	}
+
+	@Test
 	public void testToUnsignedByteArrayBigIntegerZero() {
 		byte[] exp = new byte[]{(byte) 0x00};
 		byte[] recv = Utils.toUnsignedByteArray(BigInteger.ZERO);

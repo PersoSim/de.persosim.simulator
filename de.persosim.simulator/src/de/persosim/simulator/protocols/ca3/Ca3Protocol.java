@@ -43,6 +43,7 @@ import de.persosim.simulator.tlv.TlvDataObject;
 import de.persosim.simulator.tlv.TlvDataObjectContainer;
 import de.persosim.simulator.tlv.TlvValue;
 import de.persosim.simulator.utils.HexString;
+import de.persosim.simulator.utils.Utils;
 
 /**
  * This class is part of the implementation of the Chip Authentication (CA)
@@ -250,7 +251,7 @@ public class Ca3Protocol extends de.persosim.simulator.protocols.ca.CaProtocol {
 					if (curOid.startsWithPrefix(id_CA)) {
 						genericCaOidBytes = CaOid.getKeyAgreementOid(curOid);
 						
-						ConstructedTlvDataObject caInfo = constructChipAuthenticationInfoObject(curOid, (byte) keyId);
+						ConstructedTlvDataObject caInfo = constructChipAuthenticationInfoObject(curOid, keyId);
 						
 						secInfos.add(caInfo);
 					}
@@ -274,7 +275,7 @@ public class Ca3Protocol extends de.persosim.simulator.protocols.ca.CaProtocol {
 			caDomainInfo.addTlvDataObject(algIdentifier);
 			//always set keyId even if truly optional/not mandatory
 			//another version of CA may be present so keys are no longer unique and the keyId field becomes mandatory
-			caDomainInfo.addTlvDataObject(new PrimitiveTlvDataObject(TAG_INTEGER, new byte[]{(byte) keyId}));
+			caDomainInfo.addTlvDataObject(new PrimitiveTlvDataObject(TAG_INTEGER, Utils.toDerIntegerValue(keyId)));
 			
 			secInfos.add(caDomainInfo);
 			
