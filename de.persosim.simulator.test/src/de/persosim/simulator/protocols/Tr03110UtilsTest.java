@@ -16,6 +16,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.TimeZone;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -39,6 +40,7 @@ public class Tr03110UtilsTest extends PersoSimTestCase {
 	OidIdentifier oidIdentifier1, oidIdentifier2;
 	DomainParameterSetCardObject domainParameters12, domainParameters13;
 	DomainParameterSetIdentifier domainparameterSetIdentifier12, domainparameterSetIdentifier13;
+	TestTr03110UtilsProvider provider;
 	
 	@Before
 	public void setUp() throws Exception{
@@ -57,6 +59,13 @@ public class Tr03110UtilsTest extends PersoSimTestCase {
 		domainParameters13.addOidIdentifier(oidIdentifier2);
 	}
 	
+	@After
+	public void tearDown() {
+		if (provider != null) {
+			Tr03110Utils.removeTr03110UtilsProvider(provider); // the provider list is static
+		}
+	}
+
 	/**
 	 * Positive test: build authentication token with EC public key.
 	 */
@@ -178,7 +187,8 @@ public class Tr03110UtilsTest extends PersoSimTestCase {
 	@Test
 	public void testParseCertificatePublicKeyExceptionInProvider() {
 
-		Tr03110Utils.addTr03110UtilsProvider(new TestTr03110UtilsProvider(new RuntimeException()));
+		provider = new TestTr03110UtilsProvider(new RuntimeException());
+		Tr03110Utils.addTr03110UtilsProvider(provider);
 		
 		assertNull(Tr03110Utils.parseCvPublicKey(null));
 	}
@@ -218,7 +228,8 @@ public class Tr03110UtilsTest extends PersoSimTestCase {
 			}
 		};
 			
-		Tr03110Utils.addTr03110UtilsProvider(new TestTr03110UtilsProvider(key));
+		provider = new TestTr03110UtilsProvider(key);
+		Tr03110Utils.addTr03110UtilsProvider(provider);
 		
 		assertSame(key, Tr03110Utils.parseCvPublicKey(null));
 	}
