@@ -241,4 +241,12 @@ public class Tr03110Utils implements TlvConstants {
 		providers.add(tr03110UtilsProvider);
 	}
 
+	/**
+	 * Removes a provider registered by {@link #addTr03110UtilsProvider(Tr03110UtilsProvider)}.
+	 * @param tr03110UtilsProvider
+	 */
+	public static void removeTr03110UtilsProvider(Tr03110UtilsProvider tr03110UtilsProvider) {
+		providers.remove(tr03110UtilsProvider);
+	}
+
 }
