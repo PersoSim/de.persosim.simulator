@@ -43,6 +43,7 @@ import de.persosim.simulator.tlv.TlvDataObject;
 import de.persosim.simulator.tlv.TlvDataObjectContainer;
 import de.persosim.simulator.tlv.TlvValue;
 import de.persosim.simulator.utils.HexString;
+import de.persosim.simulator.utils.Utils;
 
 /**
  * This class is part of the implementation of the Chip Authentication (CA)
@@ -95,6 +96,16 @@ public class Ca3Protocol extends de.persosim.simulator.protocols.ca.CaProtocol {
 		return ephemeralKeyPairPicc;
 	}
 	
+	@Override
+	protected CardObjectIdentifier getKeyFamilyIdentifier() {
+		return new OidIdentifier(Psa.id_PSA_ECDH_ECSchnorr);
+	}
+
+	@Override
+	protected boolean isSelectableKey(CardObject key) {
+		return key instanceof KeyObjectIcc;
+	}
+
 	/**
 	 * This method checks that no preceding CA3 has been performed
 	 */
@@ -125,11 +136,14 @@ public class Ca3Protocol extends de.persosim.simulator.protocols.ca.CaProtocol {
 			
 			caOid = extractCaOidFromCommandData(commandData);
 			
+			// the private key reference is required for CAv3 (TR-03110-3 B.2), without it the command is left to CAv2
+			if (commandData.getTlvDataObject(TAG_84) == null) {
+				throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "CAv3 requires a private key reference");
+			}
 			KeyIdentifier keyIdentifier = extractKeyIdentifierFromCommandData(commandData);
 			
-			// perform fuzzy matching - key needs to be some ECDH_ECSchnorr-* OID
-			OidIdentifier psaOidIdentifier = new OidIdentifier(Psa.id_PSA_ECDH_ECSchnorr);
-			KeyObject keyObject = getkeyObjectForKeyIdentifier(keyIdentifier, psaOidIdentifier);
+			// the key is some ECDH_ECSchnorr-* key (see getKeyFamilyIdentifier) that supports the requested CA OID
+			KeyObject keyObject = getkeyObjectForKeyIdentifier(keyIdentifier, new OidIdentifier(caOid));
 
 			if (keyObject instanceof KeyObjectIcc){
 				KeyObjectIcc keyObjectIcc = (KeyObjectIcc) keyObject;
@@ -240,7 +254,7 @@ public class Ca3Protocol extends de.persosim.simulator.protocols.ca.CaProtocol {
 					if (curOid.startsWithPrefix(id_CA)) {
 						genericCaOidBytes = CaOid.getKeyAgreementOid(curOid);
 						
-						ConstructedTlvDataObject caInfo = constructChipAuthenticationInfoObject(curOid, (byte) keyId);
+						ConstructedTlvDataObject caInfo = constructChipAuthenticationInfoObject(curOid, keyId);
 						
 						secInfos.add(caInfo);
 					}
@@ -264,7 +278,7 @@ public class Ca3Protocol extends de.persosim.simulator.protocols.ca.CaProtocol {
 			caDomainInfo.addTlvDataObject(algIdentifier);
 			//always set keyId even if truly optional/not mandatory
 			//another version of CA may be present so keys are no longer unique and the keyId field becomes mandatory
-			caDomainInfo.addTlvDataObject(new PrimitiveTlvDataObject(TAG_INTEGER, new byte[]{(byte) keyId}));
+			caDomainInfo.addTlvDataObject(new PrimitiveTlvDataObject(TAG_INTEGER, Utils.toDerIntegerValue(keyId)));
 			
 			secInfos.add(caDomainInfo);
 			

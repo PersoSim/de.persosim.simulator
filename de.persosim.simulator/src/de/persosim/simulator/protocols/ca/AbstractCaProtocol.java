@@ -27,7 +27,6 @@ import org.globaltester.logging.tags.LogTag;
 import de.persosim.simulator.apdu.ResponseApdu;
 import de.persosim.simulator.cardobjects.CardObject;
 import de.persosim.simulator.cardobjects.CardObjectIdentifier;
-import de.persosim.simulator.cardobjects.CardObjectUtils;
 import de.persosim.simulator.cardobjects.KeyIdentifier;
 import de.persosim.simulator.cardobjects.KeyObject;
 import de.persosim.simulator.cardobjects.KeyPairObject;
@@ -45,11 +44,14 @@ import de.persosim.simulator.platform.PlatformUtil;
 import de.persosim.simulator.protocols.AbstractProtocolStateMachine;
 import de.persosim.simulator.protocols.Oid;
 import de.persosim.simulator.protocols.ProtocolUpdate;
+import de.persosim.simulator.protocols.RoleOid;
 import de.persosim.simulator.protocols.SecInfoPublicity;
 import de.persosim.simulator.protocols.Tr03110;
 import de.persosim.simulator.protocols.Tr03110Utils;
+import de.persosim.simulator.protocols.ta.Authorization;
 import de.persosim.simulator.protocols.ta.TerminalAuthenticationMechanism;
 import de.persosim.simulator.secstatus.AbstractSecMechanism;
+import de.persosim.simulator.secstatus.EffectiveAuthorizationMechanism;
 import de.persosim.simulator.secstatus.SecMechanism;
 import de.persosim.simulator.secstatus.SecStatus.SecContext;
 import de.persosim.simulator.secstatus.SecStatusMechanismUpdatePropagation;
@@ -130,6 +132,8 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 
 		try {
 			extractedOid = getOid(tlvObject.getValueField());
+			// rejects OIDs without (supported) symmetric cipher, e.g. id-CA-ECDH
+			extractedOid.getCryptoSupport();
 		}
 		catch (RuntimeException e) {
 			throw processingException(PlatformUtil.SW_4A80_WRONG_DATA, e.getMessage(), e);
@@ -145,40 +149,115 @@ public abstract class AbstractCaProtocol extends AbstractProtocolStateMachine im
 		/* tlvObject may be null if key material is to be implicitly selected */
 		TlvDataObject tlvObject = commandData.getTlvDataObject(TAG_84);
 
-		KeyIdentifier keyIdentifier;
 		if (tlvObject == null) {
-			keyIdentifier = new KeyIdentifier();
-		}
-		else {
-			keyIdentifier = new KeyIdentifier(tlvObject.getValueField());
+			return new KeyIdentifier();
 		}
 
-		return keyIdentifier;
+		// the key reference is the keyId of the SecurityInfos as unsigned integer
+		byte[] keyReference = tlvObject.getValueField();
+		if (keyReference.length == 0 || keyReference.length > 4 || (keyReference.length == 4 && (keyReference[0] & 0x80) != 0)) {
+			throw new ProcessingException(Iso7816.SW_6A80_WRONG_DATA, "invalid private key reference " + HexString.encode(keyReference));
+		}
+		return new KeyIdentifier(keyReference);
 	}
 
+	/**
+	 * Returns the identifier that restricts the key selection to the keys of this protocol. Keys
+	 * of other protocols (e.g. Restricted Identification) neither make an implicit selection
+	 * ambiguous nor collide with an explicit key reference.
+	 *
+	 * @return the identifier all selectable keys have to match
+	 */
+	protected CardObjectIdentifier getKeyFamilyIdentifier()
+	{
+		return new OidIdentifier(id_CA);
+	}
+
+	/**
+	 * @param key a key matching the key reference and {@link #getKeyFamilyIdentifier()}
+	 * @return true if this protocol can use the given key
+	 */
+	protected boolean isSelectableKey(CardObject key)
+	{
+		return key instanceof KeyPairObject;
+	}
+
+	/**
+	 * Selects the key referenced by the private key reference (tag 84). Without key reference the
+	 * key is selected implicitly, which requires that exactly one key of this protocol exists.
+	 *
+	 * @param keyIdentifier the key reference, may match all keys
+	 * @param cardObjectIdentifier further identifiers the selected key has to match
+	 * @return the selected key
+	 */
 	protected KeyObject getkeyObjectForKeyIdentifier(KeyIdentifier keyIdentifier, CardObjectIdentifier... cardObjectIdentifier)
 	{
-		CardObject cardObject;
-		try {
-			cardObject = CardObjectUtils.getSpecificChild(cardState.getMasterFile(), keyIdentifier);
-		}
-		catch (IllegalArgumentException e) {
-			throw processingException(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, e.getMessage(), e);
+		ArrayList<KeyObject> candidates = new ArrayList<>();
+		for (CardObject cardObject : cardState.getMasterFile().findChildren(keyIdentifier, getKeyFamilyIdentifier())) {
+			if (isSelectableKey(cardObject)) {
+				candidates.add((KeyObject) cardObject);
+			}
 		}
 
-		if (cardObject instanceof KeyObject keyObject) {
+		if (candidates.isEmpty()) {
+			throw new ProcessingException(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "no fitting key object found");
+		}
+		if (candidates.size() > 1) {
+			throw new ProcessingException(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "key selection is ambiguous, key reference required");
+		}
 
-			if (cardObjectIdentifier != null) {
-				for (CardObjectIdentifier coi : cardObjectIdentifier) {
-					if (!coi.matches(keyObject)) {
-						throw new ProcessingException(Iso7816.SW_6985_CONDITIONS_OF_USE_NOT_SATISFIED, "invalid key reference");
-					}
+		KeyObject keyObject = candidates.get(0);
+		if (cardObjectIdentifier != null) {
+			for (CardObjectIdentifier coi : cardObjectIdentifier) {
+				if (!coi.matches(keyObject)) {
+					throw new ProcessingException(Iso7816.SW_6985_CONDITIONS_OF_USE_NOT_SATISFIED, "invalid key reference");
 				}
 			}
-
-			return keyObject;
 		}
-		throw new ProcessingException(Iso7816.SW_6A88_REFERENCE_DATA_NOT_FOUND, "no fitting key object found");
+
+		if (keyObject.isPrivilegedOnly() && !isPrivilegedTerminal()) {
+			throw new ProcessingException(Iso7816.SW_6982_SECURITY_STATUS_NOT_SATISFIED, "key is restricted to privileged terminals");
+		}
+
+		return keyObject;
+	}
+
+	/**
+	 * Inspection Systems and Authentication Terminals with the effective authorization
+	 * "Privileged Terminal" are privileged terminals, Signature Terminals never (TR-03110-2 2.1.4).
+	 *
+	 * @return true if Terminal Authentication was performed by a privileged terminal
+	 */
+	protected boolean isPrivilegedTerminal()
+	{
+		HashSet<Class<? extends SecMechanism>> wantedMechanisms = new HashSet<>();
+		wantedMechanisms.add(TerminalAuthenticationMechanism.class);
+		wantedMechanisms.add(EffectiveAuthorizationMechanism.class);
+		Collection<SecMechanism> currentMechanisms = cardState.getCurrentMechanisms(SecContext.APPLICATION, wantedMechanisms);
+
+		TerminalAuthenticationMechanism taMechanism = null;
+		EffectiveAuthorizationMechanism authMechanism = null;
+		for (SecMechanism mechanism : currentMechanisms) {
+			if (mechanism instanceof TerminalAuthenticationMechanism ta) {
+				taMechanism = ta;
+			}
+			if (mechanism instanceof EffectiveAuthorizationMechanism auth) {
+				authMechanism = auth;
+			}
+		}
+
+		if (taMechanism == null || taMechanism.getTerminalType() == null) {
+			return false;
+		}
+		switch (taMechanism.getTerminalType()) {
+		case IS:
+			return true;
+		case AT:
+			Authorization authorization = authMechanism == null ? null : authMechanism.getAuthorization(RoleOid.id_AT);
+			return authorization != null && authorization.getAuthorization().getBit(Tr03110Utils.ACCESS_RIGHTS_AT_PRIVILEGED_TERMINAL_BIT);
+		default:
+			return false;
+		}
 	}
 
 	/**

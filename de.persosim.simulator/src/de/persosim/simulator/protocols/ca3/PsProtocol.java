@@ -448,7 +448,7 @@ public abstract class PsProtocol implements Protocol, Iso7816, ApduSpecification
 						ConstructedTlvDataObject psxInfo = new ConstructedTlvDataObject(TAG_SEQUENCE);
 						psxInfo.addTlvDataObject(new PrimitiveTlvDataObject(TAG_OID, oidBytes));
 						psxInfo.addTlvDataObject(psxRequiredData);
-						psxInfo.addTlvDataObject(new PrimitiveTlvDataObject(TAG_INTEGER, new byte[]{(byte) keyId}));
+						psxInfo.addTlvDataObject(new PrimitiveTlvDataObject(TAG_INTEGER, Utils.toDerIntegerValue(keyId)));
 						secInfos.add(psxInfo);
 
 						if (publicity.equals(SecInfoPublicity.AUTHENTICATED) || publicity.equals(SecInfoPublicity.PRIVILEGED)){
@@ -506,7 +506,7 @@ public abstract class PsProtocol implements Protocol, Iso7816, ApduSpecification
 							if (algorithmId != null){
 								ConstructedTlvDataObject psPKOptionalData = new ConstructedTlvDataObject(TAG_SEQUENCE);
 								psPKOptionalData.addTlvDataObject(new PrimitiveTlvDataObject(TAG_81, new byte[]{algorithmId.byteValue()}));
-								psPKOptionalData.addTlvDataObject(new PrimitiveTlvDataObject(TAG_82, new byte[]{(byte) keyId}));
+								psPKOptionalData.addTlvDataObject(new PrimitiveTlvDataObject(TAG_82, Utils.toDerIntegerValue(keyId)));
 								psaPublicKeyInfo.addTlvDataObject(psPKOptionalData);
 							}
 

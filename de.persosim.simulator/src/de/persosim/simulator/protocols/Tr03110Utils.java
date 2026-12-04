@@ -38,6 +38,7 @@ import de.persosim.simulator.utils.HexString;
  *
  */
 public class Tr03110Utils implements TlvConstants {
+	public static final int ACCESS_RIGHTS_AT_PRIVILEGED_TERMINAL_BIT = 3;
 	public static final int ACCESS_RIGHTS_AT_CAN_ALLOWED_BIT = 4;
 
 	static private List<Tr03110UtilsProvider> providers = new ArrayList<>();
