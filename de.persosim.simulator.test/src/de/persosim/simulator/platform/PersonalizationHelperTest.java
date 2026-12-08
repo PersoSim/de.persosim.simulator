@@ -3,9 +3,13 @@ package de.persosim.simulator.platform;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Calendar;
 import java.util.Collection;
 import java.util.Date;
@@ -14,7 +18,9 @@ import java.util.GregorianCalendar;
 import org.junit.Before;
 import org.junit.Test;
 
+import de.persosim.simulator.cardobjects.AuthObjectIdentifier;
 import de.persosim.simulator.cardobjects.CardObject;
+import de.persosim.simulator.cardobjects.ChangeablePasswordAuthObject;
 import de.persosim.simulator.cardobjects.DateAuxObject;
 import de.persosim.simulator.cardobjects.DedicatedFile;
 import de.persosim.simulator.cardobjects.DedicatedFileIdentifier;
@@ -27,7 +33,9 @@ import de.persosim.simulator.exception.AccessDeniedException;
 import de.persosim.simulator.perso.DefaultPersoTestPki;
 import de.persosim.simulator.perso.Personalization;
 import de.persosim.simulator.protocols.Oid;
+import de.persosim.simulator.protocols.Tr03110;
 import de.persosim.simulator.protocols.auxVerification.AuxOid;
+import de.persosim.simulator.protocols.ta.TerminalType;
 import de.persosim.simulator.test.PersoSimTestCase;
 import de.persosim.simulator.utils.HexString;
 
@@ -137,6 +145,89 @@ public class PersonalizationHelperTest extends PersoSimTestCase {
 	@Test
 	public void testUpdateDateAuxObjectIgnoresOtherObjects() throws AccessDeniedException {
 		assertFalse(PersonalizationHelper.updateDateAuxObject(perso, AuxOid.id_CommunityID, dateDataGroup(0x63, "20140131")));
+	}
+
+	@Test
+	public void testWithoutPersonalizationNothingIsFoundOrWritten() throws AccessDeniedException {
+		assertNull(PersonalizationHelper.getMasterFile(null));
+		assertNull(PersonalizationHelper.getElementaryFileFromPerso(null, 0x0110, null));
+		assertFalse(PersonalizationHelper.updateDateAuxObject(null, AuxOid.id_DateOfExpiry, dateDataGroup(0x63, "20140131")));
+		assertNull(PersonalizationHelper.getPasswordFromMasterFile(null, Tr03110.ID_PIN));
+		assertFalse(PersonalizationHelper.setPasswordInMasterFile(null, Tr03110.ID_PIN, new byte[6]));
+		assertFalse(PersonalizationHelper.setPasswordLengthInMasterFile(null, Tr03110.ID_PIN, 5, 6));
+		assertNull(PersonalizationHelper.getRetryCounterFromMasterFile(null, Tr03110.ID_PIN));
+		assertNull(PersonalizationHelper.getDefaultRetryCounterFromMasterFile(null, Tr03110.ID_PIN));
+		assertFalse(PersonalizationHelper.setRetryCounterInMasterFile(null, Tr03110.ID_PIN, 1));
+		assertFalse(PersonalizationHelper.setDefaultRetryCounterInMasterFile(null, Tr03110.ID_PIN, 1));
+		assertNull(PersonalizationHelper.getTrustPoint(null, TerminalType.AT));
+	}
+
+	@Test
+	public void testPasswordLength() {
+		assertTrue(PersonalizationHelper.setPasswordLengthInMasterFile(perso, Tr03110.ID_PIN, 5, 6));
+		ChangeablePasswordAuthObject pin = (ChangeablePasswordAuthObject) PersonalizationHelper.getMasterFile(perso)
+				.findChildren(new AuthObjectIdentifier(Tr03110.ID_PIN)).iterator().next();
+		assertEquals(5, pin.getMinLength());
+		assertEquals(6, pin.getMaxLength());
+
+		assertFalse(PersonalizationHelper.setPasswordLengthInMasterFile(perso, Tr03110.ID_MRZ, 5, 6));
+	}
+
+	@Test
+	public void testPinRetryCounter() {
+		assertEquals(Integer.valueOf(3), PersonalizationHelper.getDefaultRetryCounterFromMasterFile(perso, Tr03110.ID_PIN));
+
+		assertTrue(PersonalizationHelper.setRetryCounterInMasterFile(perso, Tr03110.ID_PIN, 1));
+		assertEquals(Integer.valueOf(1), PersonalizationHelper.getRetryCounterFromMasterFile(perso, Tr03110.ID_PIN));
+		assertEquals(Integer.valueOf(3), PersonalizationHelper.getDefaultRetryCounterFromMasterFile(perso, Tr03110.ID_PIN));
+
+		assertTrue(PersonalizationHelper.setDefaultRetryCounterInMasterFile(perso, Tr03110.ID_PIN, 2));
+		assertEquals(Integer.valueOf(2), PersonalizationHelper.getRetryCounterFromMasterFile(perso, Tr03110.ID_PIN));
+		assertEquals(Integer.valueOf(2), PersonalizationHelper.getDefaultRetryCounterFromMasterFile(perso, Tr03110.ID_PIN));
+	}
+
+	@Test
+	public void testResetRetryCounter() {
+		assertNull(PersonalizationHelper.getRetryCounterFromMasterFile(perso, Tr03110.ID_PUK));
+
+		assertTrue(PersonalizationHelper.setRetryCounterInMasterFile(perso, Tr03110.ID_PUK, 10));
+		assertEquals(Integer.valueOf(10), PersonalizationHelper.getRetryCounterFromMasterFile(perso, Tr03110.ID_PUK));
+
+		assertTrue(PersonalizationHelper.setDefaultRetryCounterInMasterFile(perso, Tr03110.ID_CAN, 4));
+		assertEquals(Integer.valueOf(4), PersonalizationHelper.getDefaultRetryCounterFromMasterFile(perso, Tr03110.ID_CAN));
+	}
+
+	@Test
+	public void testRetryCounterOfOtherPasswordIsNotSupported() {
+		assertNull(PersonalizationHelper.getRetryCounterFromMasterFile(perso, Tr03110.ID_MRZ));
+		assertNull(PersonalizationHelper.getDefaultRetryCounterFromMasterFile(perso, Tr03110.ID_MRZ));
+		assertFalse(PersonalizationHelper.setRetryCounterInMasterFile(perso, Tr03110.ID_MRZ, 1));
+		assertFalse(PersonalizationHelper.setDefaultRetryCounterInMasterFile(perso, Tr03110.ID_MRZ, 1));
+	}
+
+	@Test
+	public void testTrustPoints() throws IOException {
+		byte[] cvca = Files.readAllBytes(Path.of("../de.persosim.simulator/personalization/gtCertificates/DETESTeID00005.cvcert"));
+		assertEquals("[DE|TESTeID|00005]", PersonalizationHelper.getTrustPointHolderReference(perso, TerminalType.AT));
+		assertNull(PersonalizationHelper.getTrustPointHolderReference(perso, TerminalType.ST));
+
+		assertTrue(PersonalizationHelper.setTrustPointCertificate(perso, TerminalType.ST, cvca));
+		assertEquals("[DE|TESTeID|00005]", PersonalizationHelper.getTrustPointHolderReference(perso, TerminalType.ST));
+		assertTrue(PersonalizationHelper.setTrustPointCertificate(perso, TerminalType.AT, cvca));
+
+		assertFalse(PersonalizationHelper.setTrustPointCertificate(perso, TerminalType.IS, new byte[] { 0x7F, 0x21, 0x00 }));
+		assertNull(PersonalizationHelper.getTrustPoint(perso, TerminalType.IS));
+		assertFalse(PersonalizationHelper.setTrustPointCertificate(null, TerminalType.IS, cvca));
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testResidencePermitContentOfOtherDataGroup() {
+		PersonalizationHelper.residencePermitContent(18, "text");
+	}
+
+	@Test
+	public void testResidencePermitContentWithoutText() {
+		assertArrayEquals(HexString.toByteArray("7304A1020C00"), PersonalizationHelper.residencePermitContent(19, null));
 	}
 
 	private static byte[] dateDataGroup(int tag, String date) {
