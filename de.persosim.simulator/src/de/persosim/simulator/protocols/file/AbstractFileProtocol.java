@@ -109,6 +109,9 @@ public abstract class AbstractFileProtocol extends AbstractProtocolStateMachine 
 				case P1_SELECT_FILE_DF_BY_NAME:
 					file = getFileForName(cardState.getMasterFile(),
 							new DedicatedFileIdentifier(cmdApdu.getCommandData().toByteArray()));
+					if (file == null) {
+						throw new FileNotFoundException();
+					}
 					// IMPL support multiple calls selecting files successively (ISO7816-4
 					// 7.1.1)
 					break;
