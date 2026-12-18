@@ -58,8 +58,7 @@ public class SignedFilesWriteBackTest extends PersoSimTestCase {
 
 	/**
 	 * Where a literal may sit if it is not in the profile's own class: the five eAT profiles share
-	 * EF.CardAccess and EF.CardSecurity through their base class, and DefaultPersoGt inherits everything
-	 * from ProfileNPA01.
+	 * EF.CardAccess through their base class, and DefaultPersoGt inherits it from ProfileNPA01.
 	 */
 	private static final List<String> BASE_CLASSES = List.of("AbstractProfileEAT", "ProfileNPA01");
 
@@ -183,7 +182,7 @@ public class SignedFilesWriteBackTest extends PersoSimTestCase {
 		candidates.add(profile.clazz().getSimpleName());
 		candidates.addAll(BASE_CLASSES);
 		// Two shapes: the container is either filled directly or, where the five eAT profiles cannot share the file,
-		// through the hook AbstractProfileEAT.getEfChipSecurity().
+		// through the hooks AbstractProfileEAT.getEfCardSecurity() and getEfChipSecurity().
 		List<Pattern> shapes = List.of(
 				Pattern.compile(Pattern.quote(setter) + "\\(\"([0-9A-F]+)\"\\)"),
 				Pattern.compile(Pattern.quote("g" + setter.substring(1)) + "\\(\\)\\s*\\{\\s*return\\s+\"([0-9A-F]+)\""));
