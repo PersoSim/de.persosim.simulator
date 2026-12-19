@@ -162,6 +162,22 @@ public class AbstractFileProtocolTest extends PersoSimTestCase {
 	}
 
 	/**
+	 * Select a non existing DF by name and check for the file not found status word.
+	 */
+	@Test
+	public void testSelectNonExistingDfByName() {
+		ProcessingData processingData = new ProcessingData();
+		byte[] apduBytes = new byte[] { 0x00, (byte) 0xA4, 0x04, 0x0C, 0x04,
+				0x0A, 0x00, 0x00, 0x02 };
+		processingData.updateCommandApdu(this, "select file APDU",
+				CommandApduFactory.createCommandApdu(apduBytes));
+
+		fileProtocol.process(processingData);
+
+		assertEquals(Iso7816.SW_6A82_FILE_NOT_FOUND, processingData.getResponseApdu().getStatusWord());
+	}
+
+	/**
 	 * Selecting MF with special file identifier 3F 00 .
 	 * 
 	 * @throws Exception
