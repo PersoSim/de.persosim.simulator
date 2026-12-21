@@ -113,6 +113,21 @@ public class PersonalizationDataContainer {
 		this.riKeyAuthorizedOnly.add(authorizedOnly);
 	}
 
+	/**
+	 * Replaces the key pair of an RI key that was added before. Its id and authorization stay as they are.
+	 *
+	 * @param keyId the id the key pair was added with
+	 * @param keyPair the new key pair
+	 * @throws IllegalArgumentException if no RI key pair has this id
+	 */
+	public void replaceRiKeyPair(int keyId, KeyPair keyPair) {
+		int index = riKeyIds.indexOf(keyId);
+		if (index < 0) {
+			throw new IllegalArgumentException("No RI key pair with id " + keyId);
+		}
+		riKeys.set(index, keyPair);
+	}
+
 	public String getMrz() {
 		return mrz;
 	}
